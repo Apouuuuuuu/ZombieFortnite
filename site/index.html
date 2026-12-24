@@ -33,6 +33,8 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;padding-block:8px
 .ob b{display:block;line-height:1.25;font-size:17px}.ob .d{display:block;color:var(--dim);font-size:15px;line-height:1.4}
 .ob .p{font-weight:700;text-align:right;line-height:1.2}.ob .t{font-weight:700;color:var(--acc);line-height:1.2}
 .ob em{display:block;font-style:normal;color:var(--acc);font-weight:700;font-size:14px}
+.age{scroll-margin-top:84px;background:var(--ink);color:var(--bg);border-radius:8px;padding:16px 18px;margin-top:34px}.age h2{font-size:24px}.age p{margin:4px 0 0}#liste>.age:first-child{margin-top:18px}
+.etq{background:var(--sig);color:#fff;font-weight:700;padding:5px 8px;border-radius:6px 6px 0 0;margin-top:8px}.spe{border:2px solid var(--sig);border-radius:0 0 6px 6px}
 .ram{border-top:1px solid var(--lig);padding:11px 8px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.ram>span{color:var(--dim);margin-right:6px}
 @media(max-width:640px){.ob{grid-template-columns:42px minmax(0,1fr) 96px;gap:0 12px}.ob .p{grid-column:3;grid-row:1;align-self:end;font-size:14px}.ob .t{grid-column:3;grid-row:2;text-align:right;font-size:14px;align-self:start}.ob>div{grid-row:1/3}.ob .i{grid-row:1/3}select{flex:1 1 140px}#nb{display:none}}
 #fiche{background:var(--bg);position:fixed;inset:0;overflow:auto;z-index:5;padding:18px 18px 50px}
@@ -77,61 +79,72 @@ const D={ // pictogrammes 24x24
 marteau:'M3 5h11l4 4-2 2-3-2h-1l-1 13H7L6 9H3z',caisse:'M3 5h18v4H3zM4 10h16v10H4zm5 2v2h6v-2z',eclair:'M14 1 4 14h7l-2 9 11-14h-7z',feuille:'M12 22V12C5 12 3 8 3 3c6 0 9 3 9 7 0-3 3-6 9-6 0 6-3 9-8 9v9z',lit:'M2 5h3v7h17v8h-3v-3H5v3H2zm5 2h8a4 4 0 0 1 4 4H7z',lampe:'M8 2h8l4 10h-7v7h4v3H7v-3h4v-7H4z',
 mur:'M2 4h9v4H2zm11 0h9v4h-9zM2 10h5v4H2zm7 0h7v4H9zm9 0h4v4h-4zM2 16h9v4H2zm11 0h9v4h-9z',pics:'M2 21 6 6l4 12 3-15 3 15 3-9 3 12z',bouclier:'M12 1l9 3v7c0 6-4 10-9 12-5-2-9-6-9-12V4z',porte:'M5 2h14v20H5zm9 9v3h2v-3z',tourelle:'M4 6h10V4h8v3h-8v5h-3l5 10h-3l-3-6-3 6H4l4-10H4z',cle:'M15 2a6 6 0 0 0-5 8L2 18l4 4 8-8a6 6 0 0 0 8-7l-4 4-4-1-1-4 4-4z',
 batte:'M20 2l2 2-1 4L10 18l-4-4L17 3zM5 15l4 4-4 3-3-3z',arc:'M5 2c9 1 14 7 15 17l-2 1C17 11 12 6 4 5zM3 19 14 8l2 2L5 21l-3 1zM4 5l15 14-1 1L3 6z',pistolet:'M2 6h20v5h-9l-1 3H9l-2 7H2l2-10H2z',fusil:'M1 9h5l2-2h9V5h2v2h4v3h-7l-1 3h-3l-1 5h-3l1-5H7l-4 5H1z',grenade:'M9 2h6v3l5 2v3l-4-2a8 8 0 1 1-7-1z',lunette:'M1 9h5v6H1zm6-1h10v8H7zm11-1h5v10h-5zM10 4h4v3h-4z',flamme:'M12 1c1 5 7 7 7 13a7 7 0 0 1-14 0c0-3 2-5 3-7l2 3c1-3 2-5 2-9z',
-balles:'M3 9l2-6 2 6v12H3zm7 0 2-6 2 6v12h-4zm7 0 2-6 2 6v12h-4z',haut:'M8 2l4 3 4-3 7 5-3 5-3-1v11H7V11l-3 1-3-5z',pioche:'M3 5c7-4 14-2 18 5l-7-3L5 22l-3-2 8-14z',torche:'M2 9h9l5-4v14l-5-4H2zm16-2 4-2v2zm0 4h5v2h-5zm0 6 4 2v-2z',sac:'M9 2h6v3c3 1 4 3 4 6v11H5V11c0-3 1-5 4-6zM8 14v4h8v-4z',croix:'M9 2h6v7h7v6h-7v7H9v-7H2V9h7z',bol:'M2 11h20c0 5-3 8-6 9v2H8v-2c-3-1-6-4-6-9zM8 3h2v6H8zm5-1h2v7h-2z',
+balles:'M3 9l2-6 2 6v12H3zm7 0 2-6 2 6v12h-4zm7 0 2-6 2 6v12h-4z',haut:'M8 2l4 3 4-3 7 5-3 5-3-1v11H7V11l-3 1-3-5z',pioche:'M3 5c7-4 14-2 18 5l-7-3L5 22l-3-2 8-14z',torche:'M2 9h9l5-4v14l-5-4H2zm16-2 4-2v2zm0 4h5v2h-5zm0 6 4 2v-2z',bousso:'M12 1a11 11 0 1 1 0 22 11 11 0 0 1 0-22zm5 6-8 2-2 8 8-2z',sac:'M9 2h6v3c3 1 4 3 4 6v11H5V11c0-3 1-5 4-6zM8 14v4h8v-4z',croix:'M9 2h6v7h7v6h-7v7H9v-7H2V9h7z',bol:'M2 11h20c0 5-3 8-6 9v2H8v-2c-3-1-6-4-6-9zM8 3h2v6H8zm5-1h2v7h-2z',
 voiture:'M5 6h13l3 6h2v6h-3a3 3 0 0 1-6 0h-4a3 3 0 0 1-6 0H1v-6zm2 2-2 4h5V8zm5 0v4h6l-2-4z',roue:'M12 1a11 11 0 1 1 0 22 11 11 0 0 1 0-22zm0 6a5 5 0 1 0 0 10 5 5 0 0 0 0-10z',puce:'M7 7h10v10H7zM5 5v14h14V5zM8 1h2v3H8zm6 0h2v3h-2zM8 20h2v3H8zm6 0h2v3h-2zM1 8h3v2H1zm0 6h3v2H1zm19-6h3v2h-3zm0 6h3v2h-3z',cube:'M12 1l10 5-10 5L2 6zM1 8l10 5v10L1 18zm22 0v10l-10 5V13z'};
-const T={Fabrication:'marteau',Stockage:'caisse','Énergie':'eclair',Production:'feuille',Vie:'lit','Décoration':'lampe',Construction:'mur','Au sol':'pics',Mur:'mur',Porte:'porte',Tourelle:'tourelle',Soutien:'cle','Mêlée':'batte',Silencieuse:'arc','Légère':'pistolet',Longue:'fusil',Lourde:'fusil','À lancer':'grenade',Accessoire:'lunette',Effet:'flamme','Infectée':'flamme',Munition:'balles',Tenue:'haut','Récolte':'pioche',Exploration:'torche',Bouclier:'bouclier',Sac:'sac',Soin:'croix',Repas:'bol','Véhicule':'voiture',Module:'roue',Composant:'puce'};
+const T={Fabrication:'marteau',Stockage:'caisse','Énergie':'eclair',Production:'feuille',Vie:'lit','Décoration':'lampe',Construction:'mur','Au sol':'pics',Mur:'mur',Porte:'porte',Tourelle:'tourelle',Soutien:'cle','Mêlée':'batte',Silencieuse:'arc','Légère':'pistolet',Longue:'fusil',Lourde:'fusil','À lancer':'grenade',Accessoire:'lunette',Effet:'flamme','Infectée':'flamme',Munition:'balles',Tenue:'haut','Récolte':'pioche',Exploration:'bousso',Bouclier:'bouclier',Sac:'sac',Soin:'croix',Repas:'bol','Véhicule':'voiture',Module:'roue',Composant:'puce'};
 const SOUS={'Mêlée':'corps à corps',Silencieuse:'silencieuse','Légère':'arme légère',Longue:'arme longue',Lourde:'arme lourde','À lancer':'à lancer','Infectée':'arme infectée',Mur:'mur','Au sol':'piège au sol',Porte:'porte',Tourelle:'tourelle',Soutien:'soutien',Module:'pièce à ajouter','Récolte':'récolte',Exploration:'exploration',Bouclier:'bouclier',Sac:'sac'};
 const TAGS=['Station','Construction','Défense','Électricité','Production','Rangement','Confort','Décoration','Composant','Outil','Équipement','Arme','Accessoire d\'arme','Munition','Tenue','Soin','Repas','Véhicule','À ramasser'];
 const QUAL=[['Commune','Normale','Valeurs de base','Points de technologie'],['Solide','× 1,5','+15 %','Plan solide'],['Rare','× 2, plus 2 matériaux de la région','+35 %','Plan rare'],['Épique','× 3, plus 5 matériaux de la région','+60 %','Plan épique'],['Légendaire','× 4, plus 1 noyau de boss','+100 %','Plan légendaire']];
 const ico=o=>`<svg class="i" viewBox="0 0 24 24" fill-rule="evenodd" aria-hidden="true"><path d="${D[T[o.sous]]||D.cube}"/></svg>`;
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-let O=[],G=[],id={},cle={},sert={},col=null,mods={},pret=false,err='';
+let O=[],G=[],A=[],id={},cle={},sert={},col=null,mods={},pret=false,err='';
 const S={vue:'niv',q:'',typ:'',sel:'',br:LS.get('brouillons')||{}};
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const region=n=>(REG.find(r=>n>=r[1]&&n<r[2])||REG[6])[0];
 const nomQ=(q,n)=>{const o=cle[n.toLowerCase()];return q>1&&o?.plur||n};
-const pts=o=>typeof o.points==='number'?o.points+' point'+(o.points>1?'s':''):o.points||'';
+const pl=(n,t)=>n+' '+t.split(' ').map(x=>x+(n>1?'s':'')).join(' ');
+const pts=o=>o.points?pl(o.points,'point'):o.special?pl(o.special,'point')+(o.special>1?' spéciaux':' spécial'):o.plan?'Plan à trouver':o.tag==='Munition'?'Fournie avec l’arme':'';
+const age=n=>A.filter(a=>n>=a[0]).pop();
 const lien=(o,t)=>o?`<button class="li" data-o="${o.id}">${E(t)}</button>`:E(t);
-const large=()=>innerWidth>=1040,duo=()=>S.vue==='niv';
+const large=()=>innerWidth>=1040,duo=()=>S.vue==='niv'||S.vue==='plans';
 
 function nav(){
   const n=Object.values(mods).filter(m=>m.statut!=='fait').length;
-  $('nav').innerHTML=[['niv','Par niveau'],['courant','Courant et pétrole'],['regles','Points et qualités'],['mods','Mes modifs'+(n?` (${n})`:'')]].map(([k,t])=>`<button data-v="${k}" aria-pressed="${S.vue===k}">${t}</button>`).join('');
+  $('nav').innerHTML=[['niv','Par niveau'],['plans',`Plans à trouver`],['courant','Courant et pétrole'],['regles','Points et boucliers'],['mods','Mes modifs'+(n?` (${n})`:'')]].map(([k,t])=>`<button data-v="${k}" aria-pressed="${S.vue===k}">${t}</button>`).join('');
 }
 function liste(){
-  const L=$('liste');$('fil').hidden=!duo();$('main').classList.toggle('duo',duo());L.className=duo()?'':'page';
+  const L=$('liste');$('fil').hidden=!duo();$('sel-niv').hidden=S.vue!=='niv';$('main').classList.toggle('duo',duo());L.className=duo()?'':'page';
   if(S.vue==='mods')return listeMods(L);if(S.vue==='courant')return pageCourant(L);if(S.vue==='regles')return pageRegles(L);
   const q=norm(S.q.trim()),l=O.filter(o=>(!q||o.txt.includes(q))&&(!S.typ||o.tag===S.typ));
   $('nb').textContent=l.length+' objet'+(l.length>1?'s':'');
-  const par={};for(const o of l)(par[o.niv]??=[]).push(o);
-  const ligne=o=>`<button class="ob" data-o="${o.id}" aria-current="${o.id===S.sel}">${ico(o)}<div><b>${E(o.nom)}</b><span class="d">${E(o.desc)}</span>${mods[o.id]&&mods[o.id].statut!=='fait'?'<em>À modifier</em>':''}</div><span class="p">${E(pts(o))}</span><span class="t">${E(o.tag)}</span></button>`;
+  const ligne=o=>`<button class="ob${o.special?' spe':''}" data-o="${o.id}" aria-current="${o.id===S.sel}">${ico(o)}<div><b>${E(o.nom)}</b><span class="d">${E(o.desc)}</span>${o.plan?`<span class="d"><b style="display:inline;font-size:15px">Où :</b> ${E(o.plan)}</span>`:''}${mods[o.id]&&mods[o.id].statut!=='fait'?'<em>À modifier</em>':''}</div><span class="p">${E(pts(o))}</span><span class="t">${E(o.tag)}</span></button>`;
+  if(S.vue==='plans'){const v=l.filter(o=>o.plan),cl=v.filter(o=>/^Invention clé/.test(o.role)),au=v.filter(o=>!cl.includes(o));$('nb').textContent=v.length+' plans';
+    L.innerHTML=`<section class="niv"><h2>Plans à trouver</h2><p style="max-width:68ch">Aucun niveau et aucun point. Si on trouve le plan et qu’on a la station et les matériaux, on peut fabriquer tout de suite. Toutes les armes du jeu ont aussi des plans de meilleure qualité.</p></section>${cl.length?`<section class="niv"><h2>Inventions clés<small>une par région, pour battre le boss</small></h2>${cl.map(ligne).join('')}</section>`:''}${au.length?`<section class="niv"><h2>Objets uniques<small>cachés dans le monde</small></h2>${au.map(ligne).join('')}</section>`:''}`;return}
+  $('nb').textContent=l.filter(o=>!o.plan).length+' objets';
+  const par={};for(const o of l)if(!o.plan)(par[o.niv]??=[]).push(o);
   let h='';
-  for(let n=1;n<=80;n++){const v=par[n];if(!v)continue;const a=v.filter(o=>o.tag!=='À ramasser'),r=v.filter(o=>o.tag==='À ramasser');
-    h+=`<section class="niv" id="n${n}"><h2>Niveau ${n}<small>${region(n)}, ${n===1?`${G[0]} points au départ`:`+${G[n-1]} points`}</small></h2>${a.map(ligne).join('')}${r.length?`<div class="ram"><span>${n===1?'À ramasser dès le début':'Nouveau à ramasser'}</span>${r.map(o=>`<button data-o="${o.id}">${E(o.nom)}</button>`).join('')}</div>`:''}</section>`}
+  for(let n=1;n<=80;n++){const v=par[n];if(!v)continue;const a=v.filter(o=>o.points),x=v.filter(o=>o.special),r=v.filter(o=>o.tag==='À ramasser'),mu=v.filter(o=>o.tag==='Munition'&&!o.points),ag=A.find(z=>z[0]===n);
+    if(ag&&!q&&!S.typ)h+=`<div class="age"><h2>${E(ag[1])}</h2><p>${E(ag[2])}</p></div>`;
+    h+=`<section class="niv" id="n${n}"><h2>Niveau ${n}<small>${region(n)}, ${n===1?`${G[0]} points au départ`:`+${G[n-1]} points`}</small></h2>${a.map(ligne).join('')}${x.map(o=>`<div class="etq">Technologie spéciale</div>`+ligne(o)).join('')}${mu.length?`<div class="ram"><span>Munitions fournies</span>${mu.map(o=>`<button data-o="${o.id}">${E(o.nom)}</button>`).join('')}</div>`:''}${r.length?`<div class="ram"><span>${n===1?'À ramasser dès le début':'Nouveau à ramasser'}</span>${r.map(o=>`<button data-o="${o.id}">${E(o.nom)}</button>`).join('')}</div>`:''}</section>`}
   L.innerHTML=h||'<p id="vide">Aucun objet ne correspond. Efface la recherche ou change de type.</p>';
 }
 function pageCourant(L){
+  const nv=n=>cle[n.toLowerCase()].niv;
   const c=(n,t)=>lien(cle[n.toLowerCase()],t||n),t=a=>a.map(o=>`<tr><td>${lien(o,o.nom)}</td><td class="n">${o.niv}</td>${o.courant?`<td class="n">${Math.abs(o.courant)}</td>`:''}<td>${E(o.auto||o.role||'')}</td></tr>`).join('');
   const m=O.filter(o=>o.courant!==undefined).sort((a,b)=>a.niv-b.niv),pr=m.filter(o=>o.courant>0),co=m.filter(o=>o.courant<0&&o.tag!=='Défense'),de=m.filter(o=>o.courant<0&&o.tag==='Défense'),li=m.filter(o=>o.courant===0);
   const tb=(x,h)=>`<div style="overflow-x:auto"><table><thead><tr><th>Machine</th><th class="n">Niv.</th>${h?`<th class="n">${h}</th>`:''}<th>Ce qu’elle fait</th></tr></thead><tbody>${t(x)}</tbody></table></div>`;
   L.innerHTML=`<h2>Tout est automatique</h2><p>Personne ne travaille dans la base. Une machine tourne toute seule tant qu’elle a du courant, ses ingrédients et de la place dans les coffres. Le courant est partagé par toute la base, sans câbles à poser.</p>
   <h2>Du premier arbre au pétrole</h2><ol class="eta">
-  <li><b>Niveau 7</b><span>${c("Camp de bûcherons")} et ${c("Carrière de pierre")} donnent bois et pierre sans courant. La ${c("Forge","forge")} donne le premier fer.</span></li>
-  <li><b>Niveau 24</b><span>La ${c("Mine de ferraille","mine de ferraille")} remplace la fouille des voitures.</span></li>
-  <li><b>Niveau 26</b><span>Le ${c("Générateur à essence","générateur à essence")} apporte le courant. L’essence se trouve encore dans les voitures, donc elle est rare.</span></li>
-  <li><b>Niveau 29</b><span>La ${c("Chaîne d'assemblage","chaîne d’assemblage")} fabrique les composants en boucle.</span></li>
-  <li><b>Niveau 34</b><span>La ${c("Forge à acier","forge à acier")} ouvre les vraies machines, et le ${c("pétrole brut")} apparaît en barils dans le Port.</span></li>
-  <li><b>Niveau 40</b><span>On pose une ${c("Pompe à pétrole","pompe à pétrole")} sur un gisement et une ${c("Raffinerie","raffinerie")} à côté. Le pétrole devient ${c("essence")}, ${c("plastique")} ou ${c("huile")}, et l’essence repart dans les générateurs.</span></li>
-  <li><b>Niveau 50</b><span>Le ${c("Grand générateur","grand générateur")} et l’${c("acier composite")}, fait avec du pétrole, ouvrent les ${c("ordinateur","ordinateurs")} et l’armement lourd.</span></li>
-  <li><b>Niveau 51</b><span>Le ${c("Derrick","derrick")} et la ${c("Raffinerie avancée","raffinerie avancée")} triplent la production et donnent le ${c("carburant lourd")}.</span></li>
-  <li><b>Niveau 75</b><span>Le ${c("Générateur à noyau","générateur à noyau")} remplace tout le reste.</span></li></ol>
+  <li><b>Niveau ${nv("Camp de bûcherons")}</b><span>${c("Camp de bûcherons")} et ${c("Carrière de pierre")} donnent bois et pierre sans courant.</span></li>
+  <li><b>Niveau ${nv("Forge")}</b><span>La ${c("Forge","forge")} donne le premier fer.</span></li>
+  <li><b>Niveau ${nv("Mine de ferraille")}</b><span>La ${c("Mine de ferraille","mine de ferraille")} remplace la fouille des voitures.</span></li>
+  <li><b>Niveau ${nv("Générateur à essence")}</b><span>Le ${c("Générateur à essence","générateur à essence")} apporte le courant. L’essence se trouve encore dans les voitures, donc elle est rare.</span></li>
+  <li><b>Niveau ${nv("Chaîne d'assemblage")}</b><span>La ${c("Chaîne d'assemblage","chaîne d’assemblage")} fabrique les composants en boucle.</span></li>
+  <li><b>Niveau ${nv("Forge à acier")}</b><span>La ${c("Forge à acier","forge à acier")} ouvre les vraies machines, et le ${c("pétrole brut")} apparaît en barils dans le Port.</span></li>
+  <li><b>Niveau ${nv("Pompe à pétrole")}</b><span>On pose une ${c("Pompe à pétrole","pompe à pétrole")} sur un gisement et une ${c("Raffinerie","raffinerie")} à côté. Le pétrole devient ${c("essence")}, ${c("plastique")} ou ${c("huile")}, et l’essence repart dans les générateurs.</span></li>
+  <li><b>Niveau ${nv("acier composite")}</b><span>Avec du pétrole et de la ferraille, on fait l’${c("acier composite")}, puis les ${c("ordinateur","ordinateurs")} et les lasers.</span></li>
+  <li><b>Niveau ${nv("Derrick")}</b><span>Le ${c("Derrick","derrick")}, le ${c("Grand générateur","grand générateur")} et la ${c("Raffinerie avancée","raffinerie avancée")} multiplient tout et donnent le ${c("carburant lourd")}.</span></li>
+  <li><b>Niveau ${nv("Générateur à noyau")}</b><span>Le ${c("Générateur à noyau","générateur à noyau")} remplace tout le reste.</span></li></ol>
   <h2>Ce qui produit du courant</h2>${tb(pr,'Donne')}<h2>Les machines qui en consomment</h2>${tb(co,'Prend')}<h2>Les défenses qui en consomment</h2>${tb(de,'Prend')}<h2>Sans courant</h2>${tb(li,'')}`;
 }
 function pageRegles(L){
   let cu=0;const tot=G.map(g=>cu+=g);const cout=O.reduce((a,o)=>a+(typeof o.points==='number'?o.points:0),0);
   L.innerHTML=`<h2>Points de technologie</h2><p>On commence avec ${G[0]} points, puis chaque niveau en donne. Rien n’est gratuit, même au niveau 1. Au niveau 80, on a gagné ${tot[79]} points alors que tout coûte ${cout} points. Le reste se trouve en explorant, donc il faut choisir.</p>
-  <table><thead><tr><th>Niveaux</th><th class="n">Points par niveau</th></tr></thead><tbody><tr><td>2 à 19</td><td class="n">${G[1]}</td></tr><tr><td>20 à 33</td><td class="n">${G[19]}</td></tr><tr><td>34 à 80</td><td class="n">${G[33]}</td></tr></tbody></table>
-  <p><b>Plan à trouver :</b> l’objet ne s’achète pas, il faut trouver son plan ou battre un boss.</p><p><b>Points de mutation :</b> donnés par les boss et les repaires, pour l’équipement infecté.</p>
+  <table><thead><tr><th>Âge</th><th>Niveaux</th><th class="n">Points par niveau</th></tr></thead><tbody>${A.map((a,k)=>`<tr><td><b>${E(a[1])}</b></td><td>${k?a[0]:2} à ${(A[k+1]?.[0]||81)-1}</td><td class="n">${G[Math.max(1,a[0]-1)]}</td></tr>`).join('')}</tbody></table>
+  <h2>Technologies spéciales</h2><p>Il y en a ${O.filter(o=>o.special).length}, une tous les 5 niveaux. Elles coûtent des points spéciaux, qu’on gagne en battant les boss (5 la première fois) et en vidant les repaires (1 chacun).</p><div class="puc">${O.filter(o=>o.special).map(o=>`<button data-o="${o.id}">${o.niv}. ${E(o.nom)}</button>`).join('')}</div>
+  <h2>Boucliers</h2><p>Un bouclier porté ajoute une barre bleue, comme les potions de Fortnite. Il encaisse avant la vie. Si on n’est pas touché pendant 10 secondes, il se remplit tout seul.</p>
+  <table><thead><tr><th>Bouclier</th><th class="n">Niv.</th><th class="n">Points</th></tr></thead><tbody>${O.filter(o=>o.bouclier&&!o.plan).sort((a,b)=>a.niv-b.niv).map(o=>`<tr><td>${lien(o,o.nom)}</td><td class="n">${o.niv}</td><td class="n">${o.bouclier}</td></tr>`).join('')}</tbody></table>
+  <p>Les ${lien(cle['petite potion de bouclier'],'potions de bouclier')} le remplissent d’un coup en plein combat.</p>
   <h2>Les 5 qualités</h2><p>Toutes les armes, tenues, outils et boucliers existent en 5 qualités.</p><div style="overflow-x:auto"><table><thead><tr><th>Qualité</th><th>Fabrication</th><th>Puissance</th><th>S’obtient avec</th></tr></thead><tbody>${QUAL.map(r=>`<tr>${r.map((x,i)=>`<td>${i?x:`<b>${x}</b>`}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 function listeMods(L){
@@ -151,7 +164,7 @@ function fiche(focus){
   const fait=O.filter(x=>x.station&&x.station===o.cle);
   F.innerHTML=`<button class="ferm" id="ferm" aria-label="Fermer la fiche">×</button><h2>${E(o.nom)}</h2><p><b style="color:var(--acc)">${E(o.tag)}</b>${SOUS[o.sous]?`<span class="dim">, ${SOUS[o.sous]}</span>`:''}</p>
   <p>${E(o.desc)}</p>${o.role&&!ram?`<p class="dim">${E(o.role)}.</p>`:''}
-  <dl><div><dt>Niveau</dt><dd>${o.niv}, ${region(o.niv)}</dd></div>${ram?`<div><dt>Où le trouver</dt><dd>${E(o.role)}</dd></div>`:`<div><dt>Coût</dt><dd>${E(pts(o))}</dd></div>`}${st?`<div><dt>Se fabrique à</dt><dd>${st}</dd></div>`:''}${o.donne>1?`<div><dt>Quantité obtenue</dt><dd>${o.donne}</dd></div>`:''}${o.courant?`<div><dt>Courant</dt><dd>${o.courant>0?'Donne ':'Prend '}${Math.abs(o.courant)}</dd></div>`:''}</dl>
+  <dl>${o.plan?`<div><dt>Niveau</dt><dd>Aucun, il faut le plan</dd></div><div><dt>Où est le plan</dt><dd>${E(o.plan)}</dd></div>`:`<div><dt>Niveau</dt><dd>${o.niv}, ${region(o.niv)}</dd></div>`}${ram?`<div><dt>Où le trouver</dt><dd>${E(o.role)}</dd></div>`:o.plan?'':`<div><dt>Coût</dt><dd>${E(pts(o))}</dd></div>`}${st?`<div><dt>Se fabrique à</dt><dd>${st}</dd></div>`:''}${o.bouclier?`<div><dt>Bouclier</dt><dd>${o.bouclier} points</dd></div>`:''}${o.donne>1?`<div><dt>Quantité obtenue</dt><dd>${o.donne}</dd></div>`:''}${o.courant?`<div><dt>Courant</dt><dd>${o.courant>0?'Donne ':'Prend '}${Math.abs(o.courant)}</dd></div>`:''}</dl>
   ${o.auto?`<h3>Tout seul</h3><p>${E(o.auto)}.</p>`:''}
   ${o.craft?`<h3>Fabrication</h3>${arbre(o.craft,0)}`:''}
   ${o.tenue?o.tenue.map(([p,i])=>`<h3>${p}</h3>${arbre(i,1)}`).join(''):''}
@@ -163,10 +176,10 @@ function fiche(focus){
   ${o.brut?.length&&o.craft&&o.brut.some(b=>!o.craft.some(c=>c[1]===b[1]&&c[0]===b[0]))||o.tenue?`<h3>Total en matières brutes</h3>${o.brut.map(([q,n])=>`<div class="ba">${lien(cle[n.toLowerCase()],n)}<i style="width:${Math.max(3,q/max*100)}%"></i><b>${q}</b></div>`).join('')}`:''}`;
   F.scrollTop=0;if(focus&&!large())F.focus();
 }
-function ouvre(k){const av=S.vue;S.sel=k;if(!duo()){S.vue='niv';nav();liste()}
+function ouvre(k){const av=S.vue,vu=id[k].plan?'plans':'niv';S.sel=k;if(S.vue!==vu){S.vue=vu;nav();liste()}
   if(!$('liste').querySelector(`[data-o="${k}"]`)){S.q=$('q').value='';S.typ=$('typ').value='';liste()}
   document.querySelectorAll('.ob').forEach(b=>b.setAttribute('aria-current',b.dataset.o===k));history.replaceState(null,'','#'+k);
-  if(large()||av!=='niv'){const b=$('liste').querySelector(`[data-o="${k}"]`),r=b?.getBoundingClientRect();if(r&&(r.top<80||r.bottom>innerHeight))b.scrollIntoView({block:'center'})}
+  if(large()||av!==vu){const b=$('liste').querySelector(`[data-o="${k}"]`),r=b?.getBoundingClientRect();if(r&&(r.top<80||r.bottom>innerHeight))b.scrollIntoView({block:'center'})}
   fiche(true)}
 function ferme(){const k=S.sel;S.sel='';history.replaceState(null,'',location.pathname+location.search);fiche();$('liste').querySelector(`[data-o="${k}"]`)?.focus({preventScroll:true})}
 const dire=t=>{const e=$('etat');if(e)e.textContent=t};
@@ -178,7 +191,7 @@ async function sauve(k,texte,objet,cat){
 }
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.v){S.vue=b.dataset.v;nav();liste();fiche();scrollTo(0,0)}
+  if(b.dataset.v){S.vue=b.dataset.v;const so=id[S.sel];if(duo()&&(!so||!!so.plan!==(S.vue==='plans')))S.sel=large()?(S.vue==='plans'?O.find(o=>o.plan):O[0]).id:'';nav();liste();fiche();scrollTo(0,0)}
   else if(b.dataset.o)ouvre(b.dataset.o);
   else if(b.id==='ferm')ferme();
   else if(b.id==='ok'){const o=id[S.sel];await sauve(o.id,$('rem').value.trim(),o.nom,o.tag)}
@@ -188,24 +201,24 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sel&&!large())ferme()});
 document.addEventListener('input',e=>{const t=e.target;
-  if(t.id==='q'){S.q=t.value;if(!duo()){S.vue='niv';nav()}liste()}
+  if(t.id==='q'){S.q=t.value;if(!duo()){S.vue='niv';nav();fiche()}liste()}
   else if(t.id==='typ'){S.typ=t.value;liste()}
-  else if(t.id==='sel-niv'){const n=+t.value;let k=n;while(k<=80&&!$('n'+k))k++;($('n'+k)||$('liste')).scrollIntoView();t.value=''}
+  else if(t.id==='sel-niv'){const n=+t.value;let k=n;while(k<=80&&!$('n'+k))k++;const z=$('n'+k),av=z?.previousElementSibling;(av?.classList.contains('age')?av:z||$('liste')).scrollIntoView();t.value=''}
   else if(t.id==='rem'){S.br[S.sel]=t.value;LS.set('brouillons',S.br)}
   else if(t.id==='idee'){S.br._idee=t.value;LS.set('brouillons',S.br)}
   window.claude?.hot?.snapshot?.(()=>S)});
 addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(id[k]&&k!==S.sel)ouvre(k)});
 
 async function depart(sauv){
-  if(sauv&&['niv','courant','regles','mods'].includes(sauv.vue))Object.assign(S,sauv);
-  try{const j=await(await fetch('objets.json')).json();O=j.objets;G=j.gains}catch{$('vide').textContent='Les objets n’ont pas pu être chargés. Recharge la page.';return}
+  if(sauv&&['niv','plans','courant','regles','mods'].includes(sauv.vue))Object.assign(S,sauv);
+  try{const j=await(await fetch('objets.json')).json();O=j.objets;G=j.gains;A=j.ages}catch{$('vide').textContent='Les objets n’ont pas pu être chargés. Recharge la page.';return}
   for(const o of O){id[o.id]=o;const k=o.cle.toLowerCase();if(!cle[k]||['Composant','À ramasser'].includes(o.tag))cle[k]=o}
   for(const o of O){for(const [,n] of [...(o.craft||[]),...(o.tenue||[]).flatMap(p=>p[1]),...(o.mat?[[0,O.find(x=>x.plur===o.mat).cle]]:[])]){const a=sert[n.toLowerCase()]??=[];if(!a.includes(o))a.push(o)}
     o.txt=norm([o.nom,o.tag,o.sous,o.role,o.desc,o.station,...(o.craft||[]).map(c=>c[1])].join(' '))}
-  $('sel-niv').innerHTML='<option value="">Aller au niveau…</option>'+REG.map(r=>`<optgroup label="${r[0]}">${Array.from({length:Math.min(r[2],81)-r[1]},(_,i)=>`<option value="${r[1]+i}">Niveau ${r[1]+i}</option>`).join('')}</optgroup>`).join('');
+  $('sel-niv').innerHTML='<option value="">Aller au niveau…</option>'+A.map((r,k)=>`<optgroup label="${r[1]}">${Array.from({length:(A[k+1]?.[0]||81)-r[0]},(_,i)=>`<option value="${r[0]+i}">Niveau ${r[0]+i}</option>`).join('')}</optgroup>`).join('');
   $('typ').innerHTML='<option value="">Tous les types</option>'+TAGS.map(t=>`<option value="${E(t)}">${E(t)} (${O.filter(o=>o.tag===t).length})</option>`).join('');
   $('typ').value=S.typ;$('q').value=S.q;
-  const h=location.hash.slice(1),lk=id[h];if(lk){S.sel=h;S.vue='niv'}else if(!id[S.sel])S.sel=large()?O[0].id:'';
+  const h=location.hash.slice(1),lk=id[h];if(lk){S.sel=h;S.vue=lk.plan?'plans':'niv'}else if(!id[S.sel])S.sel=large()?O[0].id:'';
   nav();liste();fiche();if(lk)$('liste').querySelector(`[data-o="${h}"]`)?.scrollIntoView({block:'center'});base();
 }
 async function base(){

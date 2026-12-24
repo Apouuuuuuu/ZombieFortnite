@@ -2,7 +2,7 @@
 # Génère site/objets.json à partir de data.py et descriptions.py (python tools/site_data.py)
 import json, math, collections, os, re, unicodedata
 from data import *
-from check import rows, parse, R, items, err
+from check import rows, parse, R, items, err, speciales, plans
 from descriptions import DESC
 assert not err, err
 desc = {l.split("|")[0].lower(): l.split("|")[1] for l in DESC.strip().split("\n")}
@@ -24,23 +24,29 @@ def total(ing):
     for k, x in ing:
         for a, b in brut(x).items(): c[a] += b * k
     return [[math.ceil(v - 1e-9), a] for a, v in sorted(c.items(), key=lambda t: -t[1])]
-def points(p): return "Plan à trouver" if p == "P" else (p[:-1] + " points de mutation" if p.endswith("M") else int(p))
+def points(p): return int(p)
 out = []
 def ajoute(nom, tag, sous, niv, **x):
-    o = dict(id=ident(("tenue " if tag == "Tenue" else "") + nom), nom=nom[0].upper() + nom[1:], cle=nom, tag=tag, sous=sous, niv=int(niv), desc=desc.get(nom.lower(), ""))
+    o = dict(id=ident(("tenue " if tag == "Tenue" else "") + nom), nom=nom[0].upper() + nom[1:], cle=nom, tag=tag, sous=sous, niv=int(niv or 0), desc=desc.get(nom.lower(), ""))
     if nom in courant:
         c, t = courant[nom]; o["courant"] = int(c); x["auto"] = t
+    if nom in BOUCLIERS: o["bouclier"] = BOUCLIERS[nom]
     o.update({k: v for k, v in x.items() if v not in (None, "", [])}); out.append(o)
 for cat, ty, l, pt, n, st, rec, role in items:
     ing = parse(rec, 99, n)
     ajoute(n, TAG.get(ty) or {"Défenses": "Défense", "Armes": "Arme"}[cat], ty, l, points=points(pt), station=st, craft=ing, brut=total(ing), role=role)
+TYP = lambda ty: TAG.get(ty) or ("Défense" if ty in ("Tourelle", "Soutien", "Mur", "Porte", "Au sol") else "Tenue" if ty == "Tenue" else "Arme")
+for l, p, ty, n, st, rec, role in speciales:
+    ing = parse(rec, 99, n); ajoute(n, TYP(ty), ty, l, special=p, station=st, craft=ing, brut=total(ing), role=role)
+for ty, n, st, rec, role, ou in plans:
+    ing = parse(rec, 99, n); ajoute(n, TYP(ty), ty, 0, plan=ou, station=st, craft=ing, brut=total(ing), role=role)
 for t, m, lv, pv, pt in TIERS:
     ajoute(f"Construction en {t.lower()}" if t != "Blindé" else "Construction blindée", "Construction", "Construction", lv, points=pt, station="À la main",
            role="Débloque toutes les pièces dans ce matériau", pieces=[[p, q * (1 if m == "lingots militaires" else 2 if m not in ("bois", "pierres") else 3)] for p, q in PIECES], mat=m, pv=pv)
     out[-1]["desc"] = {"Bois": "Les premiers murs, sols et toits. Vite montés, vite cassés.", "Pierre": "Trois fois plus solide que le bois, et ça ne brûle pas.",
         "Métal": "Les zombies normaux mettent toute la nuit à percer un mur.", "Acier": "Fait pour les nuits du Port et de la Montagne.", "Blindé": "Le plus solide du jeu. Même un géant a du mal."}[t] + " On améliore un mur déjà posé sans le démonter."
 for l, n, q, st, rec, u in rows(AMMO):
-    ing = parse(rec, 99, n); ajoute(n, "Munition", "Munition", l, points=points_munition(int(l)), station=st, craft=ing, brut=total(ing), donne=int(q), role="Pour : " + u)
+    ing = parse(rec, 99, n); ajoute(n, "Munition", "Munition", l, points=points_munition(int(l)) if n in MUNITIONS_A_PART else None, station=st, craft=ing, brut=total(ing), donne=int(q), role="Pour : " + u)
 for r in rows(OUTFIT):
     p = [[a, parse(b, 99, r[2])] for a, b in zip(("Casque", "Haut", "Bas", "Bottes"), r[4:8])]
     ajoute(r[2], "Tenue", "Tenue", r[0], points=points(r[1]), station=r[3], tenue=p, brut=total([i for _, x in p for i in x]), role=r[8])
@@ -55,10 +61,12 @@ assert max(vus.values()) == 1, [k for k, v in vus.items() if v > 1]
 connus = {o["cle"].lower() for o in out}
 for o in out:
     assert o["desc"], o["nom"]
-    assert o["tag"] == "À ramasser" or o["points"] not in (0, None), o["nom"]
+    assert o["tag"] in ("À ramasser", "Munition") or o.get("points") or o.get("special") or o.get("plan"), o["nom"]
     for q, n in o.get("craft", []) + [i for _, x in o.get("tenue", []) for i in x]: assert n.lower() in connus, (o["nom"], n)
     if o.get("station", "À la main") != "À la main": assert o["station"].lower() in connus, o["station"]
-niveaux = [[n, POINTS_DEPART if n == 1 else points_niveau(n)] for n in range(1, 81)]
+par = collections.Counter(o["niv"] for o in out if o.get("points"))
+assert all(par[n] == PAR_NIVEAU for n in range(1, 81)), par
+gains = [POINTS_DEPART] + [points_niveau(n) for n in range(2, 81)]
 f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "objets.json")
-open(f, "w", encoding="utf-8").write('{"gains":' + json.dumps([g for _, g in niveaux]) + ',"objets":[\n' + ",\n".join(json.dumps(o, ensure_ascii=False, separators=(",", ":")) for o in out) + "\n]}\n")
+open(f, "w", encoding="utf-8").write('{"gains":' + json.dumps(gains) + ',"ages":' + json.dumps(AGES, ensure_ascii=False) + ',"objets":[\n' + ",\n".join(json.dumps(o, ensure_ascii=False, separators=(",", ":")) for o in out) + "\n]}\n")
 print(len(out), collections.Counter(o["tag"] for o in out), os.path.getsize(f))

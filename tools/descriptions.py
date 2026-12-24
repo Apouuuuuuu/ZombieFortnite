@@ -106,7 +106,6 @@ Potager|On y plante des graines et les légumes poussent tout seuls.
 Camp de bûcherons|Donne du bois en continu, sans courant et sans personne. Il s'arrête seulement quand le coffre est plein.
 Carrière de pierre|Donne de la pierre en continu, sans courant et sans personne.
 Collecteur d'eau|Récupère un peu d'eau en continu, et plus quand il pleut.
-Grand potager|Deux fois plus de légumes que le premier potager, pour nourrir une équipe.
 Pompe à eau|Tire l'eau du sol, bien plus vite que le collecteur. Utile pour le ciment et les repas.
 Mine de ferraille|Donne de la ferraille en continu. Finies les tournées de voitures pour faire des lingots.
 Serre|Presque quatre fois plus de légumes que le premier potager, par tous les temps.
@@ -121,8 +120,6 @@ Extracteur profond|Sort tous les minerais à la fois. Une seule machine nourrit 
 Ferme automatique|Plante, arrose et récolte toute seule. L'équipe ne manque plus jamais de nourriture.
 Coffre en bois|Le premier rangement de la base.
 Coffre en métal|Deux fois plus de place que le coffre en bois. Les stations proches se servent directement dedans.
-Glacière|Les légumes et les repas pourrissent deux fois moins vite. Il faut y remettre de l'eau froide.
-Silo|Garde des milliers de bois, de pierres et de légumes. Les machines s'y vident toutes seules.
 Armurerie|Range armes et munitions. Les tourelles proches s'y rechargent toutes seules.
 Réfrigérateur|La nourriture ne pourrit plus tant qu'il a du courant.
 Coffre en acier|Quatre fois plus de place que le coffre en bois.
@@ -131,7 +128,6 @@ Coffre blindé|Même si la base tombe, rien de ce qu'il contient n'est perdu.
 Lit|On y revient après une mort. On peut aussi y dormir pour passer la fin de la nuit si aucune horde n'attaque.
 Cloche d'alarme|Sonne dès que des zombies approchent de la base, même quand on est loin.
 Radio|Prévient de la taille de la prochaine horde et signale les survivants à sauver.
-Chauffage au charbon|Tient chaud pendant les nuits froides. Il consomme du charbon.
 Table de cartes|Montre les lieux déjà vus, les gisements de pétrole et les coffres importants.
 Infirmerie|Soigne lentement tous ceux qui sont à côté, même en plein siège.
 Bon lit|Dormir dedans donne un bonus d'endurance et de récolte pendant toute la journée.
@@ -141,14 +137,10 @@ Chauffage électrique|Sans lui, les machines et les tourelles gèlent en Montagn
 Infirmerie de pointe|Soigne tous ceux qui sont dans la base, sans qu'ils aient à s'approcher.
 Purificateur d'air|Rend l'air respirable dans la Zone contaminée. Son bruit attire le boss final.
 Torche murale|Éclaire un mur sans courant. Les zombies de nuit sont plus faciles à voir venir.
-Panneau en bois|Pour écrire un message ou indiquer une pièce.
 Socle à trophée|Expose le trophée d'un boss battu et donne un petit bonus contre ce type de zombie.
 Canapé|S'asseoir dessus donne un petit bonus d'endurance pendant 10 minutes.
 Pots de peinture|5 couleurs pour les murs et les véhicules.
 Lampe|Éclaire bien mieux que la torche, mais il faut du courant.
-Plafonnier|Une seule lampe pour toute une pièce.
-Aquarium|Se reposer à côté rend un peu plus d'endurance.
-Borne musicale|Joue de la musique dans la base.
 Enseigne lumineuse|Affiche un texte ou un symbole au choix, visible de loin.
 Monument|Construit au niveau 80 pour fêter la fin de l'aventure. Il donne un petit bonus permanent à toute l'équipe.
 Barricade en bois|À placer autour de la base. Elle encaisse les coups à la place des murs.
@@ -164,7 +156,6 @@ Barricade blindée|Le meilleur mur extérieur, fait pour les géants.
 Pics en bois|Le piège le moins cher. Il blesse ceux qui marchent dessus, puis casse.
 Piège à ours|Bloque un zombie quelques secondes, le temps de le viser.
 Fosse|Un trou caché. Les zombies normaux y tombent, les grands passent au-dessus.
-Grand piège à ours|Bloque même les gros zombies pendant quelques secondes.
 Mine|Explose au premier passage. À placer loin des murs.
 Mine électrique|Paralyse tout le groupe en plus d'exploser.
 Mine à acide|Laisse une flaque qui ronge les armures des zombies protégés.
@@ -177,9 +168,9 @@ Porte en métal|Résiste à une horde entière si on la répare de temps en temp
 Herse|On la lâche sur les zombies, puis elle bloque le passage.
 Sas blindé|Deux portes qui s'ouvrent toutes seules pour les joueurs et restent fermées aux zombies.
 Portail militaire|Grande porte automatique, assez large pour rentrer avec un camion.
-Tourelle automatique niv. 1|Tire toute seule des billes de ferraille sur les zombies proches. La récompense du premier boss.
+Tourelle automatique niv. 1|Tire toute seule des billes de ferraille sur les zombies proches. Il lui faut du courant.
 Arbalète fixe|Une grosse arbalète posée sur un mur. Un joueur tire avec, sans courant.
-Tourelle automatique niv. 2|La même tourelle qui voit plus loin et tire de vraies balles. Il lui faut du courant.
+Tourelle automatique niv. 2|La même tourelle qui voit plus loin et tire de vraies balles.
 Tourelle automatique niv. 3|La même tourelle qui tire beaucoup plus vite.
 Aimant géant|Arrache l'armure du boss du Port. Sans lui, il est presque impossible à blesser.
 Tourelle à pompe|Très gros dégâts à courte portée. À mettre près des portes.
@@ -238,7 +229,7 @@ Lance-grenades|Fait exploser un groupe à distance.
 Mitrailleuse rotative|La plus grosse puissance de feu, mais on marche lentement avec.
 Lance-roquettes|Détruit un groupe entier, et même les murs. Attention à la base.
 Cocktail incendiaire|Met le feu au sol pendant quelques secondes.
-Leurre sonore|Fait du bruit là où on le lance. Les zombies y vont et la voie est libre.
+Leurre sonore|Un réveil mécanique qui sonne là où on le lance. Les zombies y vont et la voie est libre.
 Fumigène|Les zombies perdent la trace du joueur dans la fumée.
 Grenade|Blesse tout un groupe. Attention aux murs de la base.
 Grenade électrique|Paralyse tous les zombies de la zone pendant 4 secondes.
@@ -246,11 +237,10 @@ Grenade givrante|Gèle tous les zombies de la zone.
 Grenade II|Rayon et dégâts doublés par rapport à la première grenade.
 Grenade à impulsion|Coupe les drones et les tourelles ennemies pendant 10 secondes.
 Gant électrique|Chaque coup saute d'un zombie à l'autre.
-Scie en os|Une lame vivante qui ne s'use presque pas.
+Scie en os|Une lame vivante. Chaque zombie tué la répare.
 Arbalète à acide|Ses carreaux font fondre les armures.
 Lampe d'arme|Fixée sur l'arme, elle éclaire en gardant les mains prises.
 Viseur|Rend la visée plus rapide et plus précise.
-Poignée|L'arme bouge moins quand on tire longtemps.
 Grand chargeur|Moitié de balles en plus avant de recharger.
 Silencieux|Les tirs attirent beaucoup moins de zombies.
 Lunette de précision|Zoom fort pour tirer de très loin.
@@ -277,14 +267,9 @@ Grand planeur|Vole bien plus loin et plus vite que le premier.
 Camp mobile|Un établi et un coffre à poser n'importe où pour les longues expéditions.
 Aimant de récolte|Attire tout ce qui est par terre dans un rayon de 5 mètres.
 Détecteur de métaux|Bipe quand un coffre enterré est proche.
-Sac à dos volant|Permet de voler librement quelques secondes, puis se recharge au sol.
-Bouclier de fortune|Une barre bleue en plus de la vie. Elle se recharge quand on ne prend plus de coups.
-Bouclier solide|Deux fois plus de bouclier que le premier.
-Grand bouclier|Plus de bouclier, et il commence à se recharger plus tôt.
-Bouclier renforcé|Encaisse un coup de démolisseur sans perdre de vie.
-Bouclier composite|Fait pour la Montagne et les tirs de la Zone militaire.
-Bouclier militaire|Réduit aussi de moitié les dégâts des explosions.
-Bouclier ultime|Le plus gros bouclier du jeu, indispensable contre le boss final.
+Bouclier renforcé|Assez de bouclier pour tenir face à un démolisseur. Il revient tout seul si on n'est pas touché pendant 10 secondes.
+Bouclier militaire|Fait pour les tirs et les explosions de la Zone militaire. Il revient tout seul si on n'est pas touché pendant 10 secondes.
+Bouclier ultime|Autant de bouclier que deux barres pleines. Indispensable contre le boss final. Il revient tout seul si on n'est pas touché pendant 10 secondes.
 Petit sac|10 places de plus. Le premier vrai confort.
 Sac moyen|20 places de plus pour rapporter plus de butin.
 Grand sac|35 places de plus, pour vider un bâtiment en un voyage.
@@ -315,10 +300,8 @@ Chenillé|Roule dans la neige et sur les mines. Garé dans la base, il réchauff
 Blindé|Traverse une horde sans ralentir.
 Forteresse roulante|Une vraie base qui roule, avec deux tourelles, un établi et des lits.
 Moto à énergie|Ne fait aucun bruit et n'a jamais besoin de carburant.
-Pare-buffle|Écrase les zombies sans abîmer l'avant du véhicule.
 Projecteurs de toit|Éclairent la route très loin la nuit.
 Coffre supplémentaire|Plus de place pour rapporter le butin.
-Grand réservoir|Roule deux fois plus longtemps avant de refaire le plein.
 Treuil|Sort le véhicule de la boue et arrache les portes bloquées.
 Blindage|Le véhicule encaisse deux fois plus.
 Tourelle embarquée|Tire toute seule pendant qu'on conduit.
@@ -335,7 +318,6 @@ Balle légère|Pour les pistolets, la mitraillette et la tourelle automatique.
 Cartouche|Pour tous les fusils à pompe et la tourelle à pompe.
 Harpon|Munition du lance-harpon, avec sa corde.
 Balle de fusil|Pour les armes longues. Porte loin.
-Carreau à acide|Carreau qui ronge les armures.
 Flèche renforcée|Pointe en acier pour l'arc à poulies.
 Balle d'assaut|Munition du fusil d'assaut, à fabriquer en série.
 Réservoir d'acide|Une recharge pour la tourelle à acide.
@@ -359,6 +341,156 @@ Grand froid|Sans elle, on perd de la vie en continu dans la Montagne.
 Composite|Aussi solide que la tenue lourde, sans ralentir. La tenue de la fin de la Montagne.
 Tactique|Arrête les balles des drones et des tourelles de la Zone militaire.
 Filtrante|Permet de respirer dans la Zone contaminée tant que les filtres tiennent.
-Vivante|Tenue infectée qui se répare toute seule.
 Motorisée|Des moteurs aident à porter et à sauter plus haut. La meilleure tenue du jeu.
+os|Léger et pointu. Il remplace le métal tant qu'on n'a pas de forge.
+viande|Se mange cuite. Crue, elle attire les zombies.
+Bouclier de cuir|Le premier bouclier. Il encaisse un ou deux coups à la place de la vie. Il revient tout seul si on n'est pas touché pendant 10 secondes.
+Bouclier de fer|Deux fois plus de bouclier, pour les nuits du Centre-ville. Il revient tout seul si on n'est pas touché pendant 10 secondes.
+Bouclier d'acier|La barre de bouclier complète, celle qu'on connaît dans Fortnite. Il revient tout seul si on n'est pas touché pendant 10 secondes.
+Bouclier magnétique|Dépasse les 100 points, pour la Montagne. Il revient tout seul si on n'est pas touché pendant 10 secondes.
+Couteau en silex|Petit et rapide. Dans le dos d'un zombie, un seul coup suffit.
+Massue en os|Des os attachés au bout d'un gros bâton. Elle fait tomber un zombie normal.
+Lance en os|La meilleure arme avant le métal. Elle touche deux zombies en ligne.
+Poings cloutés|Pour se battre au corps à corps. Chaque coup est plus rapide que le précédent.
+Faux|Un seul coup touche tout ce qui est devant soi.
+Épée courte|Ni lente ni faible. L'arme de tous les jours à l'âge du fer.
+Fléau d'armes|Une boule de fer au bout d'une chaîne. Elle ignore les casques.
+Hallebarde|Tient trois zombies à distance pendant qu'on recule.
+Épée à deux mains|Très lente, mais elle coupe un zombie normal en deux.
+Batte électrique|Une batte avec une batterie. Le troisième coup envoie une décharge à tout le groupe.
+Machette chauffante|La lame est rouge et laisse les zombies en feu.
+Marteau pneumatique|Chaque coup envoie un zombie voler plusieurs mètres plus loin.
+Épée-tronçonneuse|La portée d'une épée avec la chaîne d'une tronçonneuse.
+Marteau à impact|Il tape le sol et renverse tout le monde autour.
+Gantelets thermiques|Deux poings brûlants. Le dernier coup explose.
+Double lame à énergie|Elle tourne autour du joueur et renvoie les projectiles.
+Fronde|Lance des cailloux. Faible, mais elle attire ou assomme un zombie de loin.
+Sarbacane|Ses fléchettes ralentissent, puis endorment un zombie normal.
+Arc long|Plus lent à bander, mais il touche deux fois plus loin.
+Arbalète à répétition|Une manivelle remet la flèche suivante toute seule.
+Arbalète électrique|La décharge saute sur les zombies collés à la cible.
+Hachette de lancer|Se plante dans la cible. On la reprend sur le corps.
+Javelot|Un seul lancer peut tuer un zombie normal.
+Bolas|S'enroule autour des jambes. Parfait pour fuir ou isoler une cible.
+Couteaux de lancer|On en lance trois à la suite, sans bruit.
+Bombe à clous|Une bombe artisanale. Les clous partent dans tous les sens.
+Grenade incendiaire|Le feu reste 10 secondes et bloque un passage.
+Bombe collante|Elle se colle sur un gros zombie, puis explose avec lui.
+Grenade à implosion|Attire tous les zombies en un point avant d'exploser.
+Disque à énergie|Il rebondit entre cinq zombies, puis revient dans la main.
+Pistolet à silex|Le petit frère du mousquet. On en garde deux sur soi.
+Double pistolets|Deux fois plus de balles, mais on vise moins bien.
+Pistolet laser|Une arme de secours qui ne fait presque pas de bruit.
+Mitraillette laser|Tire très vite et ne chauffe pas avant 60 tirs.
+Tromblon|On le remplit de ferraille. Il couche tout un groupe, puis il faut recharger.
+Fusil de chasse|Pour les zombies loin sur la route, un par un.
+Canon à clous|Une grosse cloueuse. Un zombie touché reste cloué au mur derrière lui.
+Fusil-mitrailleur|Fait pour arroser une horde depuis un mur.
+Fusil anti-blindage|Un tir traverse un géant et ceux qui sont derrière.
+Fusil cryogénique|Gèle la cible en trois secondes. Un coup de masse la brise ensuite.
+Fusil de précision à plasma|Sa lunette montre les zombies derrière les murs, et son tir les traverse.
+Lance-lames|Les lames rebondissent sur les murs et coupent tout sur leur passage.
+Canon à glu|Ne fait pas de dégâts, mais bloque une horde entière devant les tourelles.
+Canon tesla|L'éclair passe d'un zombie à l'autre, jusqu'à dix à la fois.
+Canon électromagnétique|Il faut le charger deux secondes, puis plus rien ne l'arrête.
+Canon à plasma|Lance une grosse boule lente qui brûle tout autour d'elle.
+Canon à gravité|Attrape voitures et zombies, puis les lance sur les autres.
+Caillou taillé|Un caillou bien rond pour la fronde.
+Fléchette|Trempée dans une plante qui endort.
+Flèche explosive|Se plante, puis explose deux secondes après.
+Mitraille|Des bouts de métal qui partent en éventail.
+Lame de scie|On peut souvent la reprendre dans un mur.
+Cartouche de givre|Recharge le fusil cryogénique.
+Barre magnétique|Un simple barreau de métal, lancé à une vitesse folle.
+Douve de pieux|Un fossé autour de la base. Ceux qui tombent dedans ne ressortent pas vite.
+Chausse-trappes|Des pointes jetées par terre. Peu chères, on en met partout.
+Filet tombant|Tombe sur les zombies devant la porte et les bloque 5 secondes.
+Chaudron d'huile|On le renverse sur ceux qui tapent la porte, puis on y met le feu.
+Catapulte|On tire soi-même. Un rocher écrase tout un groupe au loin.
+Canon de rempart|Un joueur tire avec depuis le mur. Il ouvre un trou dans la horde.
+Tourelle tesla|Aucune munition. Chaque éclair saute sur cinq zombies.
+Gourde|Garde de l'eau pour courir plus longtemps.
+Corde d'escalade|S'accroche à un rebord. On entre par l'étage sans réveiller le rez-de-chaussée.
+Boussole|Indique toujours la base, les coéquipiers et le dernier corps.
+Cape de camouflage|Accroupi avec elle, on passe à trois mètres d'un zombie.
+Talkie-walkie|Toute l'équipe voit les zombies et les coffres marqués.
+Lunettes de nuit|Les zombies cachés dans le noir apparaissent en vert.
+Drone éclaireur|On le pilote pour repérer un bâtiment avant d'y entrer.
+Viande grillée|Cale bien. L'odeur peut attirer un zombie.
+Pain|Ne pourrit jamais, idéal pour les longues sorties.
+Pizza|Huit parts, donc un bonus pour toute l'équipe.
+Petite potion de bouclier|Remplit 25 points de bouclier d'un coup, même en plein combat.
+Potion de bouclier|Remplit 50 points de bouclier. À garder pour les nuits.
+Grande potion de bouclier|Remplit tout le bouclier, quel que soit son niveau.
+Chasseur|Peaux et os. La meilleure tenue avant le fer.
+Cotte de mailles|Des centaines d'anneaux de fer. Les griffes glissent dessus.
+Radeau|Quelques troncs attachés. Lent, mais les zombies ne nagent pas.
+Charrette|On la tire derrière soi. Elle porte autant que trois sacs.
+Buggy|Léger et nerveux, il passe par-dessus les épaves.
+Autogire|Un petit hélicoptère à une place, pour survoler la horde.
+Side-car|Le passager peut tirer pendant qu'on conduit.
+Boomerang|Touche le zombie en partant, puis un autre en revenant. Il ne s'use jamais.
+Cor de guerre|On souffle dedans et tous les zombies proches s'enfuient pendant 8 secondes. Une fois par nuit.
+Bottes à ressort|On saute sur un toit de garage sans échelle, et les chutes font deux fois moins mal.
+Canon à joueurs|On entre dedans, on vise, et on s'envole. À prendre avec un parachute.
+Étui supplémentaire|Porte une arme de plus, donc plus besoin de choisir entre le fusil et l'arc.
+Bottes de ruée|Une poussée rapide dans la direction qu'on veut, même en plein saut.
+Téléporteur|On en pose un dans chaque base et on passe de l'une à l'autre en un instant.
+Cœur de givre|Porté sur soi, il ralentit de moitié tous les zombies à moins de 5 mètres.
+Leurre holographique|Une copie de nous court dans l'autre sens et la horde la suit pendant 15 secondes.
+Cape optique|Rend invisible pendant 10 secondes, même au milieu d'une horde.
+Drone de combat|Vole au-dessus de nous et tire sur le zombie le plus proche, partout où on va.
+Tenue vivante|Une tenue complète faite de matière infectée. Elle se répare seule et rend un peu de vie.
+Réacteur dorsal|La récompense du niveau 80 : voler librement au-dessus de toute la carte.
+Baliste géante|Une énorme arbalète en bois. Son carreau attaché à une corde bloque le Livreur au sol.
+Arc du braconnier|Ses flèches crochues font saigner la cible jusqu'à ce qu'elle tombe.
+Batte du champion|Un coup bien placé envoie un zombie par-dessus une voiture.
+Sac du livreur|Le sac du premier boss. Grand et léger à la fois.
+Hache du bourreau|Achève d'un seul coup tout zombie à moins de la moitié de sa vie.
+Bouclier du policier|Moins épais qu'un grand bouclier, mais il revient deux fois plus vite.
+Revolver doré|Il brille un peu trop. Sa sixième balle vaut trois balles.
+Tromblon du pirate|Deux canons, deux fois plus de mitraille, et un énorme recul.
+Moto du fantôme|On la croise la nuit, sans pilote. Une fois son plan trouvé, on construit la sienne.
+Harpon du capitaine|Ramène cinq zombies d'un coup dans le piège qu'on a préparé.
+Katana rouge|Plus on tue, plus on reste en vie.
+Fusil des glaces|Le mur de glace bloque un passage pendant 20 secondes.
+Mitrailleuse du bunker|On court normalement avec, et elle ne surchauffe jamais.
+Lance-roquettes triple|Trois roquettes en éventail. Il vaut mieux ne pas être devant un mur.
+Faux du patient zéro|Chaque zombie tué explose et blesse les autres.
+Fouet électrique|Un câble qui claque et paralyse tout ce qu'il touche.
+Lance thermique|Sa pointe fond les armures avant de les traverser.
+Hache à plasma|Un coup abat un arbre, un mur ou un géant.
+Arbalète magnétique|Silencieuse, et ses barres traversent quatre zombies.
+Arc à énergie|La corde crée la flèche toute seule. Plus on la tire, plus elle est forte.
+Pistolet à plasma|Tient dans la poche et tire comme un lance-grenades.
+Fusil à impulsion|Précis de loin, très fort si les trois tirs touchent.
+Fusil à pompe à plasma|Chaque tir laisse un nuage brûlant devant soi.
+Lance-mines|Les mines collent au sol et attendent la horde.
+Canon sonore|Une onde de choc sans munition, qui ne casse pas les murs de la base.
+Mitrailleuse laser|Elle met deux secondes à démarrer, puis rien ne passe.
+Lance-drones|Les drones cherchent chacun un zombie et explosent dessus.
+Grenade tesla|Pendant 6 secondes, des éclairs frappent tout ce qui entre dans la zone.
+Grenade toxique|Le nuage affaiblit même les géants pendant 15 secondes.
+Balise de frappe|On la lance, on court, et dix secondes plus tard il ne reste rien.
+Tourelle mitrailleuse|La tourelle la plus rapide. Il faut une armurerie pleine à côté.
+Nid de drones|Ils tournent autour des murs et reviennent se recharger tout seuls.
+Tourelle à plasma|Une boule de plasma toutes les deux secondes, sans munition.
+Mur laser|Des rayons entre deux poteaux. Les joueurs passent, pas les zombies.
+Barricade irradiée|Le mur le plus solide, qui se défend tout seul.
+Mine à plasma|Une seule suffit pour un géant.
+Porte à énergie|Un champ bleu que seuls les joueurs traversent.
+Scanner|Une impulsion montre coffres, plans et zombies du bâtiment.
+Planeur à réaction|Un planeur avec un petit moteur, pour traverser une région.
+Extracteur portatif|Aspire un rocher ou une épave en une seconde.
+Sac militaire|Un sac rigide avec des bras mécaniques pour ne pas sentir le poids.
+Ration militaire|Se garde pour toujours et se mange en deux secondes.
+Banquet du survivant|Le meilleur repas du jeu, à garder pour un boss.
+Moto blindée|Des plaques protègent les jambes, et l'avant écarte les zombies.
+Char d'assaut|Lent et énorme. Un joueur conduit, un autre tire au canon.
+Bouclier de véhicule|Le même bouclier que le joueur, mais autour de la voiture.
+Centre de commande|Montre le courant, les coffres et les murs abîmés, et permet de viser avec les tourelles.
+Duplicateur|On y met un matériau rare et il en fabrique un autre toutes les 5 minutes.
+Écran géant|Montre qui a tué le plus de zombies et combien de nuits on a tenu.
+Piscine|Dix minutes dedans donnent un bonus d'endurance pour la nuit.
+Coffre quantique|Ce qu'on met dans l'un se retrouve dans les autres.
 """

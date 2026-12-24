@@ -16,6 +16,8 @@ for cat,t in (("Base",BASE),("Défenses",DEF),("Armes",WEAP),("Outils",TOOLS),("
         items.append((cat,ty,int(l),pt,n,st,rec,role))
         if n.lower() not in alias: alias[n.lower()]=n; lvl[n]=int(l)
         if cat=="Base": station[n]=int(l)
+# Technologies spéciales (un niveau) et plans (aucun niveau) : à part, pour ne pas compter dans les 5 par niveau
+speciales=[(int(r[0]),int(r[1]))+tuple(r[2:]) for r in rows(SPECIAL)]; plans=[tuple(r) for r in rows(PLANS)]
 def parse(rec,l,who):
     out=[]
     for part in rec.split(","):
@@ -37,6 +39,12 @@ for c,ty,l,pt,n,st,rec,role in items:
 for l,n,q,st,rec,u in rows(AMMO):
     parse(rec,int(l),n)
     if station.get(st,99)>int(l): err.append((n,"station",st,station.get(st)))
+for l,p,ty,n,st,rec,role in speciales:
+    R[n]=(1,parse(rec,l,n))
+    if station.get(st,99)>l: err.append((n,"station",st,station.get(st)))
+for ty,n,st,rec,role,ou in plans:
+    R[n]=(1,parse(rec,99,n))
+    if st not in station: err.append((n,"station",st))
 names={i[4].lower() for i in items}
 for l,n,q,st,rec,u in rows(AMMO):
     for w in u.split(", "):
@@ -54,23 +62,24 @@ for t,m,l,_,_ in TIERS:
 unused=[k for k in list(lvl) if k not in used and k not in {i[4] for i in items}]
 pts=[i[3] for i in items]+[r[1] for r in rows(OUTFIT)]
 num=[int(p) for p in pts if p.isdigit() and int(p)>0]
-tous={i[4] for i in items}
+tous={i[4] for i in items}|{x[3] for x in speciales}|{x[1] for x in plans}
 for r in rows(COURANT):
     if r[0] not in tous: err.append(("courant",r[0]))
 if __name__=="__main__":
     print("ERREURS",len(err)); [print(e) for e in err]
     print("jamais utilisés",unused)
     print("technos",len(num),"points",sum(num),collections.Counter(num))
-    print("plans",[i[4] for i in items if i[3]=="P"],"mutation",[p for p in pts if p.endswith("M")])
+    print("spéciales",len(speciales),"plans",len(plans))
     print({c:sum(1 for i in items if i[0]==c) for c in {i[0] for i in items}},"munitions",len(rows(AMMO)),"tenues",len(rows(OUTFIT)),"composants",len(rows(COMP)),"bruts",len(rows(RAW)))
     cum=0
     zero=[i[4] for i in items if i[3]=="0"]; assert not zero,zero
     tech=[(i[2],int(i[3])) for i in items if i[3].isdigit()]+[(int(r[0]),int(r[1])) for r in rows(OUTFIT) if r[1].isdigit()]
-    tech+=[(int(r[0]),points_composant(int(r[0]))) for r in rows(COMP)]+[(int(r[0]),points_munition(int(r[0]))) for r in rows(AMMO)]+[(t[2],t[4]) for t in TIERS]
-    niv={l for l,_ in tech}|{i[2] for i in items}; print("niveaux sans rien",[n for n in range(1,81) if n not in niv])
-    for a,b in ((1,8),(8,20),(20,34),(34,46),(46,58),(58,70),(70,81)):
-        s=sum(p for l,p in tech if a<=l<b)
-        cum+=s; print(a,b,"coût",s,"cumul",cum,"gagnés",points_gagnes(b-1))
+    tech+=[(int(r[0]),points_composant(int(r[0]))) for r in rows(COMP)]+[(int(r[0]),points_munition(int(r[0]))) for r in rows(AMMO) if r[1] in MUNITIONS_A_PART]+[(t[2],t[4]) for t in TIERS]
+    parniv=collections.Counter(l for l,_ in tech); print("pas",PAR_NIVEAU,"par niveau :",{n:parniv[n] for n in range(1,81) if parniv[n]!=PAR_NIVEAU})
+    cum=0
+    for k,(a,nom,_) in enumerate(AGES):
+        b=AGES[k+1][0] if k+1<len(AGES) else 81
+        s=sum(p for l,p in tech if a<=l<b); cum+=s; print(nom,"coût par niveau",round(s/(b-a),1),"gain",GAINS[k],"cumul coût",cum,"cumul gagné",points_gagnes(b-1))
     from functools import lru_cache
     @lru_cache(None)
     def raw(n):
@@ -80,5 +89,5 @@ if __name__=="__main__":
         for k,x in ing:
             for a,b in raw(x).items(): c[a]+=b*k/q
         return c
-    for n in ["Forge","Moto","Tourelle automatique niv. 1","Pompe à pétrole","Fusil d'assaut","Forteresse roulante","Tourelle laser"]:
+    for n in ["Forge","Moto","Pompe à pétrole"]:
         print(n,{k:round(v,1) for k,v in raw(n).items()})
