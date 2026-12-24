@@ -7,7 +7,7 @@ using { /Verse.org/Simulation }
 
 LignesParPage:int = 6
 
-page_menu := enum{Technologies, Fabrication, Construction, Equipement, Broyeur}
+page_menu := enum{Technologies, Fabrication, Construction, Equipement, Sac, Broyeur, Garage, Voyage, Marchand}
 
 menu_joueur := class:
     Jeu:jeu_zombie_device
@@ -37,6 +37,10 @@ menu_joueur := class:
                 page_menu.Construction => PageConstruction()
                 page_menu.Equipement => PageEquipement()
                 page_menu.Broyeur => PageBroyeur()
+                page_menu.Sac => PageSac()
+                page_menu.Garage => PageGarage()
+                page_menu.Voyage => PageVoyage()
+                page_menu.Marchand => PageMarchand()
             set Affiche = option{Nouveau}
             Interface.AddWidget(Nouveau, player_ui_slot{ZOrder := 10, InputMode := ui_input_mode.All})
 
@@ -58,7 +62,7 @@ menu_joueur := class:
                 else "Débloquer ({T.Points})"
             if (not Connait[Sac, T.Id], T.Pret?, T.Niveau <= Niveau, Points >= T.Points):
                 set Actif = true
-            set Cases += Ligne(I, T.Nom, "{if (GenreDe[T.Id]) then "Se pose dans la base, coûte" else if (T.Id = "construction_en_bois" or T.Id = "construction_en_pierre") then "Sols, murs, fenêtres, escaliers. Chaque morceau coûte" else "Se fabrique avec"} {TexteCout(T.Cout)}", Bouton, Actif, clic{Menu := Self, Action := action_menu.Debloquer, Id := T.Id})
+            set Cases += Ligne(I, T.Nom, "{if (GenreDe[T.Id]) then "Se pose dans la base, coûte" else if (Jeu.EstDesMurs[T.Id]) then "Sols, murs, fenêtres, escaliers. Chaque morceau coûte" else "Se fabrique avec"} {TexteCout(T.Cout)}", Bouton, Actif, clic{Menu := Self, Action := action_menu.Debloquer, Id := T.Id})
         set Cases += Pied(if (Numero > 1) then true else false, if (Numero < NiveauMax) then true else false, "Niveau précédent", "Niveau suivant")
         canvas{Slots := Cases}
 
@@ -76,13 +80,21 @@ menu_joueur := class:
             DejaFait := if (Jeu.UnSeul[T.Id], Combien(Sac, T.Id) > 0) then true else false
             Bouton := 
                 if (DejaFait?) then "Déjà fait"
-                else if (not StationLa?) then (if (Jeu.Base().Nombre(T.Station) > 0) then "Retourne à la base" else "Station manquante")
-                else if (not Possible?) then "Il en manque"
+                else if (not StationLa?) then (if (Jeu.Base().Nombre(T.Station) > 0) then "Trop loin" else "Pas prêt")
+                else if (not Possible?) then "Il manque"
                 else "Fabriquer"
             Detail := if (StationLa?) then TexteAvoir(Sac, T.Cout) else "Il faut près de toi, dans la base : {NomObjet(T.Station)}"
             Actif := if (Possible?, StationLa?, not DejaFait?) then true else false
             Titre := if (T.Quantite > 1) then "{T.Nom} (x{T.Quantite})" else T.Nom
-            set Cases += Ligne(I, Titre, Detail, Bouton, Actif, clic{Menu := Self, Action := action_menu.Fabriquer, Id := T.Id})
+            Clic := clic{Menu := Self, Action := action_menu.Fabriquer, Id := T.Id}
+            if (Jeu.UnSeul[T.Id]):
+                set Cases += Ligne(I, Titre, Detail, Bouton, Actif, Clic)
+            else:
+                # Ce qui se refait : un, beaucoup, ou en boucle avec une chaîne.
+                var Boutons:[](tuple(string, logic, clic)) = array{(Bouton, Actif, Clic), ("Max", Actif, clic{Menu := Self, Action := action_menu.FabriquerMax, Id := T.Id})}
+                if (Boucles[T.Station], Jeu.Base().Nombre(T.Station) > 0):
+                    set Boutons += array{(if (Jeu.Dans[Sac.EnBoucle, T.Id]) then "Arrêt" else "Auto", true, clic{Menu := Self, Action := action_menu.Boucle, Id := T.Id})}
+                set Cases += LigneLarge(I, "{Titre}, {Combien(Sac, T.Id)} en stock", Detail, Boutons)
         set Cases += Pied(if (Numero > 1) then true else false, if (Numero < Pages) then true else false, "Page précédente", "Page suivante")
         canvas{Slots := Cases}
 
@@ -118,23 +130,41 @@ menu_joueur := class:
     PageEquipement():canvas =
         Sac := LireSauvegarde(Joueur)
         Armes := for (Id : ArmesPortees, Combien(Sac, Id) > 0) do Id
-        Jets := for (A : ArmesDeJet, Combien(Sac, A.Id) > 0) do A.Id
-        Fleches := for (Id : array{"fleche_enflammee", "fleche_acide"}, Combien(Sac, Id) > 0) do Id
-        Gourde := for (Id : array{"gourde", "antidote"}, Combien(Sac, Id) > 0) do Id
-        Liste := Armes + Jets + Fleches + Gourde
+        Neuves := for (A : ArmesNouvelles, Combien(Sac, A.Id) > 0) do A.Id
+        Jets := for (A : ArmesDeJet + JetsNouveaux, Combien(Sac, A.Id) > 0) do A.Id
+        Fleches := for (Id : Fleches4, Combien(Sac, Id) > 0) do Id
+        Effets := for (Id : array{"effet_feu", "effet_electricite", "effet_acide", "effet_froid"}, Combien(Sac, Id) > 0) do Id
+        Manger := for (P : Prises, Combien(Sac, P.Id) > 0) do P.Id
+        Divers := for (Id : array{"gourde", "antidote"}, Combien(Sac, Id) > 0) do Id
+        Gadgets := for (Id : array{"jumelles", "drone_eclaireur", "detecteur_de_metaux", "scanner", "cape_optique"}, Combien(Sac, Id) > 0) do Id
+        Liste := Manger + Divers + Neuves + Armes + Jets + Fleches + Effets + Gadgets
         Pages := Max(1, NombreDePages(Liste.Length))
         if (Numero > Pages) then set Numero = Pages
-        var Cases:[]canvas_slot = Cadre("Équipement", "{Sac.Equipement.Length} armes portées sur {EmplacementsMaxi}. Le sac garde {Jeu.Capacite(Sac)} de chaque matériau.")
+        var Cases:[]canvas_slot = Cadre("Équipement", "{Sac.Equipement.Length} armes portées sur {Emplacements(Sac)}. Page {Numero} sur {Pages}.")
         for (I := 0..LignesParPage - 1, Rang := (Numero - 1) * LignesParPage + I, Id := Liste[Rang]):
-            if (Rang < Armes.Length):
+            if (Jeu.Dans[Manger, Id]):
+                set Cases += Ligne(I, "{NomObjet(Id)} ({Combien(Sac, Id)})", "Repas ou soin", "Prendre", true, clic{Menu := Self, Action := action_menu.Prendre, Id := Id})
+            else if (Jeu.Dans[Gadgets, Id]):
+                set Cases += Ligne(I, NomObjet(Id), "Appareil", "Utiliser", true, clic{Menu := Self, Action := action_menu.Gadget, Id := Id})
+            else if (Jeu.Dans[Effets, Id]):
+                Choisi := if (Sac.EffetArme = Id) then true else false
+                set Cases += Ligne(I, NomObjet(Id), "S'ajoute à toutes les armes, un seul à la fois", if (Choisi?) then "Retirer" else "Utiliser", true, clic{Menu := Self, Action := action_menu.Effet, Id := if (Choisi?) then "" else Id})
+            else if (Jeu.Dans[Armes, Id] or Jeu.Dans[Neuves, Id]):
                 Portee := for (E : Sac.Equipement, E = Id) do 1
                 Porte := if (Portee.Length > 0) then true else false
-                Place := if (Sac.Equipement.Length < EmplacementsMaxi) then true else false
-                set Cases += Ligne(I, NomObjet(Id), if (Porte?) then "Portée" else "Dans le sac", if (Porte?) then "Ranger" else if (Place?) then "Porter" else "Plus de place", if (Porte? or Place?) then true else false, clic{Menu := Self, Action := action_menu.Porter, Id := Id})
-            else if (Rang < Armes.Length + Jets.Length):
+                Place := if (Sac.Equipement.Length < Emplacements(Sac)) then true else false
+                Clic := clic{Menu := Self, Action := action_menu.Porter, Id := Id}
+                Etiquette := if (Porte?) then "Ranger" else if (Place?) then "Porter" else "Plein"
+                Oui := if (Porte? or Place?) then true else false
+                if (A := ArmePorteeDe[Id], A.Munition <> ""):
+                    Stock := Combien(Sac, A.Munition)
+                    set Cases += LigneLarge(I, NomObjet(Id), "{if (Porte?) then "Portée" else "Dans le sac"}, {Stock} {NomObjet(A.Munition)} en réserve", array{(Etiquette, Oui, Clic), ("Recharger", if (Porte?, Stock > 0) then true else false, clic{Menu := Self, Action := action_menu.Charger, Id := A.Munition})})
+                else:
+                    set Cases += Ligne(I, NomObjet(Id), if (Porte?) then "Portée" else "Dans le sac", Etiquette, Oui, Clic)
+            else if (Jeu.Dans[Jets, Id]):
                 Choisie := if (Sac.ArmeDeJet = Id) then true else false
-                set Cases += Ligne(I, NomObjet(Id), if (Choisie?) then "Prête à lancer" else "Arme de jet", if (Choisie?) then "Choisie" else "Choisir", if (Choisie?) then false else true, clic{Menu := Self, Action := action_menu.Jet, Id := Id})
-            else if (Rang < Armes.Length + Jets.Length + Fleches.Length):
+                set Cases += Ligne(I, "{NomObjet(Id)}{if (Combien(Sac, Id) > 1) then " ({Combien(Sac, Id)})" else ""}", if (Choisie?) then "Prête à lancer" else "Arme de jet", if (Choisie?) then "Choisie" else "Choisir", if (Choisie?) then false else true, clic{Menu := Self, Action := action_menu.Jet, Id := Id})
+            else if (Jeu.Dans[Fleches, Id]):
                 Choisie := if (Sac.FlecheSpeciale = Id) then true else false
                 set Cases += Ligne(I, "{NomObjet(Id)} ({Combien(Sac, Id)})", "Une par tir réussi", if (Choisie?) then "Ne plus utiliser" else "Utiliser", true, clic{Menu := Self, Action := action_menu.Fleche, Id := if (Choisie?) then "" else Id})
             else if (Id = "antidote"):
@@ -144,11 +174,74 @@ menu_joueur := class:
         set Cases += Pied(if (Numero > 1) then true else false, if (Numero < Pages) then true else false, "Page précédente", "Page suivante")
         canvas{Slots := Cases}
 
+    # ---------- Sac : tout ce qu'on a, en trois colonnes ----------
+
+    PageSac():canvas =
+        Sac := LireSauvegarde(Joueur)
+        Liste := for (Id : Bruts + Composants, Combien(Sac, Id) > 0) do Id
+        ParPage := 36
+        Pages := if (P := Ceil[Liste.Length * 1.0 / 36.0]) then Max(1, P) else 1
+        if (Numero > Pages) then set Numero = Pages
+        var Cases:[]canvas_slot = Cadre("Sac", if (Liste.Length = 0) then "Vide pour le moment." else "{Jeu.Capacite(Sac)} de chaque matériau au maximum. {Combien(Sac, "piece")} pièces. Page {Numero} sur {Pages}.")
+        for (I := 0..ParPage - 1, Id := Liste[(Numero - 1) * ParPage + I], Colonne := Mod[I, 3], Rang := Quotient[I, 3]):
+            set Cases += array{Poser(Texte("{Combien(Sac, Id)}  {NomObjet(Id)}", 24.0), -590.0 + 400.0 * Colonne, -290.0 + 48.0 * Rang, 390.0, 40.0, 2)}
+        set Cases += Pied(if (Numero > 1) then true else false, if (Numero < Pages) then true else false, "Page précédente", "Page suivante")
+        canvas{Slots := Cases}
+
+    # ---------- Garage et voyages ----------
+
+    PageGarage():canvas =
+        Sac := LireSauvegarde(Joueur)
+        Liste := for (V : Vehicules, Combien(Sac, V.Id) > 0) do V
+        Pages := Max(1, NombreDePages(Liste.Length))
+        if (Numero > Pages) then set Numero = Pages
+        var Cases:[]canvas_slot = Cadre("Garage", if (Liste.Length = 0) then "Aucun véhicule. Ils se fabriquent dans la page Fabriquer, près du garage." else "Le véhicule arrive devant le garage. Essence en stock : {Combien(Sac, "essence")}.")
+        for (I := 0..LignesParPage - 1, V := Liste[(Numero - 1) * LignesParPage + I]):
+            set Cases += Ligne(I, NomObjet(V.Id), if (V.Essence = 0) then "Sans essence" else "{V.Essence} essence par sortie", "Sortir", true, clic{Menu := Self, Action := action_menu.Sortir, Id := V.Id})
+        set Cases += Pied(if (Numero > 1) then true else false, if (Numero < Pages) then true else false, "Page précédente", "Page suivante")
+        canvas{Slots := Cases}
+
+    PageVoyage():canvas =
+        Sac := LireSauvegarde(Joueur)
+        Ouvertes := for (B : LesBoss, Connait[Sac, B.Id], R : Regions, R.Id = B.Region) do R
+        var Cases:[]canvas_slot = Cadre("Téléporteur", if (Ouvertes.Length = 0) then "Bats un boss pour ouvrir sa région." else "Une région s'ouvre quand son boss est battu.")
+        for (I -> R : Ouvertes, I < LignesParPage):
+            set Cases += Ligne(I, R.Nom, "Zombies de force {R.Danger}", "Partir", true, clic{Menu := Self, Action := action_menu.Voyager, Id := R.Id})
+        set Cases += Pied(false, false, "Page précédente", "Page suivante")
+        canvas{Slots := Cases}
+
+    # ---------- Marchand : d'abord ce qu'il vend, puis ce qu'il nous achète ----------
+
+    PageMarchand():canvas =
+        Sac := LireSauvegarde(Joueur)
+        Boutique := Jeu.Commerce()
+        Qui := if (M := Boutique.Present?) then "{M.Nom}, {M.Metier}" else "Marchand"
+        Mot := if (M := Boutique.Present?) then M.Bonjour else "Il est reparti."
+        AVendre := for (A : Articles, Combien(Sac, A.Id) >= A.Lot) do A
+        PagesAchat := Max(1, NombreDePages(Boutique.Etal.Length))
+        Pages := PagesAchat + (if (AVendre.Length > 0) then NombreDePages(AVendre.Length) else 0)
+        if (Numero > Pages) then set Numero = Pages
+        var Cases:[]canvas_slot = Cadre("{Qui}{if (Numero > PagesAchat) then " t'achète" else " vend"}", "{Mot} Tu as {Combien(Sac, "piece")} pièces. Page {Numero} sur {Pages}.")
+        if (Boutique.Present?):
+            for (I := 0..LignesParPage - 1):
+                if (Numero <= PagesAchat):
+                    if (V := Boutique.Etal[(Numero - 1) * LignesParPage + I]):
+                        R := if (X := Boutique.Reste[V.Quoi.Id]) then X else 0
+                        Assez := if (Combien(Sac, "piece") >= V.Prix) then true else false
+                        Loge := if (Jeu.Capacite(Sac) - Combien(Sac, V.Quoi.Id) >= V.Quoi.Lot) then true else false
+                        Bouton := if (R = 0) then "Épuisé" else if (not Loge?) then "Sac plein" else "Acheter : {V.Prix}"
+                        set Cases += Ligne(I, "{NomObjet(V.Quoi.Id)} x{V.Quoi.Lot}{if (V.Affaire?) then ", l'affaire du jour" else ""}", "Encore {R} lots. Tu en as {Combien(Sac, V.Quoi.Id)}.", Bouton, if (R > 0, Assez?, Loge?) then true else false, clic{Menu := Self, Action := action_menu.Acheter, Id := V.Quoi.Id})
+                else if (A := AVendre[(Numero - PagesAchat - 1) * LignesParPage + I]):
+                    set Cases += Ligne(I, "{NomObjet(A.Id)} x{A.Lot}", "Tu en as {Combien(Sac, A.Id)}", "Vendre : {A.Vente}", true, clic{Menu := Self, Action := action_menu.Vendre, Id := A.Id})
+        set Cases += Pied(if (Numero > 1) then true else false, if (Numero < Pages) then true else false, "Page précédente", if (Numero = PagesAchat) then "Vendre mes objets" else "Page suivante")
+        canvas{Slots := Cases}
+
     # ---------- Broyeur ----------
 
     PageBroyeur():canvas =
         Sac := LireSauvegarde(Joueur)
-        Rangees := for (Id : ArmesPortees, Combien(Sac, Id) > 0, not Jeu.Dans[Sac.Equipement, Id]) do Id
+        Toutes := ArmesPortees + (for (A : ArmesNouvelles) do A.Id)
+        Rangees := for (Id : Toutes, Combien(Sac, Id) > 0, not Jeu.Dans[Sac.Equipement, Id]) do Id
         Jets := for (A : ArmesDeJet, Combien(Sac, A.Id) > 0, A.Id <> Sac.ArmeDeJet) do A.Id
         Liste := Rangees + Jets
         Pages := Max(1, NombreDePages(Liste.Length))
@@ -170,11 +263,11 @@ menu_joueur := class:
 
     # Les quatre pages, au-dessus du cadre.
     Onglets():[]canvas_slot =
-        for (I -> O : array{(page_menu.Technologies, "Technos", action_menu.VersTechnologies), (page_menu.Fabrication, "Fabriquer", action_menu.VersFabrication), (page_menu.Construction, "Construire", action_menu.VersConstruction), (page_menu.Equipement, "Équipement", action_menu.VersEquipement)}):
+        for (I -> O : array{(page_menu.Technologies, "Technos", action_menu.VersTechnologies), (page_menu.Fabrication, "Craft", action_menu.VersFabrication), (page_menu.Construction, "Bâtir", action_menu.VersConstruction), (page_menu.Equipement, "Équiper", action_menu.VersEquipement), (page_menu.Sac, "Sac", action_menu.VersSac)}):
             B := button_regular{DefaultText := TexteLibre(O(1))}
             B.SetEnabled(if (O(0) = Page) then false else true)
             B.OnClick().Subscribe(clic{Menu := Self, Action := O(2), Id := ""}.Quand)
-            Poser(B, -620.0 + 312.0 * I, -500.0, 304.0, 62.0, 3)
+            Poser(B, -620.0 + 249.0 * I, -500.0, 244.0, 62.0, 3)
 
     Ligne(Rang:int, Titre:string, Detail:string, Bouton:string, Actif:logic, Clic:clic):[]canvas_slot =
         Haut := -300.0 + 96.0 * Rang
@@ -182,9 +275,29 @@ menu_joueur := class:
         B.SetEnabled(Actif)
         B.OnClick().Subscribe(Clic.Quand)
         array:
-            Poser(Texte(Titre, 28.0), -590.0, Haut, 820.0, 40.0, 2)
-            Poser(Texte(Detail, 20.0), -590.0, Haut + 40.0, 820.0, 34.0, 2)
-            Poser(B, 250.0, Haut + 6.0, 340.0, 62.0, 3)
+            Poser(Texte(Titre, 28.0), -590.0, Haut, 710.0, 40.0, 2)
+            Poser(Texte(Detail, 20.0), -590.0, Haut + 40.0, 710.0, 34.0, 2)
+            Poser(B, 130.0, Haut + 6.0, 460.0, 62.0, 3)
+
+    # Deux ou trois petits boutons au lieu d'un grand.
+    LigneLarge(Rang:int, Titre:string, Detail:string, Boutons:[]tuple(string, logic, clic)):[]canvas_slot =
+        Haut := -300.0 + 96.0 * Rang
+        # La largeur suit le texte, sinon il est coupé des deux côtés.
+        Largeurs := for (D : Boutons) do 80.0 + 24.0 * D(0).Length
+        var Total:float = 0.0
+        for (L : Largeurs):
+            set Total += L
+        var X:float = 590.0 - Total
+        var Cases:[]canvas_slot = array:
+            Poser(Texte(Titre, 28.0), -590.0, Haut, X + 570.0, 40.0, 2)
+            Poser(Texte(Detail, 20.0), -590.0, Haut + 40.0, X + 570.0, 34.0, 2)
+        for (I -> D : Boutons, L := Largeurs[I]):
+            B := button_regular{DefaultText := TexteLibre(D(0))}
+            B.SetEnabled(D(1))
+            B.OnClick().Subscribe(D(2).Quand)
+            set Cases += array{Poser(B, X, Haut + 6.0, L - 8.0, 62.0, 3)}
+            set X += L
+        Cases
 
     Pied(Avant:logic, Apres:logic, TexteAvant:string, TexteApres:string):[]canvas_slot =
         A := button_quiet{DefaultText := TexteLibre(TexteAvant)}
@@ -214,7 +327,7 @@ menu_joueur := class:
             ZOrder := Couche,
             Widget := Quoi}
 
-action_menu := enum{Debloquer, Fabriquer, Construire, Porter, Jet, Fleche, Boire, Antidote, Broyer, Precedent, Suivant, Fermer, VersTechnologies, VersFabrication, VersConstruction, VersEquipement}
+action_menu := enum{Acheter, Vendre, Debloquer, Fabriquer, FabriquerMax, Boucle, Prendre, Gadget, Effet, Charger, Sortir, Voyager, VersSac, Construire, Porter, Jet, Fleche, Boire, Antidote, Broyer, Precedent, Suivant, Fermer, VersTechnologies, VersFabrication, VersConstruction, VersEquipement}
 
 clic := class:
     Menu:menu_joueur
@@ -224,7 +337,25 @@ clic := class:
     Quand(Message:widget_message):void =
         case (Action):
             action_menu.Debloquer => Menu.Jeu.Debloquer(Menu.Joueur, Id)
-            action_menu.Fabriquer => Menu.Jeu.Fabriquer(Menu.Joueur, Id)
+            action_menu.Fabriquer => Menu.Jeu.Fabriquer(Menu.Joueur, Id, 1)
+            action_menu.FabriquerMax => Menu.Jeu.Fabriquer(Menu.Joueur, Id, 50)
+            action_menu.Boucle => Menu.Jeu.MettreEnBoucle(Menu.Joueur, Id)
+            action_menu.Prendre => Menu.Jeu.Combat().Prendre(Menu.Joueur, Id)
+            action_menu.Gadget =>
+                Menu.Fermer()
+                Menu.Jeu.UtiliserGadget(Menu.Joueur, Id)
+            action_menu.Effet => Menu.Jeu.ChoisirEffet(Menu.Joueur, Id)
+            action_menu.Charger => Menu.Jeu.Charger(Menu.Joueur, Id)
+            action_menu.Sortir =>
+                Menu.Fermer()
+                for (V : Vehicules, V.Id = Id):
+                    Menu.Jeu.Univers().Sortir(Menu.Joueur, V)
+            action_menu.Voyager =>
+                Menu.Fermer()
+                Menu.Jeu.Univers().Voyager(Menu.Joueur, Id)
+            action_menu.Acheter => Menu.Jeu.Commerce().Acheter(Menu.Joueur, Id)
+            action_menu.Vendre => Menu.Jeu.Commerce().Vendre(Menu.Joueur, Id)
+            action_menu.VersSac => Menu.Ouvrir(page_menu.Sac)
             action_menu.Construire =>
                 Menu.Fermer()
                 Menu.Jeu.Construire(Menu.Joueur, Id)
@@ -241,7 +372,7 @@ clic := class:
             action_menu.Precedent => set Menu.Numero -= 1
             action_menu.Suivant => set Menu.Numero += 1
             action_menu.Fermer => Menu.Fermer()
-        if (Action = action_menu.Debloquer or Action = action_menu.Fabriquer or Action = action_menu.Porter or Action = action_menu.Jet or Action = action_menu.Fleche or Action = action_menu.Boire or Action = action_menu.Antidote or Action = action_menu.Broyer or Action = action_menu.Precedent or Action = action_menu.Suivant):
+        if (Action = action_menu.Acheter or Action = action_menu.Vendre or Action = action_menu.Debloquer or Action = action_menu.Fabriquer or Action = action_menu.FabriquerMax or Action = action_menu.Boucle or Action = action_menu.Prendre or Action = action_menu.Effet or Action = action_menu.Charger or Action = action_menu.Porter or Action = action_menu.Jet or Action = action_menu.Fleche or Action = action_menu.Boire or Action = action_menu.Antidote or Action = action_menu.Broyer or Action = action_menu.Precedent or Action = action_menu.Suivant):
             Menu.Dessiner()
 
 TexteCout(Cout:[]ingredient)<transacts>:string =

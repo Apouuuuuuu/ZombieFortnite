@@ -11,7 +11,7 @@ using { /Verse.org/Simulation }
 using { /Verse.org/SpatialMath }
 
 # Où va une pièce : au sol d'une case, posée sur une case, sur un bord de case, ou accrochée à un mur.
-place_piece := enum{Sol, Objet, Bord, Mural}
+place_piece := enum{Plancher, Objet, Bord, Mural}
 
 # Ce que fait une pièce aux zombies qui passent dessus.
 piege := struct<computes>:
@@ -20,6 +20,11 @@ piege := struct<computes>:
     # Secondes pendant lesquelles le zombie reste pris.
     Bloque:float
     Rayon:float
+    Effet:string = ""
+    Courant:logic = false
+    # Une mine : rayon de l'explosion. Zéro pour les autres.
+    Explose:float = 0.0
+    Usure:float = 5.0
 
 genre_piece := struct<computes>:
     Id:string
@@ -162,6 +167,10 @@ piece_vivante := class<unique>:
     Objet:entity
     Position:vector3
     var Vie:float
+    Tourelle:?tourelle = false
+    Piege:?piege = false
+    var Balles:int = 30
+    var DernierTir:float = 0.0
     var Battant:?entity = false
     var Ouverte:logic = false
 
@@ -191,8 +200,16 @@ base_du_joueur := class:
 
     # Une station de la base est utilisable si le joueur est près de la base.
     StationPrete(Joueur:player, Station:string)<transacts><decides>:void =
-        Nombre(Station) > 0
-        DansLaBase[Joueur]
+        # Le camp mobile sert d'établi partout.
+        if (Station = "etabli" or Station = "etabli_renforce", Combien(LireSauvegarde(Joueur), "camp_mobile") > 0) {} else:
+            Nombre(Station) > 0 or UneMeilleure[Station]
+            DansLaBase[Joueur]
+
+    # Une station plus moderne fait aussi le travail de l'ancienne.
+    UneMeilleure(Station:string)<transacts><decides>:void =
+        Liste := MeilleuresStations[Station]
+        La := for (S : Liste, Nombre(S) > 0) do 1
+        La.Length > 0
 
     DansLaBase(Joueur:player)<transacts><decides>:void =
         Perso := Joueur.GetFortCharacter[]
@@ -226,7 +243,7 @@ base_du_joueur := class:
                 set Mieux = Note
                 set Quart = Q
         set Quart = if (Q2 := Mod[Quart + Tour, 4]) then Q2 else 0
-        if (G.Place = place_piece.Sol or G.Place = place_piece.Objet):
+        if (G.Place = place_piece.Plancher or G.Place = place_piece.Objet):
             piece_sauvee{Id := G.Id, X := 2 * Arrondi(CibleF / 400.0), Y := 2 * Arrondi(CibleL / 400.0), Etage := Etage, Quart := Quart}
         else:
             Face := NouvelleRotation(Quart).GetLeftAxis()
@@ -246,7 +263,7 @@ base_du_joueur := class:
 
     # Y a-t-il un plancher sur cette case ?
     SolPose(P:piece_sauvee)<transacts><decides>:void =
-        Trouves := for (A : Pieces, A.Genre.Place = place_piece.Sol, A.Donnee.X = P.X, A.Donnee.Y = P.Y, A.Donnee.Etage = P.Etage) do 1
+        Trouves := for (A : Pieces, A.Genre.Place = place_piece.Plancher, A.Donnee.X = P.X, A.Donnee.Y = P.Y, A.Donnee.Etage = P.Etage) do 1
         Trouves.Length > 0
 
     # Pourquoi on ne peut pas poser ici. Vide : c'est bon.
@@ -287,7 +304,7 @@ base_du_joueur := class:
         else if (V.Etage > 0):
             Appuis := for:
                 A : Pieces
-                A.Genre.Place = place_piece.Bord or A.Genre.Place = place_piece.Sol
+                A.Genre.Place = place_piece.Bord or A.Genre.Place = place_piece.Plancher
                 A.Donnee.Etage = V.Etage or A.Donnee.Etage = V.Etage - 1
                 A.Genre.Place = place_piece.Bord or A.Donnee.Etage > 0
                 Abs(A.Donnee.X - V.X) <= 2
@@ -353,17 +370,19 @@ base_du_joueur := class:
         if (Forme := ModelePiece[Objet, V.Id]):
             Objet.AddComponents(array{Forme})
         Place := Placement(V, G.Place)
-        P := piece_vivante{Donnee := V, Genre := G, Objet := Objet, Position := Place.Translation, Vie := G.Vie}
+        LaTourelle := for (T : Tourelles, T.Id = V.Id) do T
+        LePiege := for (T : Pieges + PiegesNouveaux, T.Id = V.Id) do T
+        P := piece_vivante{Donnee := V, Genre := G, Objet := Objet, Position := Place.Translation, Vie := G.Vie, Tourelle := if (T := LaTourelle[0]) then option{T} else false, Piege := if (T := LePiege[0]) then option{T} else false}
         # Ce qu'on peut faire avec : ouvrir un menu, une porte, dormir.
-        Texte := Jeu.TexteUtiliser(V.Id)
+        Texte := if (T := LaTourelle[0], T.Munition <> "") then "Recharger" else Jeu.TexteUtiliser(V.Id)
         if (Texte <> ""):
             Interaction := basic_interactable_component{Entity := Objet}
             set Interaction.CanInteractMessage = TexteLibre(Texte)
             Objet.AddComponents(array{Interaction})
             Interaction.SucceededEvent.Subscribe(piece_utilisee{Jeu := Jeu, Piece := P}.Quand)
-        if (V.Id = "porte_en_bois"):
-            Battant := entity{}
-            Battant.AddComponents(array{Modeles.SM_porte{Entity := Battant}})
+        Battant := entity{}
+        if (Panneau := BattantDe[Battant, V.Id]):
+            Battant.AddComponents(array{Panneau})
             Objet.AddEntities(array{Battant})
             set P.Battant = option{Battant}
         if (Eclaire[V.Id]):
@@ -379,7 +398,7 @@ base_du_joueur := class:
         set Pieces += array{P}
 
     Eclaire(Id:string)<transacts><decides>:void =
-        Id = "torche_murale" or Id = "feu_de_camp" or Id = "forge"
+        Id = "torche_murale" or Id = "feu_de_camp" or Id = "forge" or Jeu.Dans[Eclaires, Id]
 
     # La porte tourne autour de son gond, à gauche de l'ouverture.
     OuvrirPorte(P:piece_vivante):void =
@@ -404,7 +423,9 @@ base_du_joueur := class:
 
     Abimer(P:piece_vivante, Degats:float):void =
         if (P.Objet.GetParent[]):
-            set P.Vie -= Degats
+            # Le champ de force arrête les trois quarts des coups.
+            Champ := if (Jeu.Combat().Allume?, Nombre("champ_de_force") > 0) then 0.25 else 1.0
+            set P.Vie -= Degats * Champ
             if (P.Vie <= 0.0):
                 Retirer(P)
                 Jeu.Annonces.Show(TexteLibre("Détruit : {P.Genre.Nom}"), ?DisplayTime := 2.5)
@@ -417,15 +438,24 @@ base_du_joueur := class:
     BouclePieges()<suspends>:void =
         loop:
             Sleep(0.5)
-            for (P : Pieces, T : Pieges, T.Id = P.Donnee.Id):
-                for (Zombie : Jeu.Horde, Corps := Zombie.GetFortCharacter[], Corps.IsActive[]):
+            for (P : Pieces, T := P.Piege?, not T.Courant? or Jeu.Combat().Allume?):
+                var Saute:logic = false
+                for (Zombie : Jeu.Horde, not Saute?, Corps := Zombie.GetFortCharacter[], Corps.IsActive[]):
                     Lui := Corps.GetGlobalViewTransform().Translation
                     if (Distance(vector3{Left := Lui.Left, Up := P.Position.Up, Forward := Lui.Forward}, P.Position) < T.Rayon, Abs(Lui.Up - P.Position.Up) < 300.0):
-                        if (T.Degats > 0.0):
-                            Jeu.Blesser(Zombie, T.Degats, Hote)
-                        if (T.Bloque > 0.0):
-                            Jeu.Bloquer(Zombie, T.Bloque)
-                        Abimer(P, 5.0)
+                        if (T.Explose > 0.0):
+                            set Saute = true
+                        else:
+                            if (T.Degats > 0.0):
+                                Jeu.Blesser(Zombie, T.Degats, Hote)
+                            if (T.Bloque > 0.0):
+                                Jeu.Bloquer(Zombie, T.Bloque)
+                            Jeu.Combat().Appliquer(Zombie, T.Effet, T.Degats, Hote)
+                            if (T.Usure > 0.0):
+                                Abimer(P, T.Usure)
+                if (Saute?):
+                    Retirer(P)
+                    Jeu.Combat().Exploser(P.Position, T.Explose, T.Degats, T.Bloque, T.Effet, Hote)
 
     # La cloche prévient quand un zombie approche.
     BoucleCloche()<suspends>:void =
@@ -450,15 +480,17 @@ piece_utilisee := class:
             Jeu.UtiliserPiece(Joueur, Piece)
 
 GenreDe(Id:string)<transacts><decides>:genre_piece =
-    Trouves := for (G : ToutesPieces, G.Id = Id) do G
-    Trouves[0]
+    if (G := PiecesNouvelles[RangPiece[Id]]):
+        G
+    else:
+        Trouves := for (G : ToutesPieces, G.Id = Id) do G
+        Trouves[0]
 
 CoutDe(G:genre_piece)<transacts>:[]ingredient =
     if (G.Cout.Length > 0):
         G.Cout
     else:
-        Trouvees := for (T : ToutesTechnos, T.Id = G.Id) do T
-        if (T := Trouvees[0]) then T.Cout else array{}
+        if (T := TechnoDe[G.Id]) then T.Cout else array{}
 
 Pieges:[]piege = array:
     piege{Id := "pics_en_bois", Degats := 12.0, Bloque := 0.0, Rayon := 170.0}
@@ -469,13 +501,13 @@ Pieges:[]piege = array:
     piege{Id := "filet_tombant", Degats := 0.0, Bloque := 4.0, Rayon := 160.0}
 
 ToutesPieces:[]genre_piece = array:
-    genre_piece{Id := "sol_bois", Nom := "Sol ou toit en bois", Techno := "construction_en_bois", Place := place_piece.Sol, Vie := 200.0, Largeur := 4.0, Profondeur := 4.0, Hauteur := 0.12, Maxi := 999, Cible := false, Cout := array{ingredient{Id := "bois", Nombre := 3}}}
+    genre_piece{Id := "sol_bois", Nom := "Sol ou toit en bois", Techno := "construction_en_bois", Place := place_piece.Plancher, Vie := 200.0, Largeur := 4.0, Profondeur := 4.0, Hauteur := 0.12, Maxi := 999, Cible := false, Cout := array{ingredient{Id := "bois", Nombre := 3}}}
     genre_piece{Id := "mur_bois", Nom := "Mur en bois", Techno := "construction_en_bois", Place := place_piece.Bord, Vie := 200.0, Largeur := 4.0, Profondeur := 0.3, Hauteur := 3.2, Maxi := 999, Cible := true, Cout := array{ingredient{Id := "bois", Nombre := 3}}}
     genre_piece{Id := "encadrement_bois", Nom := "Passage en bois", Techno := "construction_en_bois", Place := place_piece.Bord, Vie := 200.0, Largeur := 4.0, Profondeur := 0.3, Hauteur := 3.2, Maxi := 999, Cible := true, Cout := array{ingredient{Id := "bois", Nombre := 3}}}
     genre_piece{Id := "fenetre_bois", Nom := "Mur avec fenêtre en bois", Techno := "construction_en_bois", Place := place_piece.Bord, Vie := 200.0, Largeur := 4.0, Profondeur := 0.3, Hauteur := 3.2, Maxi := 999, Cible := true, Cout := array{ingredient{Id := "bois", Nombre := 3}}}
     genre_piece{Id := "escalier_bois", Nom := "Escalier en bois", Techno := "construction_en_bois", Place := place_piece.Objet, Vie := 200.0, Largeur := 4.0, Profondeur := 4.0, Hauteur := 3.2, Maxi := 999, Cible := false, Cout := array{ingredient{Id := "bois", Nombre := 5}}}
     genre_piece{Id := "porte_en_bois", Nom := "Mur avec porte en bois", Techno := "porte_en_bois", Place := place_piece.Bord, Vie := 250.0, Largeur := 4.0, Profondeur := 0.3, Hauteur := 3.2, Maxi := 999, Cible := true, Cout := array{}}
-    genre_piece{Id := "sol_pierre", Nom := "Sol ou toit en pierre", Techno := "construction_en_pierre", Place := place_piece.Sol, Vie := 600.0, Largeur := 4.0, Profondeur := 4.0, Hauteur := 0.12, Maxi := 999, Cible := false, Cout := array{ingredient{Id := "pierre", Nombre := 3}}}
+    genre_piece{Id := "sol_pierre", Nom := "Sol ou toit en pierre", Techno := "construction_en_pierre", Place := place_piece.Plancher, Vie := 600.0, Largeur := 4.0, Profondeur := 4.0, Hauteur := 0.12, Maxi := 999, Cible := false, Cout := array{ingredient{Id := "pierre", Nombre := 3}}}
     genre_piece{Id := "mur_pierre", Nom := "Mur en pierre", Techno := "construction_en_pierre", Place := place_piece.Bord, Vie := 600.0, Largeur := 4.0, Profondeur := 0.36, Hauteur := 3.2, Maxi := 999, Cible := true, Cout := array{ingredient{Id := "pierre", Nombre := 3}, ingredient{Id := "ciment", Nombre := 1}}}
     genre_piece{Id := "encadrement_pierre", Nom := "Passage en pierre", Techno := "construction_en_pierre", Place := place_piece.Bord, Vie := 600.0, Largeur := 4.0, Profondeur := 0.4, Hauteur := 3.2, Maxi := 999, Cible := true, Cout := array{ingredient{Id := "pierre", Nombre := 3}, ingredient{Id := "ciment", Nombre := 1}}}
     genre_piece{Id := "fenetre_pierre", Nom := "Mur avec fenêtre en pierre", Techno := "construction_en_pierre", Place := place_piece.Bord, Vie := 600.0, Largeur := 4.0, Profondeur := 0.36, Hauteur := 3.2, Maxi := 999, Cible := true, Cout := array{ingredient{Id := "pierre", Nombre := 3}, ingredient{Id := "ciment", Nombre := 1}}}

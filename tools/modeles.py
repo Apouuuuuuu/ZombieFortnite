@@ -3,7 +3,7 @@
 # Unités : mètres. Chaque matière porte le nom d'un matériau du projet (M_Bois, M_Pierre...).
 import bpy, sys, os, math, random
 from mathutils import Matrix, Vector, noise
-SORTIE = sys.argv[-1]
+SORTIE = sys.argv[1]
 COULEURS = {"Bois": (.33,.17,.07), "BoisClair": (.52,.32,.15), "BoisFonce": (.17,.085,.04), "Pierre": (.32,.32,.31), "PierreFoncee": (.17,.17,.18),
   "Metal": (.42,.45,.48), "Rouille": (.36,.14,.05), "Tissu": (.45,.10,.08), "Toile": (.60,.52,.38), "Terre": (.20,.12,.06), "Feuille": (.13,.30,.05),
   "Paille": (.62,.46,.14), "Os": (.75,.70,.58), "Cuir": (.28,.13,.05), "Viande": (.55,.08,.06), "Eau": (.05,.25,.45), "Orange": (.80,.26,.02), "Feu": (1,.35,.03), "Charbon": (.02,.02,.022), "Bleu": (.04,.18,.45),
@@ -413,6 +413,9 @@ def r_tuyau():
 def r_acide():
     rond("Feuille", .13, .22, (0, 0, .12), n=10, r2=.05); rond("Feuille", .045, .12, (0, 0, .28), n=8); rond("Cuir", .05, .05, (0, 0, .36), n=8); caillou("Feuille", (.3, .26, .05), (.2, .08, .01), 3, 1)
 
+from modeles_plus import ajouter
+ajouter(globals())
+
 def construire(nom):
     pieces.clear(); bpy.ops.object.select_all(action="DESELECT"); MODELES[nom]()
     for o in pieces:
@@ -426,7 +429,8 @@ def construire(nom):
 if __name__ == "__main__":
     os.makedirs(SORTIE, exist_ok=True); bpy.ops.wm.read_factory_settings(use_empty=True)
     objets = []
-    for nom in MODELES:
+    choix = sys.argv[2].split(",") if len(sys.argv) > 2 else list(MODELES)
+    for nom in choix:
         o = construire(nom); objets.append(o); bpy.ops.object.select_all(action="DESELECT"); o.select_set(True)
         bpy.ops.export_scene.fbx(filepath=f"{SORTIE}/SM_{nom}.fbx", use_selection=True, mesh_smooth_type="FACE", add_leaf_bones=False, bake_anim=False)
         print(nom, len(o.data.polygons), [round(x, 2) for x in o.dimensions], len(o.data.materials))

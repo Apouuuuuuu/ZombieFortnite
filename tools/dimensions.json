@@ -1,0 +1,1162 @@
+{
+"sol": [
+3.99,
+4.0,
+0.12
+],
+"mur": [
+4.0,
+0.3,
+3.2
+],
+"encadrement": [
+4.0,
+0.3,
+3.2
+],
+"fenetre": [
+4.0,
+0.3,
+3.2
+],
+"porte": [
+1.55,
+0.23,
+2.44
+],
+"rampe": [
+3.99,
+4.05,
+3.26
+],
+"toit": [
+4.0,
+4.0,
+0.22
+],
+"barricade": [
+2.62,
+1.98,
+1.45
+],
+"pics": [
+1.65,
+2.1,
+0.87
+],
+"sacs_de_sable": [
+2.38,
+0.66,
+0.88
+],
+"douve": [
+3.6,
+1.5,
+0.92
+],
+"cloche": [
+1.62,
+0.7,
+2.43
+],
+"etabli": [
+1.9,
+0.94,
+1.8
+],
+"etabli_de_reparation": [
+1.6,
+0.92,
+1.46
+],
+"feu_de_camp": [
+1.46,
+1.49,
+1.09
+],
+"potager": [
+2.66,
+2.0,
+0.59
+],
+"camp_de_bucherons": [
+3.4,
+1.58,
+2.54
+],
+"carriere_de_pierre": [
+2.61,
+2.0,
+1.69
+],
+"collecteur_d_eau": [
+1.79,
+1.79,
+2.02
+],
+"coffre": [
+1.2,
+0.77,
+0.92
+],
+"lit": [
+1.14,
+2.2,
+0.85
+],
+"panneau": [
+2.4,
+0.5,
+2.45
+],
+"forge": [
+2.75,
+1.3,
+2.79
+],
+"torche_murale": [
+0.21,
+0.41,
+1.17
+],
+"r_bois": [
+0.77,
+0.48,
+0.51
+],
+"r_pierre": [
+0.72,
+0.59,
+0.32
+],
+"r_fibre": [
+0.48,
+0.56,
+0.68
+],
+"r_tissu": [
+0.53,
+0.42,
+0.27
+],
+"r_cuir": [
+0.56,
+0.49,
+0.3
+],
+"r_os": [
+0.62,
+0.62,
+0.22
+],
+"r_viande": [
+0.66,
+0.45,
+0.27
+],
+"r_legume": [
+0.36,
+0.6,
+0.16
+],
+"r_graine": [
+0.51,
+0.4,
+0.51
+],
+"r_eau": [
+0.42,
+0.42,
+0.55
+],
+"r_minerai_fer": [
+0.7,
+0.52,
+0.31
+],
+"r_charbon": [
+0.66,
+0.58,
+0.42
+],
+"terrain": [
+281.6,
+281.79,
+25.32
+],
+"rues": [
+230.0,
+116.0,
+0.41
+],
+"r_lingot": [
+0.33,
+0.42,
+0.19
+],
+"mur_pierre": [
+3.98,
+0.36,
+3.18
+],
+"encadrement_pierre": [
+3.98,
+0.4,
+3.18
+],
+"fenetre_pierre": [
+3.98,
+0.36,
+3.18
+],
+"sol_pierre": [
+3.99,
+3.99,
+0.12
+],
+"rampe_pierre": [
+3.98,
+4.0,
+3.2
+],
+"etabli_renforce": [
+2.24,
+1.04,
+1.95
+],
+"table_de_soins": [
+1.8,
+0.85,
+1.26
+],
+"coffre_en_metal": [
+1.34,
+0.85,
+0.88
+],
+"barbeles": [
+3.89,
+0.95,
+1.21
+],
+"broyeur": [
+2.26,
+1.6,
+1.77
+],
+"tour_de_guet": [
+3.39,
+3.39,
+7.16
+],
+"piege_a_ours": [
+1.5,
+1.15,
+0.29
+],
+"chausse_trappes": [
+3.05,
+2.86,
+0.31
+],
+"filet_tombant": [
+3.62,
+0.48,
+3.03
+],
+"canape": [
+2.15,
+0.92,
+0.95
+],
+"socle_a_trophee": [
+0.9,
+0.9,
+1.46
+],
+"charrette": [
+1.53,
+3.33,
+1.1
+],
+"p_caillou": [
+0.13,
+0.14,
+0.14
+],
+"p_flechette": [
+0.32,
+0.06,
+0.05
+],
+"p_javelot": [
+1.74,
+0.09,
+0.1
+],
+"p_hachette": [
+0.24,
+0.06,
+0.55
+],
+"p_bolas": [
+0.68,
+0.78,
+0.13
+],
+"p_couteau": [
+0.41,
+0.06,
+0.06
+],
+"fantome": [
+1.0,
+1.0,
+1.0
+],
+"fantome_rouge": [
+1.0,
+1.0,
+1.0
+],
+"r_ferraille": [
+0.68,
+0.58,
+0.23
+],
+"r_verre": [
+0.55,
+0.4,
+0.44
+],
+"r_caoutchouc": [
+0.74,
+0.73,
+0.17
+],
+"r_ressort": [
+0.52,
+0.24,
+0.4
+],
+"r_tuyau": [
+0.74,
+0.37,
+0.22
+],
+"r_acide": [
+0.45,
+0.32,
+0.4
+],
+"mur_metal": [
+4.0,
+0.34,
+3.2
+],
+"encadrement_metal": [
+4.0,
+0.34,
+3.2
+],
+"fenetre_metal": [
+4.0,
+0.34,
+3.2
+],
+"sol_metal": [
+4.0,
+4.0,
+0.12
+],
+"rampe_metal": [
+3.8,
+4.15,
+3.41
+],
+"mur_acier": [
+4.0,
+0.34,
+3.2
+],
+"encadrement_acier": [
+4.0,
+0.34,
+3.2
+],
+"fenetre_acier": [
+4.0,
+0.34,
+3.2
+],
+"sol_acier": [
+4.0,
+4.0,
+0.12
+],
+"rampe_acier": [
+3.8,
+4.15,
+3.41
+],
+"mur_blinde": [
+4.0,
+0.34,
+3.2
+],
+"encadrement_blinde": [
+4.0,
+0.34,
+3.2
+],
+"fenetre_blinde": [
+4.0,
+0.34,
+3.2
+],
+"sol_blinde": [
+4.0,
+4.0,
+0.12
+],
+"rampe_blinde": [
+3.8,
+4.15,
+3.41
+],
+"porte_pierre": [
+1.54,
+0.28,
+2.46
+],
+"porte_metal": [
+1.54,
+0.28,
+2.46
+],
+"porte_sas": [
+1.54,
+0.28,
+2.46
+],
+"porte_militaire": [
+1.54,
+0.28,
+2.46
+],
+"porte_energie": [
+1.62,
+0.14,
+2.61
+],
+"herse": [
+1.55,
+0.1,
+2.59
+],
+"atelier_d_armes": [
+2.06,
+1.06,
+1.23
+],
+"laboratoire": [
+2.08,
+0.92,
+0.95
+],
+"chaine_d_assemblage": [
+2.7,
+1.59,
+2.35
+],
+"forge_a_acier": [
+2.18,
+1.62,
+2.8
+],
+"chaine_d_armement": [
+2.7,
+1.59,
+2.35
+],
+"chaine_d_assemblage_ii": [
+2.9,
+1.69,
+2.65
+],
+"four_electrique": [
+1.8,
+1.52,
+1.7
+],
+"table_de_soins_electrique": [
+2.0,
+0.97,
+1.0
+],
+"cuisiniere_electrique": [
+1.4,
+0.92,
+1.0
+],
+"raffinerie": [
+3.2,
+1.52,
+3.1
+],
+"chaine_d_armement_ii": [
+2.9,
+1.69,
+2.65
+],
+"raffinerie_avancee": [
+3.6,
+1.72,
+3.6
+],
+"four_geant": [
+2.98,
+2.32,
+3.7
+],
+"etabli_de_pointe": [
+2.36,
+1.16,
+1.48
+],
+"generateur_a_manivelle": [
+1.0,
+0.95,
+0.8
+],
+"generateur_a_essence": [
+1.6,
+1.08,
+2.1
+],
+"generateur_a_charbon": [
+2.08,
+1.42,
+2.6
+],
+"batterie_de_stockage": [
+1.3,
+0.82,
+1.4
+],
+"grand_generateur": [
+3.92,
+1.84,
+3.1
+],
+"generateur_a_noyau": [
+2.1,
+2.12,
+1.88
+],
+"pompe_a_eau": [
+2.1,
+1.05,
+1.05
+],
+"armurerie": [
+1.7,
+0.72,
+2.0
+],
+"refrigerateur": [
+1.1,
+0.92,
+2.0
+],
+"duplicateur": [
+1.78,
+1.72,
+1.68
+],
+"infirmerie_de_pointe": [
+2.3,
+1.12,
+2.66
+],
+"centre_de_commande": [
+2.7,
+1.02,
+2.36
+],
+"radio": [
+0.93,
+0.62,
+1.86
+],
+"chauffage_electrique": [
+1.1,
+0.62,
+0.9
+],
+"ventilateur": [
+1.3,
+0.71,
+1.5
+],
+"coffre_en_acier": [
+1.5,
+1.05,
+1.0
+],
+"coffre_blinde": [
+1.6,
+1.2,
+1.3
+],
+"coffre_quantique": [
+1.5,
+1.05,
+1.58
+],
+"purificateur_d_air": [
+3.4,
+2.26,
+2.4
+],
+"marmite": [
+1.47,
+1.54,
+1.61
+],
+"garage": [
+3.9,
+3.69,
+3.06
+],
+"teleporteur": [
+2.6,
+2.6,
+2.45
+],
+"panneau_solaire": [
+2.3,
+1.21,
+1.76
+],
+"eolienne": [
+3.75,
+1.1,
+7.8
+],
+"mine_de_ferraille": [
+2.3,
+3.94,
+2.89
+],
+"mine_de_charbon": [
+2.3,
+3.94,
+2.89
+],
+"mine_de_soufre": [
+2.3,
+3.94,
+2.89
+],
+"foreuse": [
+1.76,
+1.76,
+2.83
+],
+"foreuse_chauffante": [
+1.8,
+1.8,
+3.22
+],
+"extracteur_profond": [
+1.85,
+1.85,
+3.83
+],
+"pompe_a_petrole": [
+2.88,
+1.47,
+2.36
+],
+"derrick": [
+3.5,
+2.21,
+4.99
+],
+"serre": [
+2.92,
+2.22,
+2.49
+],
+"ferme_automatique": [
+2.92,
+2.22,
+2.49
+],
+"tapis_roulant": [
+3.9,
+1.06,
+0.63
+],
+"citerne": [
+2.74,
+1.81,
+2.07
+],
+"table_de_cartes": [
+2.0,
+1.2,
+1.06
+],
+"infirmerie": [
+2.15,
+2.2,
+1.82
+],
+"bon_lit": [
+1.8,
+2.36,
+1.2
+],
+"lits_superposes": [
+1.58,
+2.42,
+2.4
+],
+"salle_d_entrainement": [
+3.55,
+3.0,
+2.42
+],
+"lampe": [
+1.06,
+0.5,
+2.46
+],
+"enseigne_lumineuse": [
+2.6,
+0.18,
+2.5
+],
+"ecran_geant": [
+3.6,
+0.3,
+3.15
+],
+"piscine": [
+3.8,
+3.8,
+1.2
+],
+"monument": [
+3.0,
+3.0,
+5.05
+],
+"fosse": [
+3.1,
+3.1,
+0.5
+],
+"mine": [
+0.66,
+0.68,
+0.22
+],
+"mine_electrique": [
+0.66,
+0.68,
+0.22
+],
+"mine_a_acide": [
+0.66,
+0.68,
+0.22
+],
+"mine_gelante": [
+0.66,
+0.68,
+0.22
+],
+"mine_a_fragmentation": [
+1.76,
+1.68,
+0.22
+],
+"mine_a_plasma": [
+0.66,
+0.68,
+0.22
+],
+"plaque_electrique": [
+2.6,
+2.6,
+0.18
+],
+"barricade_en_pierre": [
+3.15,
+1.1,
+1.55
+],
+"barricade_en_metal": [
+3.14,
+1.44,
+1.44
+],
+"barricade_blindee": [
+3.14,
+1.44,
+1.44
+],
+"barricade_irradiee": [
+3.14,
+1.44,
+1.44
+],
+"chaudron_d_huile": [
+1.62,
+0.92,
+1.82
+],
+"barbeles_electriques": [
+3.89,
+1.12,
+1.28
+],
+"lames_tournantes": [
+3.6,
+0.52,
+1.31
+],
+"mur_electrifie": [
+3.96,
+0.31,
+3.2
+],
+"mur_aimante": [
+3.96,
+0.5,
+3.2
+],
+"mur_laser": [
+4.0,
+0.4,
+3.0
+],
+"tourelle_automatique_niv_1": [
+1.49,
+1.75,
+1.5
+],
+"tourelle_automatique_niv_2": [
+1.49,
+1.85,
+1.95
+],
+"tourelle_automatique_niv_3": [
+1.5,
+2.05,
+1.5
+],
+"tourelle_a_pompe": [
+1.49,
+1.65,
+1.5
+],
+"tourelle_a_acide": [
+1.49,
+1.65,
+1.7
+],
+"tourelle_lance_flammes": [
+1.49,
+2.15,
+1.75
+],
+"tourelle_lance_missiles": [
+1.51,
+1.49,
+1.82
+],
+"tourelle_givrante": [
+1.49,
+1.75,
+1.68
+],
+"tourelle_mitrailleuse": [
+1.7,
+2.05,
+1.5
+],
+"tourelle_lourde": [
+1.99,
+3.17,
+1.65
+],
+"tourelle_tesla": [
+1.4,
+1.4,
+2.7
+],
+"tourelle_laser": [
+1.49,
+1.95,
+1.5
+],
+"tourelle_a_plasma": [
+1.49,
+2.25,
+2.05
+],
+"nid_de_drones": [
+1.8,
+1.8,
+1.99
+],
+"catapulte": [
+1.5,
+2.79,
+1.96
+],
+"arbalete_fixe": [
+1.68,
+2.12,
+1.43
+],
+"baliste_geante": [
+2.67,
+3.4,
+1.46
+],
+"canon_de_rempart": [
+1.59,
+1.82,
+1.13
+],
+"aimant_geant": [
+2.2,
+1.49,
+3.15
+],
+"canon_a_impulsion": [
+1.99,
+2.7,
+1.9
+],
+"projecteur": [
+1.02,
+0.9,
+2.18
+],
+"sirene_leurre": [
+1.2,
+1.2,
+2.9
+],
+"robot_de_reparation": [
+1.04,
+0.85,
+1.77
+],
+"drone_de_surveillance": [
+1.58,
+1.58,
+2.35
+],
+"champ_de_force": [
+2.0,
+2.11,
+2.1
+],
+"mur_peint_bleu": [
+4.0,
+0.2,
+3.2
+],
+"mur_peint_rouge": [
+4.0,
+0.2,
+3.2
+],
+"mur_peint_blanc": [
+4.0,
+0.2,
+3.2
+],
+"mur_peint_jaune": [
+4.0,
+0.2,
+3.2
+],
+"canon_a_joueurs": [
+1.66,
+2.49,
+2.34
+],
+"r_cuivre": [
+0.7,
+0.47,
+0.25
+],
+"r_soufre": [
+0.58,
+0.54,
+0.29
+],
+"r_plastique": [
+0.72,
+0.46,
+0.31
+],
+"r_conserve": [
+0.45,
+0.23,
+0.45
+],
+"r_cle_usb": [
+0.58,
+0.39,
+0.05
+],
+"r_batterie": [
+0.52,
+0.32,
+0.41
+],
+"r_huile": [
+0.5,
+0.42,
+0.6
+],
+"r_spore": [
+0.45,
+0.46,
+0.52
+],
+"r_noyau": [
+0.64,
+0.57,
+0.56
+],
+"r_nerf": [
+0.49,
+0.49,
+0.22
+],
+"r_vase": [
+0.48,
+0.48,
+0.36
+],
+"r_magnetique": [
+0.41,
+0.42,
+0.24
+],
+"r_petrole": [
+0.45,
+0.44,
+0.5
+],
+"r_givre": [
+0.39,
+0.37,
+0.5
+],
+"r_alliage": [
+0.46,
+0.36,
+0.23
+],
+"r_cristal": [
+0.43,
+0.41,
+0.55
+],
+"r_essence": [
+0.41,
+0.18,
+0.58
+],
+"coffre_au_tresor": [
+1.24,
+0.76,
+0.67
+],
+"nid": [
+3.33,
+3.24,
+1.57
+],
+"plan": [
+0.66,
+0.61,
+0.11
+],
+"p_grenade": [
+0.15,
+0.16,
+0.26
+],
+"p_bouteille": [
+0.11,
+0.11,
+0.4
+],
+"p_energie": [
+0.31,
+0.3,
+0.2
+],
+"p_rocher": [
+0.44,
+0.47,
+0.42
+],
+"p_disque": [
+0.52,
+0.51,
+0.03
+],
+"tir": [
+1.0,
+0.05,
+0.05
+],
+"tir_energie": [
+1.0,
+0.06,
+0.06
+],
+"tir_plasma": [
+1.0,
+0.1,
+0.1
+],
+"tir_feu": [
+1.0,
+0.22,
+0.22
+],
+"tir_vert": [
+1.0,
+0.08,
+0.08
+],
+"tir_givre": [
+1.0,
+0.18,
+0.18
+],
+"explosion": [
+2.23,
+2.08,
+2.77
+],
+"dome": [
+0.95,
+1.0,
+1.0
+]
+}

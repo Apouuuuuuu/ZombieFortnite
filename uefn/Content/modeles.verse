@@ -45,9 +45,7 @@ ModelePiece(E:entity, Id:string)<transacts><decides>:mesh_component =
         "piege_a_ours" => Modeles.SM_piege_a_ours{Entity := E}
         "chausse_trappes" => Modeles.SM_chausse_trappes{Entity := E}
         "filet_tombant" => Modeles.SM_filet_tombant{Entity := E}
-        _ =>
-            false?
-            Modeles.SM_sol{Entity := E}
+        _ => ModeleNouveau[E, Id]
 
 # Ce qui traîne par terre.
 ModeleObjet(E:entity, Id:string)<transacts>:mesh_component =
@@ -69,6 +67,24 @@ ModeleObjet(E:entity, Id:string)<transacts>:mesh_component =
         "tuyau" => Modeles.SM_r_tuyau{Entity := E}
         "acide" => Modeles.SM_r_acide{Entity := E}
         "charbon" => Modeles.SM_r_charbon{Entity := E}
+        "cuivre" => Modeles.SM_r_cuivre{Entity := E}
+        "soufre" => Modeles.SM_r_soufre{Entity := E}
+        "plastique" => Modeles.SM_r_plastique{Entity := E}
+        "conserve" => Modeles.SM_r_conserve{Entity := E}
+        "cle_usb" => Modeles.SM_r_cle_usb{Entity := E}
+        "batterie" => Modeles.SM_r_batterie{Entity := E}
+        "huile" => Modeles.SM_r_huile{Entity := E}
+        "spore_lumineuse" => Modeles.SM_r_spore{Entity := E}
+        "noyau_de_boss" => Modeles.SM_r_noyau{Entity := E}
+        "os_durci" => Modeles.SM_r_os{Entity := E}
+        "nerf_electrique" => Modeles.SM_r_nerf{Entity := E}
+        "vase_noire" => Modeles.SM_r_vase{Entity := E}
+        "acier_magnetique" => Modeles.SM_r_magnetique{Entity := E}
+        "petrole_brut" => Modeles.SM_r_petrole{Entity := E}
+        "givre_vif" => Modeles.SM_r_givre{Entity := E}
+        "alliage_militaire" => Modeles.SM_r_alliage{Entity := E}
+        "cristal_toxique" => Modeles.SM_r_cristal{Entity := E}
+        "essence" => Modeles.SM_r_essence{Entity := E}
         _ => Modeles.SM_r_tissu{Entity := E}
 
 # Ce qui vole quand on lance une arme.
@@ -79,6 +95,11 @@ ModeleProjectile(E:entity, Id:string)<transacts>:mesh_component =
         "bolas" => Modeles.SM_p_bolas{Entity := E}
         "sarbacane" => Modeles.SM_p_flechette{Entity := E}
         "couteaux_de_lancer" => Modeles.SM_p_couteau{Entity := E}
+        "p_grenade" => Modeles.SM_p_grenade{Entity := E}
+        "p_bouteille" => Modeles.SM_p_bouteille{Entity := E}
+        "p_energie" => Modeles.SM_p_energie{Entity := E}
+        "p_disque" => Modeles.SM_p_disque{Entity := E}
+        "p_rocher" => Modeles.SM_p_rocher{Entity := E}
         _ => Modeles.SM_p_caillou{Entity := E}
 
 NouvelleRotation(Quart:int)<transacts>:rotation =

@@ -11,7 +11,8 @@ using { /Verse.org/SceneGraph }
 using { /Verse.org/Simulation }
 using { /Verse.org/SpatialMath }
 
-EmplacementsMaxi:int = 5
+# Quatre places, cinq avec l'étui supplémentaire. Le reste de la barre sert aux soins.
+Emplacements(Sac:sauvegarde_joueur)<transacts>:int = if (Combien(Sac, "etui_supplementaire") > 0) then 5 else 4
 
 # Une arme qui se lance avec la commande « viser ».
 arme_de_jet := struct<computes>:
@@ -26,6 +27,11 @@ arme_de_jet := struct<computes>:
     Munition:string
     # Secondes pendant lesquelles le zombie touché ne bouge plus.
     Bloque:float
+    # Grenades : rayon de l'explosion, effet, durée de la zone laissée au sol, modèle.
+    Rayon:float = 0.0
+    Effet:string = ""
+    Duree:float = 0.0
+    Forme:string = ""
 
 ArmesDeJet:[]arme_de_jet = array:
     arme_de_jet{Id := "fronde", Degats := 18.0, Vitesse := 3200.0, Chute := 900.0, Delai := 0.9, Munition := "pierre", Bloque := 1.0}
@@ -39,6 +45,14 @@ ArmesDeJet:[]arme_de_jet = array:
 
 ArmeDeJetDe(Id:string)<transacts><decides>:arme_de_jet =
     Trouvees := for (A : ArmesDeJet, A.Id = Id) do A
+    if (T := Trouvees[0]):
+        T
+    else:
+        Neuves := for (A : JetsNouveaux, A.Id = Id) do A
+        Neuves[0]
+
+ArmePorteeDe(Id:string)<transacts><decides>:arme_portee =
+    Trouvees := for (A : ArmesNouvelles, A.Id = Id) do A
     Trouvees[0]
 
 # En plus des dégâts de l'arme Fortnite prêtée : dégâts, étourdissement, et deuxième zombie touché.
@@ -68,7 +82,7 @@ ArmesPortees:[]string = array{"batte", "torche", "couteau_en_silex", "lance_en_p
 
 SePorte(Id:string)<transacts><decides>:void =
     Trouvees := for (A : ArmesPortees, A = Id) do 1
-    Trouvees.Length > 0
+    Trouvees.Length > 0 or ArmePorteeDe[Id].Id = Id
 
 # L'objet Fortnite prêté pour chacune de nos armes.
 ItemDe(Id:string)<transacts><decides>:entity =
@@ -91,9 +105,7 @@ ItemDe(Id:string)<transacts><decides>:entity =
         "boomerang" => KineticBoomerang_BR_CH4S3_Epic{}
         "corde_d_escalade" => Grappler_BR_CH1S5_Epic{}
         "faux" => SidewaysScythe_BR_CH2S8_Common{}
-        _ =>
-            false?
-            BasicHammer_Creative_V1_Common{}
+        _ => ItemNouveau[Id]
 
 objet_porte := struct:
     Id:string
@@ -128,6 +140,35 @@ arsenal := class:
             if (set Portes[Joueur] = Avant + array{objet_porte{Id := Id, Item := Item}}) {}
             if (Id = "arc" or Id = "arc_long" or Id = "arc_triple" or Id = "arbalete"):
                 Jeu.DonnerItem(Joueur, AmmoArrows_BR_CH2S6_Common{}, 15)
+            if (A := ArmePorteeDe[Id]):
+                Approvisionner(Joueur, A, 60)
+
+    # Passe des munitions de notre sac à l'arme Fortnite.
+    Approvisionner(Joueur:player, A:arme_portee, Voulu:int):void =
+        if (A.Munition <> ""):
+            Stock := Combien(LireSauvegarde(Joueur), A.Munition)
+            Pris := Min(Stock, Voulu)
+            if (Pris > 0):
+                Jeu.Donner(Joueur, A.Munition, -Pris)
+                DonnerBalles(Joueur, A, Pris)
+
+    DonnerBalles(Joueur:player, A:arme_portee, Nombre:int):void =
+        for (C : A.Types):
+            case (C):
+                'L' => Jeu.DonnerItem(Joueur, AmmoLightBullets_BR_PreSeason_Common{}, Nombre)
+                'M' => Jeu.DonnerItem(Joueur, AmmoMediumBullets_BR_PreSeason_Common{}, Nombre)
+                'H' => Jeu.DonnerItem(Joueur, AmmoHeavyBullets_BR_PreSeason_Common{}, Nombre)
+                'C' => Jeu.DonnerItem(Joueur, AmmoShells_BR_PreSeason_Common{}, Nombre)
+                'R' => Jeu.DonnerItem(Joueur, AmmoRockets_BR_PreSeason_Common{}, Nombre)
+                'F' => Jeu.DonnerItem(Joueur, AmmoArrows_BR_CH2S6_Common{}, Nombre)
+                'N' =>
+                    # Cette arme n'a pas de munitions à part : on en rend une neuve.
+                    Reprendre(Joueur, A.Id)
+                    if (Item := ItemDe[A.Id]):
+                        Jeu.DonnerItem(Joueur, Item, 1)
+                        Avant := if (P := Portes[Joueur]) then P else array{}
+                        if (set Portes[Joueur] = Avant + array{objet_porte{Id := A.Id, Item := Item}}) {}
+                _ => {}
 
     # Id vide : reprend tout.
     Reprendre(Joueur:player, Id:string):void =
@@ -148,7 +189,7 @@ arsenal := class:
             Reste := for (E : Sac.Equipement, E <> Id) do E
             if (EcrireSauvegarde[Joueur, AvecEquipement(Sac, Reste)]) {}
             Reprendre(Joueur, Id)
-        else if (Sac.Equipement.Length < EmplacementsMaxi, Combien(Sac, Id) > 0):
+        else if (Sac.Equipement.Length < Emplacements(Sac), Combien(Sac, Id) > 0):
             if (EcrireSauvegarde[Joueur, AvecEquipement(Sac, Sac.Equipement + array{Id})]) {}
             Porter(Joueur, Id)
 
@@ -167,8 +208,12 @@ arsenal := class:
     # Avec un arc ou une arbalète en main, viser reste viser.
     Viser(Joueur:player):void =
         Arme := EnMain(Joueur)
-        if (LireSauvegarde(Joueur).ArmeDeJet <> "", Arme <> "arc", Arme <> "arc_long", Arme <> "arc_triple", Arme <> "arbalete", Arme <> "boomerang", Arme <> "corde_d_escalade", Arme <> "faux"):
+        if (LireSauvegarde(Joueur).ArmeDeJet <> "", Arme <> "arc", Arme <> "arc_long", Arme <> "arc_triple", Arme <> "arbalete", Arme <> "boomerang", Arme <> "corde_d_escalade", Arme <> "faux", not VraimentVise[Arme]):
             Lancer(Joueur)
+
+    # Les armes à feu et les arcs gardent la visée ; avec une arme de mêlée, viser lance.
+    VraimentVise(Id:string)<transacts><decides>:void =
+        ArmePorteeDe[Id].Types <> ""
 
     Lancer(Joueur:player):void =
         Sac := LireSauvegarde(Joueur)
@@ -200,7 +245,7 @@ arsenal := class:
 
     Vol(Joueur:player, Depart:transform, Arme:arme_de_jet)<suspends>:void =
         Objet := entity{}
-        Forme := ModeleProjectile(Objet, Arme.Id)
+        Forme := ModeleProjectile(Objet, if (Arme.Forme <> "") then Arme.Forme else Arme.Id)
         SansCollision(Forme)
         Objet.AddComponents(array{Forme})
         Jeu.AjouterAuMonde(Objet)
@@ -219,24 +264,70 @@ arsenal := class:
                 Lui := Corps.GetGlobalViewTransform().Translation + vector3{Left := 0.0, Up := -40.0, Forward := 0.0}
                 if (Distance(Lui, Suivant) < 95.0 or Distance(Lui, (Ici + Suivant) * 0.5) < 95.0):
                     set Touche = true
-                    Jeu.Blesser(Zombie, Arme.Degats, option{Joueur})
-                    if (Arme.Bloque > 0.0):
-                        Jeu.Bloquer(Zombie, Arme.Bloque)
+                    if (Arme.Rayon <= 0.0):
+                        Jeu.Blesser(Zombie, Arme.Degats, option{Joueur})
+                        Jeu.Combat().Appliquer(Zombie, Arme.Effet, Arme.Degats, option{Joueur})
+                        if (Arme.Bloque > 0.0):
+                            Jeu.Bloquer(Zombie, Arme.Bloque)
             set Ici = Suivant
             set Elan = Elan + vector3{Left := 0.0, Up := -Arme.Chute * Pas, Forward := 0.0}
-            if (Touche? or Duree > 2.5 or Ici.Up < Jeu.SolUp()) then break
+            if (Touche? or Duree > 2.5 or Ici.Up < SolVers(Ici, Depart.Translation)) then break
         # Plantée au sol un instant avant de revenir dans le sac.
-        if (not Touche?):
+        if (not Touche?, Arme.Rayon <= 0.0):
             Sleep(1.0)
         Objet.RemoveFromParent()
+        if (Arme.Id = "balise_de_frappe"):
+            Sleep(2.0)
+        if (Arme.Rayon > 0.0, Arme.Degats > 0.0):
+            Jeu.Combat().Exploser(Ici, Arme.Rayon, Arme.Degats, Arme.Bloque, Arme.Effet, option{Joueur})
+        if (Arme.Duree > 0.0):
+            Jeu.Combat().Nuage(Ici, Arme.Rayon, Arme.Duree, Arme.Effet, Arme.Degats, option{Joueur})
+
+    # Le terrain monte et descend : on prend la hauteur connue la plus proche.
+    SolVers(Ici:vector3, Depart:vector3)<transacts>:float =
+        if (Abs(Ici.Left) < 3500.0, Abs(Ici.Forward) < 3500.0) then Jeu.SolUp() else Max(SolConnu(Ici), Depart.Up - 1500.0)
 
     # ---------- Effets ----------
 
     # Un zombie vient d'être touché par une arme Fortnite.
-    QuandTouche(Joueur:player, Zombie:agent, Corps:fort_character):void =
+    QuandTouche(Joueur:player, Zombie:agent, Corps:fort_character, Fait:float):void =
         if (Perso := Joueur.GetFortCharacter[]):
             Loin := Distance(Perso.GetGlobalViewTransform().Translation, Corps.GetGlobalViewTransform().Translation)
             Arme := EnMain(Joueur)
+            Sac0 := LireSauvegarde(Joueur)
+            Plus := Jeu.Combat().DegatsEnPlus(Joueur, Loin)
+            if (Neuve := ArmePorteeDe[Arme], Loin < Neuve.Portee):
+                Total := Neuve.Degats + (Neuve.Degats + Fait) * Plus
+                AvantLui := Corps.GetHealth()
+                if (Total > 0.0):
+                    Jeu.Blesser(Zombie, Total, option{Joueur})
+                if (Neuve.Bloque > 0.0):
+                    Jeu.Bloquer(Zombie, Neuve.Bloque)
+                case (Neuve.Effet):
+                    # Rend de la vie.
+                    "vol" =>
+                        if (Perso.GetHealth() < Perso.GetMaxHealth()):
+                            Perso.SetHealth(Min(Perso.GetMaxHealth(), Perso.GetHealth() + 6.0))
+                    # Tue d'un coup ce qui est déjà bien blessé.
+                    "acheve" =>
+                        if (Corps.GetHealth() < Corps.GetMaxHealth() * 0.35):
+                            Jeu.Blesser(Zombie, 400.0, option{Joueur})
+                    "explose" =>
+                        if (Corps.GetHealth() <= 0.0 or AvantLui <= Total):
+                            Jeu.Combat().Exploser(Corps.GetGlobalViewTransform().Translation, 450.0, 250.0, 0.5, "", option{Joueur})
+                    _ => Jeu.Combat().Appliquer(Zombie, Neuve.Effet, Total + Fait, option{Joueur})
+                if (Neuve.Deuxieme?):
+                    if (Autre := VoisinDe[Zombie, Corps, 320.0]):
+                        Jeu.Blesser(Autre, Total * 0.7 + 10.0, option{Joueur})
+            else if (Plus > 0.0):
+                Jeu.Blesser(Zombie, Fait * Plus, option{Joueur})
+            # L'effet préparé au laboratoire marche avec toutes les armes.
+            case (Sac0.EffetArme):
+                "effet_feu" => Jeu.Combat().Appliquer(Zombie, "feu", 24.0 + Fait, option{Joueur})
+                "effet_acide" => Jeu.Combat().Appliquer(Zombie, "acide", 30.0 + Fait, option{Joueur})
+                "effet_froid" => Jeu.Combat().Appliquer(Zombie, "froid", 1.0, option{Joueur})
+                "effet_electricite" => Jeu.Bloquer(Zombie, 0.35)
+                _ => {}
             for (B : BonusDeMelee, B.Id = Arme, Loin < 600.0):
                 if (B.Degats > 0.0):
                     Jeu.Blesser(Zombie, B.Degats, option{Joueur})
@@ -248,7 +339,7 @@ arsenal := class:
                     if (Autre := VoisinDe[Zombie, Corps, 280.0]):
                         Jeu.Blesser(Autre, B.Degats + 15.0, option{Joueur})
             # Les flèches spéciales, une par tir réussi.
-            if (Arme = "arc" or Arme = "arc_long" or Arme = "arc_triple" or Arme = "arbalete"):
+            if (Arme = "arc" or Arme = "arc_long" or Arme = "arc_triple" or Arme = "arbalete" or TireDesFleches[Arme]):
                 Sac := LireSauvegarde(Joueur)
                 if (Sac.FlecheSpeciale <> "", Combien(Sac, Sac.FlecheSpeciale) > 0):
                     Jeu.Donner(Joueur, Sac.FlecheSpeciale, -1)
@@ -256,6 +347,8 @@ arsenal := class:
                         spawn { Ronger(Joueur, Zombie, 7.0, 5) }
                         if (Autre := VoisinDe[Zombie, Corps, 350.0]):
                             spawn { Ronger(Joueur, Autre, 7.0, 4) }
+                    else if (Sac.FlecheSpeciale = "fleche_explosive"):
+                        Jeu.Combat().Exploser(Corps.GetGlobalViewTransform().Translation, 380.0, 130.0, 0.6, "", option{Joueur})
                     else:
                         spawn { Ronger(Joueur, Zombie, 6.0, 10) }
 
@@ -264,6 +357,9 @@ arsenal := class:
         for (N := 1..Fois):
             Sleep(1.0)
             Jeu.Blesser(Zombie, Degats, option{Joueur})
+
+    TireDesFleches(Id:string)<transacts><decides>:void =
+        ArmePorteeDe[Id].Types[0] = 'F'
 
     VoisinDe(Zombie:agent, Corps:fort_character, Rayon:float)<transacts><decides>:agent =
         Ici := Corps.GetGlobalViewTransform().Translation
@@ -277,8 +373,13 @@ zombie_touche := class:
     Corps:fort_character
 
     Quand(Resultat:damage_result):void =
+        # Blessé, même le plus calme se retourne. Les plus agressifs entraînent leurs voisins.
+        if (Tete := zombie_comportement[Zombie.GetNPCBehavior[]]):
+            Tete.Facher(20.0)
+            if (Tete.Rage >= 1.0):
+                Jeu.Univers().Appeler(Corps.GetGlobalViewTransform().Translation, 1200.0, 12.0)
         # Nos propres dégâts sont comptés à part, sinon ils se déclencheraient en boucle.
         if (Attente := Jeu.MesCoups[Zombie], Attente > 0):
             if (set Jeu.MesCoups[Zombie] = Attente - 1) {}
         else if (Auteur := Resultat.Instigator?, Agent := Auteur.GetInstigatorAgent[], Joueur := player[Agent]):
-            Jeu.Arsenal().QuandTouche(Joueur, Zombie, Corps)
+            Jeu.Arsenal().QuandTouche(Joueur, Zombie, Corps, Resultat.Amount)

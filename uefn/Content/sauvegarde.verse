@@ -12,7 +12,7 @@ piece_sauvee := struct<persistable>:
 
 # Une fois le jeu publié, on ne peut plus supprimer un champ : on en ajoute seulement.
 sauvegarde_joueur := class<final><persistable>:
-    Version:int = 4
+    Version:int = 5
     # Anciens compteurs du premier test, repris dans Objets.
     ClesUsb:int = 0
     CartesMeres:int = 0
@@ -28,6 +28,9 @@ sauvegarde_joueur := class<final><persistable>:
     Equipement:[]string = array{}
     ArmeDeJet:string = ""
     FlecheSpeciale:string = ""
+    # Effet du laboratoire en service, et ce que les chaînes refabriquent toutes seules.
+    EffetArme:string = ""
+    EnBoucle:[]string = array{}
 
 var Sauvegardes:weak_map(player, sauvegarde_joueur) = map{}
 
@@ -58,6 +61,8 @@ Reprendre<constructor>(S:sauvegarde_joueur)<transacts> := sauvegarde_joueur:
     Equipement := S.Equipement
     ArmeDeJet := S.ArmeDeJet
     FlecheSpeciale := S.FlecheSpeciale
+    EffetArme := S.EffetArme
+    EnBoucle := S.EnBoucle
 
 Copie(S:sauvegarde_joueur, ?Objets:[string]int)<transacts>:sauvegarde_joueur =
     sauvegarde_joueur{Objets := Objets, Reprendre<constructor>(S)}
@@ -84,6 +89,12 @@ AvecArmeDeJet(S:sauvegarde_joueur, Id:string)<transacts>:sauvegarde_joueur =
 
 AvecFleche(S:sauvegarde_joueur, Id:string)<transacts>:sauvegarde_joueur =
     sauvegarde_joueur{FlecheSpeciale := Id, Reprendre<constructor>(S)}
+
+AvecEffet(S:sauvegarde_joueur, Id:string)<transacts>:sauvegarde_joueur =
+    sauvegarde_joueur{EffetArme := Id, Reprendre<constructor>(S)}
+
+AvecBoucle(S:sauvegarde_joueur, Liste:[]string)<transacts>:sauvegarde_joueur =
+    sauvegarde_joueur{EnBoucle := Liste, Reprendre<constructor>(S)}
 
 Combien(S:sauvegarde_joueur, Id:string)<transacts>:int =
     if (N := S.Objets[Id]) then N else 0

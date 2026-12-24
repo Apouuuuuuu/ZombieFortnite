@@ -9,7 +9,10 @@ using { /Verse.org/Simulation }
 using { /Verse.org/SpatialMath }
 
 zombie_comportement := class(npc_behavior):
-    Degats:float = 8.0
+    var Degats:float = 8.0
+    # Dégâts sur les murs, et ce que ce zombie fait en plus en touchant : acide, électricité, froid.
+    var Casse:float = 20.0
+    var Effet:string = ""
     # Un zombie collé au joueur est à environ 200 unités (épaisseur des deux corps).
     Portee:float = 270.0
     # Réglés par le jeu juste après l'apparition.
@@ -20,13 +23,34 @@ zombie_comportement := class(npc_behavior):
     var BloqueJusqua:float = 0.0
     BloqueEvent:event() = event(){}
 
+    # Force de la région où il est apparu : il frappe plus fort les joueurs trop faibles pour elle.
+    var Danger:int = 0
+    # Son agressivité : 0.4 mou, 1.0 normal, au-dessus de 2.0 enragé.
+    var Rage:float = 1.0
+    # Aux aguets : immobile tant que personne n'approche.
+    var Guet:logic = false
+    # En colère jusqu'à ce moment : il voit de loin et ne lâche plus.
+    var FacheJusqua:float = 0.0
+    var DernierCri:float = -60.0
+    # Le joueur est sous sa cape : il ne le voit plus, sauf collé à lui.
+    var AveugleJusqua:float = 0.0
+    # Un marchand : il marche vers cet endroit et ne fait de mal à personne.
+    var Etape:?vector3 = false
+
     var FuiteJusqua:float = 0.0
+    var RalentiJusqua:float = 0.0
+    # Un bruit ou une base à attaquer, à la place du joueur.
+    var Appat:?vector3 = false
+    var AppatJusqua:float = 0.0
     var FuiteDepuis:vector3 = vector3{Left := 0.0, Up := 0.0, Forward := 0.0}
 
     Fuir(Depuis:vector3, Secondes:float):void =
         set FuiteDepuis = Depuis
         set FuiteJusqua = GetSimulationElapsedTime() + Secondes
         BloqueEvent.Signal()
+
+    Facher(Secondes:float):void =
+        set FacheJusqua = Max(FacheJusqua, GetSimulationElapsedTime() + Secondes)
 
     # Étourdi, pris dans un piège ou dans des bolas.
     Bloquer(Secondes:float):void =
@@ -46,16 +70,43 @@ zombie_comportement := class(npc_behavior):
                 if (Attente > 0.0):
                     Actions.StopNavigation()
                     Sleep(Attente)
-                set Actions.MovementSpeedMultiplier = Vitesse
-                if (FuiteJusqua > GetSimulationElapsedTime()):
+                set Actions.MovementSpeedMultiplier = if (RalentiJusqua > GetSimulationElapsedTime()) then 0.5 else Vitesse
+                if (But := Etape?):
+                    if (Distance(Position(Corps), But) > 260.0):
+                        race:
+                            Actions.NavigateTo(MakeNavigationTarget(But), ?MovementType := movement_types.Running, ?ReachRadius := 60.0, ?AllowPartialPath := true)
+                            Sleep(4.0)
+                    Sleep(0.4)
+                else if (FuiteJusqua > GetSimulationElapsedTime()):
                     Ici := Position(Corps)
                     Loin := Ici + (Ici - FuiteDepuis).MakeUnitVector() * 2500.0
                     race:
                         Actions.NavigateTo(MakeNavigationTarget(vector3{Left := Loin.Left, Up := Ici.Up, Forward := Loin.Forward}), ?MovementType := movement_types.Running, ?AllowPartialPath := true)
                         Sleep(2.0)
                     Sleep(0.1)
+                else if (Bruit := Appat?, AppatJusqua > GetSimulationElapsedTime(), Distance(Position(Corps), Bruit) > 260.0, not JoueurColle[Corps]):
+                    set Avant = Position(Corps)
+                    race:
+                        Actions.NavigateTo(MakeNavigationTarget(Bruit), ?MovementType := movement_types.Running, ?ReachRadius := 150.0, ?AllowPartialPath := true)
+                        BloqueEvent.Await()
+                        Sleep(1.2)
+                    if (Distance(Position(Corps), Avant) < 70.0, BloqueJusqua < GetSimulationElapsedTime(), J := Jeu?, P := J.Base().PieceProche[Position(Corps)]):
+                        J.Base().Abimer(P, Casse)
+                        Sleep(1.2)
+                    Sleep(0.1)
                 else if (Cible := PlusProche[Corps]):
                     set Avant = Position(Corps)
+                    Fache := if (FacheJusqua > GetSimulationElapsedTime()) then true else false
+                    # Les agressifs courent plus vite et crient pour appeler les autres.
+                    if (RalentiJusqua < GetSimulationElapsedTime()):
+                        set Actions.MovementSpeedMultiplier = Min(2.0, Vitesse * (0.8 + 0.22 * Min(2.6, Rage)) * (if (Fache?) then 1.15 else 1.0))
+                    if (Rage >= 1.4, GetSimulationElapsedTime() - DernierCri > 25.0, J := Jeu?):
+                        set DernierCri = GetSimulationElapsedTime()
+                        J.Univers().Appeler(Position(Corps), 1500.0 + 600.0 * Rage, 10.0)
+                    # Les mous hésitent.
+                    if (Rage < 0.7, not Fache?, GetRandomInt(1, 5) = 1):
+                        Actions.StopNavigation()
+                        Sleep(1.8)
                     race:
                         BloqueEvent.Await()
                         block:
@@ -64,14 +115,20 @@ zombie_comportement := class(npc_behavior):
                             Sleep(0.2)
                         Sleep(1.0)
                     if (Distance(Position(Corps), Position(Cible(1))) <= Portee, Cible(1).IsActive[]):
-                        Cible(1).Damage(Degats)
+                        Trop := if (J := Jeu?) then J.Univers().TropFort(Cible(0), Danger) else 0
+                        Cible(1).Damage(Degats * (1.0 + 0.06 * Trop))
                         if (J := Jeu?):
                             J.Mordu(Cible(0))
-                        Sleep(1.4)
+                            J.Univers().ToucheParZombie(Cible(0), Cible(1), Effet)
+                        # Un mou frappe toutes les 1,7 s, un enragé presque deux fois par seconde.
+                        Sleep(Max(0.6, 1.9 - 0.5 * Rage))
                     # Il n'avance plus : il frappe le mur ou la barricade devant lui.
                     else if (Distance(Position(Corps), Avant) < 70.0, BloqueJusqua < GetSimulationElapsedTime(), J := Jeu?, P := J.Base().PieceProche[Position(Corps)]):
-                        J.Base().Abimer(P, 20.0)
+                        J.Base().Abimer(P, Casse)
                         Sleep(1.2)
+                else if (Guet?):
+                    Actions.StopNavigation()
+                    Sleep(0.5)
                 else:
                     Ici := Position(Corps)
                     Ailleurs := Ici + vector3{Left := GetRandomFloat(-600.0, 600.0), Up := 0.0, Forward := GetRandomFloat(-600.0, 600.0)}
@@ -83,11 +140,15 @@ zombie_comportement := class(npc_behavior):
 
     Position(Corps:fort_character)<transacts>:vector3 = Corps.GetGlobalViewTransform().Translation
 
+    JoueurColle(Corps:fort_character)<transacts><decides>:void =
+        Cible := PlusProche[Corps]
+        Distance(Position(Corps), Position(Cible(1))) < 500.0
+
     # Le joueur vivant le plus proche, s'il est assez près pour être vu.
     PlusProche(Corps:fort_character)<transacts><decides>:tuple(agent, fort_character) =
         Espace := Corps.GetPlayspaceDuZombie[]
         var Meilleur:?tuple(agent, fort_character) = false
-        var Mini:float = Vue
+        var Mini:float = if (AveugleJusqua > GetSimulationElapsedTime()) then 150.0 else if (FacheJusqua > GetSimulationElapsedTime()) then Max(Vue, 7000.0) else Vue
         for (Joueur : Espace.GetPlayers(), Perso := Joueur.GetFortCharacter[], Perso.IsActive[]):
             Ecart := Distance(Position(Corps), Position(Perso))
             if (Ecart < Mini):
