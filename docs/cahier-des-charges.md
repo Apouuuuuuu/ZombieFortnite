@@ -259,7 +259,7 @@ On sauve des survivants dans le monde. Ils ne font pas tourner les machines : il
 
 ## Le catalogue
 
-Chaque catégorie propose plusieurs façons de jouer, du matériel bricolé au matériel de pointe. La fabrication de chaque objet, son niveau et son prix en points sont dans [Objets et crafts du jeu zombie](https://claude.ai/artifact/JMh6U6qxDih4JNDqwHpAdA).
+Chaque catégorie propose plusieurs façons de jouer, du matériel bricolé au matériel de pointe. La fabrication de chaque objet, son niveau et son prix en points sont dans [Objets et crafts](https://claude.ai/artifact/EPZRH1v7s2xy1SBv13ASK9).
 
 ### Armes
 
@@ -363,7 +363,7 @@ La horde retient la défense qui a tué le plus de zombies pendant un siège et 
 
 ## Du niveau 1 au niveau 80, et après
 
-Chaque niveau donne 5 à 12 points de technologie et 1 point de caractéristique : vie, endurance, force ou taille du sac. Tous les 10 niveaux, une nouvelle façon de jouer s’ouvre.
+Chaque niveau donne 6 à 25 points de technologie et 1 point de caractéristique : vie, endurance, force ou taille du sac. Tous les 10 niveaux, une nouvelle façon de jouer s’ouvre.
 
 | Niveau | Ce qui s’ouvre                                         |
 |--------|--------------------------------------------------------|
