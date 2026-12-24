@@ -16,3 +16,7 @@ Saved/
 Thumbs.db
 __pycache__/
 desktop.ini
+# Un fichier par objet posé sur la carte (28 000) : gardés ensemble dans uefn/carte.tgz
+uefn/Content/__ExternalActors__/
+uefn/Content/__ExternalObjects__/
+uefn/Content/Developers/

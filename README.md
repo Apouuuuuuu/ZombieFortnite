@@ -14,9 +14,11 @@ Le jour on fouille et on construit sa base, la nuit on la défend.
 - `tools/equilibre.py` : répartit les technologies, 5 par niveau (demande `ortools`)
 - `tools/verse_data.py` : envoie les niveaux 1 à 17 dans le jeu (`technologies.verse`) et liste ce qui marche déjà
 - `tools/modeles.py` : fabrique nos modèles 3D (murs, stations, objets), à importer dans UEFN (demande `bpy`)
-- `tools/carte_data.py` : les 380 endroits de la carte où un objet peut apparaître (`carte.verse`)
+- `tools/carte_data.py` : les endroits de la carte où un objet peut apparaître (`carte.verse`)
+- `tools/monde.py`, `tools/monde_mesh.py` : génèrent la grande carte (960 x 860 m, 9 régions)
 - `tools/check.py` : vérifie que chaque craft est réalisable à son niveau (`python tools/check.py`)
 - `uefn/` : le projet UEFN (à ouvrir avec `ZombieFortnite.uefnproject`)
+- `uefn/carte.tgz` : les 28 000 objets posés sur la carte. Après un clone, à extraire dans `uefn/Content` avant d'ouvrir le projet : `tar xzf uefn/carte.tgz -C uefn/Content`
 
 ## Le code du jeu (`uefn/Content`)
 
