@@ -1,18 +1,18 @@
-# Fichiers générés par UEFN / Unreal
-Saved/
-Intermediate/
-DerivedDataCache/
-Binaries/
-Build/
 # Contrôle de version intégré d'Epic
-.lore/
-.urc/
+# Fichiers générés par UEFN / Unreal
+# Secrets et configuration locale
 # Éditeurs et système
+.env
+.lore/
+.mcp.json
+.urc/
 .vs/
 .vscode/
+Binaries/
+Build/
+DerivedDataCache/
+Intermediate/
+Saved/
 Thumbs.db
-desktop.ini
-# Secrets et configuration locale
-.env
-.mcp.json
 __pycache__/
+desktop.ini

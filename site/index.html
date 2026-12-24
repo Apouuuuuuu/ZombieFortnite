@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Objets et crafts</title>
+<meta name="claude:search" content="Arbre de technologies d'un jeu de survie zombie, niveau par niveau : ce qu'on débloque, son type, son coût en points, sa description et sa fabrication complète. Explique aussi le courant, le pétrole et les machines automatiques. On peut laisser une remarque à modifier sur chaque objet.">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17191c);--pan:light-dark(#f0efec,#23262a);--ink:light-dark(#17191c,#f2f1ee);--dim:light-dark(#5b5f66,#a9adb4);--lig:light-dark(#d9d7d2,#363a40);--sig:#cc3a10;--acc:light-dark(#b8320b,#ff9470)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,"Trebuchet MS",sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0;font-weight:900}button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.g{padding-inline:max(16px,3vw)}svg.i{fill:currentColor;display:block}[hidden]{display:none!important}
+header{background:var(--sig);color:#fff;padding-block:22px 0}header :focus-visible{outline-color:#fff}
+header .top{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;padding-bottom:16px}
+h1{font-size:clamp(32px,5vw,46px)}header p{margin:6px 0 0;max-width:54ch}
+#q{flex:1 1 260px;height:48px;border:0;border-radius:6px;background:#fff;color:#17191c;padding:0 16px}#q::placeholder{color:#5b5f66}
+nav{display:flex;gap:4px;overflow-x:auto}nav button{flex:none;min-height:46px;border:0;background:none;color:#fff;padding:0 16px;border-radius:6px 6px 0 0;font-weight:700}
+nav button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
+#fil{position:sticky;top:0;z-index:3;background:var(--bg);display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:12px;border-bottom:1px solid var(--lig)}
+select{height:44px;border:1px solid var(--lig);border-radius:6px;background:var(--bg);padding:0 10px;font-size:16px;flex:0 1 auto;max-width:100%}
+#nb{color:var(--dim);margin-left:auto}
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;padding-block:8px 60px;align-items:start}
+.niv{scroll-margin-top:76px;padding-top:26px}
+.niv>h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;font-size:30px;margin-bottom:8px}
+.niv>h2 small{font-size:15px;font-weight:400;color:var(--dim)}
+.ob{display:grid;grid-template-columns:42px minmax(0,1fr) 92px 150px;gap:0 16px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--lig);padding:11px 8px}
+.ob:hover{background:var(--pan)}.ob[aria-current=true]{background:var(--pan);box-shadow:inset 0 0 0 2px var(--sig)}
+.ob .i{width:42px;height:42px;padding:8px;border-radius:6px;background:var(--ink);color:var(--bg)}
+.ob b{display:block;line-height:1.25;font-size:17px}.ob .d{display:block;color:var(--dim);font-size:15px;line-height:1.4}
+.ob .p{font-weight:700;text-align:right;line-height:1.2}.ob .t{font-weight:700;color:var(--acc);line-height:1.2}
+.ob em{display:block;font-style:normal;color:var(--acc);font-weight:700;font-size:14px}
+.ram{border-top:1px solid var(--lig);padding:11px 8px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.ram>span{color:var(--dim);margin-right:6px}
+@media(max-width:640px){.ob{grid-template-columns:42px minmax(0,1fr) 96px;gap:0 12px}.ob .p{grid-column:3;grid-row:1;align-self:end;font-size:14px}.ob .t{grid-column:3;grid-row:2;text-align:right;font-size:14px;align-self:start}.ob>div{grid-row:1/3}.ob .i{grid-row:1/3}select{flex:1 1 140px}#nb{display:none}}
+#fiche{background:var(--bg);position:fixed;inset:0;overflow:auto;z-index:5;padding:18px 18px 50px}
+#fiche:focus{outline:0}.ferm{position:sticky;top:0;float:right;width:46px;height:46px;border:0;border-radius:6px;background:var(--ink);color:var(--bg);font-size:24px;line-height:1}
+@media(min-width:1040px){main.duo{grid-template-columns:minmax(0,1fr) 400px}#fiche{position:sticky;top:84px;inset:auto;top:84px;max-height:calc(100vh - 100px);background:var(--pan);border-radius:10px;z-index:0}.ferm{display:none}}
+#fiche h2{font-size:28px;padding-right:54px}#fiche h3{font-size:17px;margin:22px 0 8px}#fiche p{margin:8px 0}
+.dim{color:var(--dim)}dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0 0}dt{font-size:14px;color:var(--dim)}dd{margin:0;font-weight:700}
+.li{border:0;background:none;padding:0;text-decoration:underline;text-underline-offset:3px;text-align:left;font-weight:inherit}
+.ing{list-style:none;margin:0;padding:0}.ing li{border-top:1px solid var(--lig);padding:9px 0}.ing .ing{margin:8px 0 0 12px;font-size:15px}
+.ing .n{display:inline-block;min-width:38px;font-weight:900}summary{cursor:pointer;color:var(--dim);font-size:14px;padding-top:4px}
+.ba{display:grid;grid-template-columns:8.5em 1fr 3em;gap:10px;align-items:center;font-size:15px;padding:3px 0}.ba i{height:12px;border-radius:2px;background:var(--ink)}.ba b{text-align:right}
+.puc{display:flex;flex-wrap:wrap;gap:6px}.puc button,.ram button{min-height:40px;border:1px solid var(--lig);background:var(--bg);border-radius:6px;padding:4px 11px;font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:9px 12px 9px 0;border-top:1px solid var(--lig);vertical-align:top}td.n,th.n{text-align:right;font-weight:700;white-space:nowrap}
+textarea{width:100%;min-height:104px;border:2px solid var(--lig);border-radius:6px;background:var(--bg);padding:10px 12px;font-size:16px;resize:vertical}
+.go{min-height:46px;border:0;border-radius:6px;background:var(--sig);color:#fff;font-weight:700;padding:0 18px}.sec{min-height:46px;border:1px solid var(--lig);border-radius:6px;background:none;padding:0 16px}
+.act{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.mod{background:var(--pan);border-radius:8px;padding:14px 16px;margin-bottom:8px}.mod p{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}
+#vide{padding:30px 0;color:var(--dim)}
+.page{max-width:860px}.page h2{font-size:26px;margin:34px 0 10px}.page h2:first-child{margin-top:18px}.page p{max-width:68ch}
+.eta{list-style:none;counter-reset:e;margin:0;padding:0}.eta li{counter-increment:e;display:grid;grid-template-columns:84px 1fr;gap:16px;border-top:1px solid var(--lig);padding:12px 0}.eta li>b{color:var(--acc)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="g top">
+    <div><h1>Objets et crafts</h1><p>Ce qu'on débloque à chaque niveau. Ouvre un objet pour tout voir, et écris dessus ce que tu veux changer.</p></div>
+    <input id="q" type="search" placeholder="Chercher un objet, un matériau…" aria-label="Chercher">
+  </div>
+  <nav id="nav" class="g" aria-label="Pages"></nav>
+</header>
+<div class="g" id="fil">
+  <select id="sel-niv" aria-label="Aller au niveau"></select>
+  <select id="typ" aria-label="Type"></select>
+  <span id="nb" role="status"></span>
+</div>
+<main class="g duo" id="main"><section id="liste"><p id="vide">Chargement des objets…</p></section><aside id="fiche" tabindex="-1" aria-label="Fiche de l'objet" hidden></aside></main>
+<script>
+{
+const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const REG=[['Banlieue',1,8],['Centre-ville',8,20],['Marais',20,34],['Port industriel',34,46],['Montagne gelée',46,58],['Zone militaire',58,70],['Zone contaminée',70,99]];
+const D={ // pictogrammes 24x24
+marteau:'M3 5h11l4 4-2 2-3-2h-1l-1 13H7L6 9H3z',caisse:'M3 5h18v4H3zM4 10h16v10H4zm5 2v2h6v-2z',eclair:'M14 1 4 14h7l-2 9 11-14h-7z',feuille:'M12 22V12C5 12 3 8 3 3c6 0 9 3 9 7 0-3 3-6 9-6 0 6-3 9-8 9v9z',lit:'M2 5h3v7h17v8h-3v-3H5v3H2zm5 2h8a4 4 0 0 1 4 4H7z',lampe:'M8 2h8l4 10h-7v7h4v3H7v-3h4v-7H4z',
+mur:'M2 4h9v4H2zm11 0h9v4h-9zM2 10h5v4H2zm7 0h7v4H9zm9 0h4v4h-4zM2 16h9v4H2zm11 0h9v4h-9z',pics:'M2 21 6 6l4 12 3-15 3 15 3-9 3 12z',bouclier:'M12 1l9 3v7c0 6-4 10-9 12-5-2-9-6-9-12V4z',porte:'M5 2h14v20H5zm9 9v3h2v-3z',tourelle:'M4 6h10V4h8v3h-8v5h-3l5 10h-3l-3-6-3 6H4l4-10H4z',cle:'M15 2a6 6 0 0 0-5 8L2 18l4 4 8-8a6 6 0 0 0 8-7l-4 4-4-1-1-4 4-4z',
+batte:'M20 2l2 2-1 4L10 18l-4-4L17 3zM5 15l4 4-4 3-3-3z',arc:'M5 2c9 1 14 7 15 17l-2 1C17 11 12 6 4 5zM3 19 14 8l2 2L5 21l-3 1zM4 5l15 14-1 1L3 6z',pistolet:'M2 6h20v5h-9l-1 3H9l-2 7H2l2-10H2z',fusil:'M1 9h5l2-2h9V5h2v2h4v3h-7l-1 3h-3l-1 5h-3l1-5H7l-4 5H1z',grenade:'M9 2h6v3l5 2v3l-4-2a8 8 0 1 1-7-1z',lunette:'M1 9h5v6H1zm6-1h10v8H7zm11-1h5v10h-5zM10 4h4v3h-4z',flamme:'M12 1c1 5 7 7 7 13a7 7 0 0 1-14 0c0-3 2-5 3-7l2 3c1-3 2-5 2-9z',
+balles:'M3 9l2-6 2 6v12H3zm7 0 2-6 2 6v12h-4zm7 0 2-6 2 6v12h-4z',haut:'M8 2l4 3 4-3 7 5-3 5-3-1v11H7V11l-3 1-3-5z',pioche:'M3 5c7-4 14-2 18 5l-7-3L5 22l-3-2 8-14z',torche:'M2 9h9l5-4v14l-5-4H2zm16-2 4-2v2zm0 4h5v2h-5zm0 6 4 2v-2z',sac:'M9 2h6v3c3 1 4 3 4 6v11H5V11c0-3 1-5 4-6zM8 14v4h8v-4z',croix:'M9 2h6v7h7v6h-7v7H9v-7H2V9h7z',bol:'M2 11h20c0 5-3 8-6 9v2H8v-2c-3-1-6-4-6-9zM8 3h2v6H8zm5-1h2v7h-2z',
+voiture:'M5 6h13l3 6h2v6h-3a3 3 0 0 1-6 0h-4a3 3 0 0 1-6 0H1v-6zm2 2-2 4h5V8zm5 0v4h6l-2-4z',roue:'M12 1a11 11 0 1 1 0 22 11 11 0 0 1 0-22zm0 6a5 5 0 1 0 0 10 5 5 0 0 0 0-10z',puce:'M7 7h10v10H7zM5 5v14h14V5zM8 1h2v3H8zm6 0h2v3h-2zM8 20h2v3H8zm6 0h2v3h-2zM1 8h3v2H1zm0 6h3v2H1zm19-6h3v2h-3zm0 6h3v2h-3z',cube:'M12 1l10 5-10 5L2 6zM1 8l10 5v10L1 18zm22 0v10l-10 5V13z'};
+const T={Fabrication:'marteau',Stockage:'caisse','Énergie':'eclair',Production:'feuille',Vie:'lit','Décoration':'lampe',Construction:'mur','Au sol':'pics',Mur:'mur',Porte:'porte',Tourelle:'tourelle',Soutien:'cle','Mêlée':'batte',Silencieuse:'arc','Légère':'pistolet',Longue:'fusil',Lourde:'fusil','À lancer':'grenade',Accessoire:'lunette',Effet:'flamme','Infectée':'flamme',Munition:'balles',Tenue:'haut','Récolte':'pioche',Exploration:'torche',Bouclier:'bouclier',Sac:'sac',Soin:'croix',Repas:'bol','Véhicule':'voiture',Module:'roue',Composant:'puce'};
+const SOUS={'Mêlée':'corps à corps',Silencieuse:'silencieuse','Légère':'arme légère',Longue:'arme longue',Lourde:'arme lourde','À lancer':'à lancer','Infectée':'arme infectée',Mur:'mur','Au sol':'piège au sol',Porte:'porte',Tourelle:'tourelle',Soutien:'soutien',Module:'pièce à ajouter','Récolte':'récolte',Exploration:'exploration',Bouclier:'bouclier',Sac:'sac'};
+const TAGS=['Station','Construction','Défense','Électricité','Production','Rangement','Confort','Décoration','Composant','Outil','Équipement','Arme','Accessoire d\'arme','Munition','Tenue','Soin','Repas','Véhicule','À ramasser'];
+const QUAL=[['Commune','Normale','Valeurs de base','Points de technologie'],['Solide','× 1,5','+15 %','Plan solide'],['Rare','× 2, plus 2 matériaux de la région','+35 %','Plan rare'],['Épique','× 3, plus 5 matériaux de la région','+60 %','Plan épique'],['Légendaire','× 4, plus 1 noyau de boss','+100 %','Plan légendaire']];
+const ico=o=>`<svg class="i" viewBox="0 0 24 24" fill-rule="evenodd" aria-hidden="true"><path d="${D[T[o.sous]]||D.cube}"/></svg>`;
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let O=[],G=[],id={},cle={},sert={},col=null,mods={},pret=false,err='';
+const S={vue:'niv',q:'',typ:'',sel:'',br:LS.get('brouillons')||{}};
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const region=n=>(REG.find(r=>n>=r[1]&&n<r[2])||REG[6])[0];
+const nomQ=(q,n)=>{const o=cle[n.toLowerCase()];return q>1&&o?.plur||n};
+const pts=o=>typeof o.points==='number'?o.points+' point'+(o.points>1?'s':''):o.points||'';
+const lien=(o,t)=>o?`<button class="li" data-o="${o.id}">${E(t)}</button>`:E(t);
+const large=()=>innerWidth>=1040,duo=()=>S.vue==='niv';
+
+function nav(){
+  const n=Object.values(mods).filter(m=>m.statut!=='fait').length;
+  $('nav').innerHTML=[['niv','Par niveau'],['courant','Courant et pétrole'],['regles','Points et qualités'],['mods','Mes modifs'+(n?` (${n})`:'')]].map(([k,t])=>`<button data-v="${k}" aria-pressed="${S.vue===k}">${t}</button>`).join('');
+}
+function liste(){
+  const L=$('liste');$('fil').hidden=!duo();$('main').classList.toggle('duo',duo());L.className=duo()?'':'page';
+  if(S.vue==='mods')return listeMods(L);if(S.vue==='courant')return pageCourant(L);if(S.vue==='regles')return pageRegles(L);
+  const q=norm(S.q.trim()),l=O.filter(o=>(!q||o.txt.includes(q))&&(!S.typ||o.tag===S.typ));
+  $('nb').textContent=l.length+' objet'+(l.length>1?'s':'');
+  const par={};for(const o of l)(par[o.niv]??=[]).push(o);
+  const ligne=o=>`<button class="ob" data-o="${o.id}" aria-current="${o.id===S.sel}">${ico(o)}<div><b>${E(o.nom)}</b><span class="d">${E(o.desc)}</span>${mods[o.id]&&mods[o.id].statut!=='fait'?'<em>À modifier</em>':''}</div><span class="p">${E(pts(o))}</span><span class="t">${E(o.tag)}</span></button>`;
+  let h='';
+  for(let n=1;n<=80;n++){const v=par[n];if(!v)continue;const a=v.filter(o=>o.tag!=='À ramasser'),r=v.filter(o=>o.tag==='À ramasser');
+    h+=`<section class="niv" id="n${n}"><h2>Niveau ${n}<small>${region(n)}, ${n===1?`${G[0]} points au départ`:`+${G[n-1]} points`}</small></h2>${a.map(ligne).join('')}${r.length?`<div class="ram"><span>${n===1?'À ramasser dès le début':'Nouveau à ramasser'}</span>${r.map(o=>`<button data-o="${o.id}">${E(o.nom)}</button>`).join('')}</div>`:''}</section>`}
+  L.innerHTML=h||'<p id="vide">Aucun objet ne correspond. Efface la recherche ou change de type.</p>';
+}
+function pageCourant(L){
+  const c=(n,t)=>lien(cle[n.toLowerCase()],t||n),t=a=>a.map(o=>`<tr><td>${lien(o,o.nom)}</td><td class="n">${o.niv}</td>${o.courant?`<td class="n">${Math.abs(o.courant)}</td>`:''}<td>${E(o.auto||o.role||'')}</td></tr>`).join('');
+  const m=O.filter(o=>o.courant!==undefined).sort((a,b)=>a.niv-b.niv),pr=m.filter(o=>o.courant>0),co=m.filter(o=>o.courant<0&&o.tag!=='Défense'),de=m.filter(o=>o.courant<0&&o.tag==='Défense'),li=m.filter(o=>o.courant===0);
+  const tb=(x,h)=>`<div style="overflow-x:auto"><table><thead><tr><th>Machine</th><th class="n">Niv.</th>${h?`<th class="n">${h}</th>`:''}<th>Ce qu’elle fait</th></tr></thead><tbody>${t(x)}</tbody></table></div>`;
+  L.innerHTML=`<h2>Tout est automatique</h2><p>Personne ne travaille dans la base. Une machine tourne toute seule tant qu’elle a du courant, ses ingrédients et de la place dans les coffres. Le courant est partagé par toute la base, sans câbles à poser.</p>
+  <h2>Du premier arbre au pétrole</h2><ol class="eta">
+  <li><b>Niveau 7</b><span>${c("Camp de bûcherons")} et ${c("Carrière de pierre")} donnent bois et pierre sans courant. La ${c("Forge","forge")} donne le premier fer.</span></li>
+  <li><b>Niveau 24</b><span>La ${c("Mine de ferraille","mine de ferraille")} remplace la fouille des voitures.</span></li>
+  <li><b>Niveau 26</b><span>Le ${c("Générateur à essence","générateur à essence")} apporte le courant. L’essence se trouve encore dans les voitures, donc elle est rare.</span></li>
+  <li><b>Niveau 29</b><span>La ${c("Chaîne d'assemblage","chaîne d’assemblage")} fabrique les composants en boucle.</span></li>
+  <li><b>Niveau 34</b><span>La ${c("Forge à acier","forge à acier")} ouvre les vraies machines, et le ${c("pétrole brut")} apparaît en barils dans le Port.</span></li>
+  <li><b>Niveau 40</b><span>On pose une ${c("Pompe à pétrole","pompe à pétrole")} sur un gisement et une ${c("Raffinerie","raffinerie")} à côté. Le pétrole devient ${c("essence")}, ${c("plastique")} ou ${c("huile")}, et l’essence repart dans les générateurs.</span></li>
+  <li><b>Niveau 50</b><span>Le ${c("Grand générateur","grand générateur")} et l’${c("acier composite")}, fait avec du pétrole, ouvrent les ${c("ordinateur","ordinateurs")} et l’armement lourd.</span></li>
+  <li><b>Niveau 51</b><span>Le ${c("Derrick","derrick")} et la ${c("Raffinerie avancée","raffinerie avancée")} triplent la production et donnent le ${c("carburant lourd")}.</span></li>
+  <li><b>Niveau 75</b><span>Le ${c("Générateur à noyau","générateur à noyau")} remplace tout le reste.</span></li></ol>
+  <h2>Ce qui produit du courant</h2>${tb(pr,'Donne')}<h2>Les machines qui en consomment</h2>${tb(co,'Prend')}<h2>Les défenses qui en consomment</h2>${tb(de,'Prend')}<h2>Sans courant</h2>${tb(li,'')}`;
+}
+function pageRegles(L){
+  let cu=0;const tot=G.map(g=>cu+=g);const cout=O.reduce((a,o)=>a+(typeof o.points==='number'?o.points:0),0);
+  L.innerHTML=`<h2>Points de technologie</h2><p>On commence avec ${G[0]} points, puis chaque niveau en donne. Rien n’est gratuit, même au niveau 1. Au niveau 80, on a gagné ${tot[79]} points alors que tout coûte ${cout} points. Le reste se trouve en explorant, donc il faut choisir.</p>
+  <table><thead><tr><th>Niveaux</th><th class="n">Points par niveau</th></tr></thead><tbody><tr><td>2 à 19</td><td class="n">${G[1]}</td></tr><tr><td>20 à 33</td><td class="n">${G[19]}</td></tr><tr><td>34 à 80</td><td class="n">${G[33]}</td></tr></tbody></table>
+  <p><b>Plan à trouver :</b> l’objet ne s’achète pas, il faut trouver son plan ou battre un boss.</p><p><b>Points de mutation :</b> donnés par les boss et les repaires, pour l’équipement infecté.</p>
+  <h2>Les 5 qualités</h2><p>Toutes les armes, tenues, outils et boucliers existent en 5 qualités.</p><div style="overflow-x:auto"><table><thead><tr><th>Qualité</th><th>Fabrication</th><th>Puissance</th><th>S’obtient avec</th></tr></thead><tbody>${QUAL.map(r=>`<tr>${r.map((x,i)=>`<td>${i?x:`<b>${x}</b>`}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function listeMods(L){
+  const l=Object.entries(mods).sort((a,b)=>(b[1].le||0)-(a[1].le||0));
+  L.innerHTML=`<h2>Mes modifs</h2><p class="dim">Tout ce que tu as noté. Dis ensuite à Claude « applique mes modifs » dans la conversation.</p>
+  <label for="idee"><b>Une idée générale ou un nouvel objet</b></label><textarea id="idee" placeholder="Exemple : ajoute une arbalète à harpon dans le Port">${E(S.br._idee||'')}</textarea>
+  <div class="act"><button class="go" id="okidee">Ajouter</button><button class="sec" id="copie">Tout copier</button><span id="etat" role="status" class="dim">${E(err)}</span></div><h2>${l.length?'Notées':'Rien de noté pour l’instant'}</h2>`+
+  l.map(([k,m])=>`<div class="mod"><b>${id[k]?lien(id[k],id[k].nom):E(m.objet||'Idée générale')}</b> <span class="dim">${m.statut==='fait'?'Fait':'À faire'}</span><p>${E(m.texte||'')}</p>${m.reponse?`<p><b>Réponse :</b> ${E(m.reponse)}</p>`:''}<button class="sec" data-sup="${E(k)}">Supprimer</button></div>`).join('');
+}
+function arbre(ing,prof){return `<ul class="ing">`+ing.map(([q,n])=>{const o=cle[n.toLowerCase()],s=o?.craft&&prof<5;
+  return `<li><span class="n">${q}</span>${lien(o,nomQ(q,n))}${s?`<details><summary>Se fabrique avec${o.donne>1?` (donne ${o.donne})`:''}</summary>${arbre(o.craft,prof+1)}</details>`:o?.tag==='À ramasser'?`<div class="dim" style="font-size:14px;margin-left:38px">${E(o.role)}</div>`:''}</li>`}).join('')+'</ul>'}
+function fiche(focus){
+  const o=id[S.sel],F=$('fiche');F.hidden=!o||!duo();if(F.hidden){F.innerHTML='';return}
+  const max=o.brut?Math.max(...o.brut.map(b=>b[0])):1,u=(sert[o.cle.toLowerCase()]||[]).filter(x=>x!==o),ram=o.tag==='À ramasser';
+  const so=o.station&&cle[o.station.toLowerCase()],st=o.station&&(so?lien(so,o.station):E(o.station));
+  const m=mods[o.id],txt=S.br[o.id]??m?.texte??'';
+  const fait=O.filter(x=>x.station&&x.station===o.cle);
+  F.innerHTML=`<button class="ferm" id="ferm" aria-label="Fermer la fiche">×</button><h2>${E(o.nom)}</h2><p><b style="color:var(--acc)">${E(o.tag)}</b>${SOUS[o.sous]?`<span class="dim">, ${SOUS[o.sous]}</span>`:''}</p>
+  <p>${E(o.desc)}</p>${o.role&&!ram?`<p class="dim">${E(o.role)}.</p>`:''}
+  <dl><div><dt>Niveau</dt><dd>${o.niv}, ${region(o.niv)}</dd></div>${ram?`<div><dt>Où le trouver</dt><dd>${E(o.role)}</dd></div>`:`<div><dt>Coût</dt><dd>${E(pts(o))}</dd></div>`}${st?`<div><dt>Se fabrique à</dt><dd>${st}</dd></div>`:''}${o.donne>1?`<div><dt>Quantité obtenue</dt><dd>${o.donne}</dd></div>`:''}${o.courant?`<div><dt>Courant</dt><dd>${o.courant>0?'Donne ':'Prend '}${Math.abs(o.courant)}</dd></div>`:''}</dl>
+  ${o.auto?`<h3>Tout seul</h3><p>${E(o.auto)}.</p>`:''}
+  ${o.craft?`<h3>Fabrication</h3>${arbre(o.craft,0)}`:''}
+  ${o.tenue?o.tenue.map(([p,i])=>`<h3>${p}</h3>${arbre(i,1)}`).join(''):''}
+  ${o.pieces?`<h3>Les pièces débloquées</h3><p class="dim">En ${lien(O.find(x=>x.plur===o.mat),o.mat)}. Un mur a ${o.pv} points de vie.</p><table><tbody>${o.pieces.map(p=>`<tr><td>${E(p[0])}</td><td class="n">${p[1]} ${E(o.mat)}</td></tr>`).join('')}</tbody></table>`:''}
+  ${fait.length?`<h3>On y fabrique (${fait.length})</h3><div class="puc">${fait.map(x=>`<button data-o="${x.id}">${E(x.nom)}</button>`).join('')}</div>`:''}
+  ${u.length?`<h3>Sert à fabriquer (${u.length})</h3><div class="puc">${u.map(x=>`<button data-o="${x.id}">${E(x.nom)}</button>`).join('')}</div>`:''}
+  <h3>Ta modif</h3><label for="rem" class="dim">Ce que tu veux changer sur cet objet</label><textarea id="rem" placeholder="Exemple : trop cher, mets 3 planches et niveau 5">${E(txt)}</textarea>
+  <div class="act"><button class="go" id="ok">Enregistrer</button><span id="etat" role="status" class="dim">${E(err||(m?m.statut==='fait'?'Modif appliquée':'Modif enregistrée':''))}</span></div>${m?.reponse?`<p><b>Réponse :</b> ${E(m.reponse)}</p>`:''}
+  ${o.brut?.length&&o.craft&&o.brut.some(b=>!o.craft.some(c=>c[1]===b[1]&&c[0]===b[0]))||o.tenue?`<h3>Total en matières brutes</h3>${o.brut.map(([q,n])=>`<div class="ba">${lien(cle[n.toLowerCase()],n)}<i style="width:${Math.max(3,q/max*100)}%"></i><b>${q}</b></div>`).join('')}`:''}`;
+  F.scrollTop=0;if(focus&&!large())F.focus();
+}
+function ouvre(k){const av=S.vue;S.sel=k;if(!duo()){S.vue='niv';nav();liste()}
+  if(!$('liste').querySelector(`[data-o="${k}"]`)){S.q=$('q').value='';S.typ=$('typ').value='';liste()}
+  document.querySelectorAll('.ob').forEach(b=>b.setAttribute('aria-current',b.dataset.o===k));history.replaceState(null,'','#'+k);
+  if(large()||av!=='niv'){const b=$('liste').querySelector(`[data-o="${k}"]`),r=b?.getBoundingClientRect();if(r&&(r.top<80||r.bottom>innerHeight))b.scrollIntoView({block:'center'})}
+  fiche(true)}
+function ferme(){const k=S.sel;S.sel='';history.replaceState(null,'',location.pathname+location.search);fiche();$('liste').querySelector(`[data-o="${k}"]`)?.focus({preventScroll:true})}
+const dire=t=>{const e=$('etat');if(e)e.textContent=t};
+async function sauve(k,texte,objet,cat){
+  if(!col){dire(pret?'Enregistrement impossible ici. Copie ton texte et envoie-le à Claude.':'Connexion en cours, réessaie dans un instant.');return false}
+  dire('Enregistrement…');
+  try{if(texte)await col.doc(k).set({objet,cat,texte,statut:'a faire',le:Date.now()});else await col.doc(k).delete();delete S.br[k];LS.set('brouillons',S.br);dire(texte?'Modif enregistrée':'Modif supprimée');return true}
+  catch(e){dire('Pas enregistré, réessaie.');return false}
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.v){S.vue=b.dataset.v;nav();liste();fiche();scrollTo(0,0)}
+  else if(b.dataset.o)ouvre(b.dataset.o);
+  else if(b.id==='ferm')ferme();
+  else if(b.id==='ok'){const o=id[S.sel];await sauve(o.id,$('rem').value.trim(),o.nom,o.tag)}
+  else if(b.id==='okidee'){const t=$('idee').value.trim();if(!t)return dire('Écris ton idée d’abord.');if(await sauve('idee-'+Date.now(),t,'Idée générale','')){delete S.br._idee;LS.set('brouillons',S.br);$('idee').value=''}}
+  else if(b.dataset.sup)await sauve(b.dataset.sup,'');
+  else if(b.id==='copie'){try{await navigator.clipboard.writeText(Object.values(mods).filter(m=>m.statut!=='fait').map(m=>'- '+m.objet+' : '+m.texte).join('\n'));dire('Copié')}catch{dire('Copie refusée par le navigateur')}}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sel&&!large())ferme()});
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='q'){S.q=t.value;if(!duo()){S.vue='niv';nav()}liste()}
+  else if(t.id==='typ'){S.typ=t.value;liste()}
+  else if(t.id==='sel-niv'){const n=+t.value;let k=n;while(k<=80&&!$('n'+k))k++;($('n'+k)||$('liste')).scrollIntoView();t.value=''}
+  else if(t.id==='rem'){S.br[S.sel]=t.value;LS.set('brouillons',S.br)}
+  else if(t.id==='idee'){S.br._idee=t.value;LS.set('brouillons',S.br)}
+  window.claude?.hot?.snapshot?.(()=>S)});
+addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(id[k]&&k!==S.sel)ouvre(k)});
+
+async function depart(sauv){
+  if(sauv&&['niv','courant','regles','mods'].includes(sauv.vue))Object.assign(S,sauv);
+  try{const j=await(await fetch('objets.json')).json();O=j.objets;G=j.gains}catch{$('vide').textContent='Les objets n’ont pas pu être chargés. Recharge la page.';return}
+  for(const o of O){id[o.id]=o;const k=o.cle.toLowerCase();if(!cle[k]||['Composant','À ramasser'].includes(o.tag))cle[k]=o}
+  for(const o of O){for(const [,n] of [...(o.craft||[]),...(o.tenue||[]).flatMap(p=>p[1]),...(o.mat?[[0,O.find(x=>x.plur===o.mat).cle]]:[])]){const a=sert[n.toLowerCase()]??=[];if(!a.includes(o))a.push(o)}
+    o.txt=norm([o.nom,o.tag,o.sous,o.role,o.desc,o.station,...(o.craft||[]).map(c=>c[1])].join(' '))}
+  $('sel-niv').innerHTML='<option value="">Aller au niveau…</option>'+REG.map(r=>`<optgroup label="${r[0]}">${Array.from({length:Math.min(r[2],81)-r[1]},(_,i)=>`<option value="${r[1]+i}">Niveau ${r[1]+i}</option>`).join('')}</optgroup>`).join('');
+  $('typ').innerHTML='<option value="">Tous les types</option>'+TAGS.map(t=>`<option value="${E(t)}">${E(t)} (${O.filter(o=>o.tag===t).length})</option>`).join('');
+  $('typ').value=S.typ;$('q').value=S.q;
+  const h=location.hash.slice(1),lk=id[h];if(lk){S.sel=h;S.vue='niv'}else if(!id[S.sel])S.sel=large()?O[0].id:'';
+  nav();liste();fiche();if(lk)$('liste').querySelector(`[data-o="${h}"]`)?.scrollIntoView({block:'center'});base();
+}
+async function base(){
+  const mn=setTimeout(()=>{pret=true},10000);
+  try{const db=await window.claude?.use?.('db');clearTimeout(mn);pret=true;if(!db)return;
+    col=db.collection('modifs');
+    col.onSnapshot(s=>{mods={};err='';for(const d of s.docs)mods[d.id]=d.data();nav();
+      const a=document.activeElement?.id;if(S.vue==='mods'){if(a!=='idee')liste()}else if(duo()){const y=scrollY;liste();scrollTo(0,y);if(a!=='rem'&&a!=='ok')fiche()}},()=>{err='Tes modifs n’ont pas pu être relues. Recharge la page.';dire(err)});
+  }catch{pret=true}
+}
+const hot=window.claude?.hot;hot?.ready?hot.ready(depart):depart(hot?.data);
+}
+</script>
+</body>
+</html>

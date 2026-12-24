@@ -108,37 +108,32 @@ Le joueur commence avec un équipement bricolé, puis le remplace sans cesse par
 
 | Source                | Comment on l’obtient                          | Ce qu’elle débloque                                         |
 |-----------------------|-----------------------------------------------|-------------------------------------------------------------|
-| Points de technologie | 5 par niveau, plus ceux trouvés dans le monde | Tout l’équipement standard                                  |
+| Points de technologie | 8 au départ, puis 5 à 12 par niveau          | Tout l’équipement standard                                  |
 | Points de mutation    | Boss et repaires de zombies                   | Les technologies infectées, impossibles à obtenir autrement |
 | Plans rares           | Bunkers, coffres, sièges gagnés, boss         | De meilleures versions d’un objet déjà connu                |
 
 ### L’arbre de technologie
 
-- Il contient environ 160 technologies, réparties par paliers de niveau.
+- Il contient environ 330 technologies, réparties sur 80 niveaux. L’ordre et la logique des recettes suivent l’arbre de Palworld. La liste complète est sur le site « Objets et crafts ».
 
 - À chaque palier, on choisit ce qu’on débloque en premier : armes, armures, défenses, véhicules ou outils.
 
-- Une technologie coûte de 1 à 12 points, selon sa puissance. Les niveaux en donnent environ 400 sur les 510 nécessaires : **le reste se trouve en explorant.**
+- Une technologie coûte de 1 à 8 points, selon sa puissance. Rien n’est gratuit, même au niveau 1. Les niveaux donnent 774 points sur les 837 nécessaires : **le reste se trouve en explorant.**
 
 - Un objet débloqué doit ensuite être fabriqué avec les bons matériaux.
 
 ### Le coût des technologies
 
-Plus un objet change la façon de jouer, plus il coûte cher. Avec 5 points par niveau, un objet basique s’achète tout de suite, alors qu’un objet exceptionnel demande d’économiser 3 niveaux.
+Plus un objet change la façon de jouer, plus il coûte cher. On gagne 5 points par niveau jusqu’au niveau 19, 8 jusqu’au niveau 33, puis 12.
 
-| Catégorie      | Coût en points | Nombre | Exemples                                                              |
-|----------------|----------------|--------|-----------------------------------------------------------------------|
-| Basique        | 1              | 43     | Batte cloutée, pics, petit sac                                        |
-| Courante       | 2              | 50     | Pistolet bricolé, garage, herse                                       |
-| Avancée        | 4              | 45     | Fusil à pompe, barbelés électriques, moto                             |
-| Majeure        | 7              | 13     | Fusil d’assaut, tourelle lourde, camion                               |
-| Exceptionnelle | 12             | 8      | Camp mobile, robot de réparation, tourelle laser, forteresse roulante |
-
-- **Un vrai choix :** acheter plusieurs petits objets maintenant, ou économiser pour un gros.
-
-- **Des prérequis :** une technologie majeure ou exceptionnelle demande d’en connaître une plus simple. Le fusil d’assaut demande par exemple le fusil à pompe.
-
-- **Une erreur se rattrape :** la cartographe peut rendre tous les points dépensés, contre des matériaux rares.
+| Coût en points | Exemples                                                     |
+|----------------|--------------------------------------------------------------|
+| 1              | Établi, batte, torche, coffre en bois, munitions             |
+| 2              | Potager, petite construction, outils en fer, porte en métal  |
+| 3              | Forge, générateur à essence, pistolet bricolé, moto          |
+| 4              | Raffinerie, pompe à pétrole, fusil à pompe, voiture          |
+| 5              | Four électrique, lance-flammes, tourelle lourde, blindé      |
+| 6 à 8          | Fusil à plasma, tourelle laser, forteresse roulante          |
 
 Les technologies infectées suivent la même logique, avec des points de mutation : 4 pour le gant électrique, 6 pour la scie en os, 8 pour l’arbalète à acide et 15 pour la tenue vivante.
 
@@ -209,7 +204,7 @@ Objectif : 80 plans rares et 30 fusions, ajoutés région après région.
 
 Le joueur construit sa base pièce par pièce, sur le terrain de son choix : sols, murs, portes, fenêtres, escaliers, toits et tours. Deux joueurs n’ont donc jamais la même base.
 
-- **5 matériaux de construction :** bois, brique, tôle, acier, puis béton armé. On améliore chaque mur sans le reconstruire.
+- **5 matériaux de construction :** bois, pierre, métal, acier, puis blindé. On améliore chaque mur sans le reconstruire.
 
 - **10 niveaux de base :** chaque niveau autorise plus de pièces, plus de survivants et plus d’énergie.
 
@@ -219,16 +214,28 @@ Le joueur construit sa base pièce par pièce, sur le terrain de son choix : sol
 
 | Type        | Exemples                                                                 |
 |-------------|--------------------------------------------------------------------------|
-| Fabrication | Établi, forge, atelier d’armes, table de couture, laboratoire, recycleur |
-| Énergie     | Générateur à essence, panneaux solaires, éolienne, batteries             |
-| Production  | Scierie, foreuse, potager, collecteur d’eau, raffinerie d’essence        |
-| Stockage    | Coffres, armurerie, garage, chambre froide                               |
-| Vie         | Lits, cuisine, infirmerie, salle d’entraînement                          |
+| Fabrication | Établi, forge, atelier d’armes, chaîne d’assemblage, raffinerie          |
+| Énergie     | Générateur à essence ou à charbon, panneau solaire, éolienne, batterie   |
+| Production  | Camp de bûcherons, mines, foreuse, potager, pompe à pétrole              |
+| Stockage    | Coffres, armurerie, citerne, réfrigérateur                               |
+| Vie         | Lits, radio, infirmerie, salle d’entraînement                            |
 | Décoration  | Lumières, meubles, peintures, trophées de boss                           |
+
+### Les machines, le courant et le pétrole
+
+Tout est automatique : personne ne travaille dans la base. Une machine tourne tant qu’elle a du courant, ses ingrédients et de la place dans les coffres.
+
+- **Au début :** le camp de bûcherons et la carrière marchent sans courant.
+
+- **Niveau 26 :** le générateur à essence apporte le courant, avec l’essence trouvée dans les voitures.
+
+- **Niveau 40 :** la pompe à pétrole et la raffinerie donnent essence, plastique et huile. L’essence repart dans les générateurs.
+
+- **Niveau 50 :** le pétrole sert aussi à l’acier composite, donc à tout l’équipement de fin de jeu.
 
 ### Les survivants
 
-On sauve des survivants dans le monde, puis on leur donne un poste. Ils travaillent pendant qu’on explore et gagnent des niveaux.
+On sauve des survivants dans le monde. Ils ne font pas tourner les machines : ils défendent la base la nuit et donnent un bonus selon leur métier.
 
 - **Mécanicienne :** répare et améliore les véhicules
 
@@ -348,7 +355,7 @@ La horde retient la défense qui a tué le plus de zombies pendant un siège et 
 
 ## Du niveau 1 au niveau 80, et après
 
-Chaque niveau donne 5 points de technologie et 1 point de caractéristique : vie, endurance, force ou taille du sac. Tous les 10 niveaux, une nouvelle façon de jouer s’ouvre.
+Chaque niveau donne 5 à 12 points de technologie et 1 point de caractéristique : vie, endurance, force ou taille du sac. Tous les 10 niveaux, une nouvelle façon de jouer s’ouvre.
 
 | Niveau | Ce qui s’ouvre                                         |
 |--------|--------------------------------------------------------|
@@ -416,7 +423,7 @@ Les 70 heures se construisent région par région, avec des joueurs dès la prem
 
 - [ ] **La base :** construction pièce par pièce, jusqu’à 3 bases
 
-- [ ] **Les survivants :** on les sauve, puis ils travaillent à la base
+- [ ] **Les survivants :** on les sauve, puis ils défendent la base et donnent un bonus
 
 - [ ] **La progression :** les points pour l’équipement standard, les plans pour les versions rares
 

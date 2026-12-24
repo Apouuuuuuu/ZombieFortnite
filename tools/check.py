@@ -3,7 +3,7 @@ import re, collections
 from data import *
 rows=lambda t:[l.split("|") for l in t.strip().split("\n")]
 alias={}; lvl={}; used=set(); err=[]
-found_early={"essence":1,"poudre":1,"canon":5}
+found_early={"essence":1}
 for l,n,p,_ in rows(RAW): alias[n.lower()]=alias[p.lower()]=n; lvl[n]=int(l)
 for r in rows(COMP):
     l,n,p=r[0],r[1],r[2]; alias[n.lower()]=alias[p.lower()]=n; lvl[n]=found_early.get(n,int(l))
@@ -24,7 +24,8 @@ def parse(rec,l,who):
         q,name=int(m[1]),m[2].lower()
         if name not in alias: err.append((who,"inconnu",name)); continue
         k=alias[name]; used.add(k); out.append((q,k))
-        if lvl[k]>l: err.append((who,f"niv {l}",f"{k} dispo niv {lvl[k]}"))
+        used.add(k)
+    if lvl[k]>l: err.append((who,f"niv {l}",f"{k} dispo niv {lvl[k]}"))
     return out
 R={}
 for l,n,p,q,st,rec,_ in rows(COMP):
@@ -42,18 +43,20 @@ for l,n,q,st,rec,u in rows(AMMO):
         w2=w.lower()
         if w2 not in names and w2+" niv. 1" not in names: err.append((n,"arme inconnue",w))
 for r in rows(OUTFIT):
-    assert len(r)==8,r
-    for x in r[3:7]: parse(x,int(r[0]),"tenue "+r[2])
+    assert len(r)==9,r
+    for x in r[4:8]: parse(x,int(r[0]),"tenue "+r[2])
+    if station.get(r[3],99)>int(r[0]): err.append((r[2],"station",r[3],station.get(r[3])))
 for d in [k for k,v in collections.Counter(i[4] for i in items).items() if v>1]: err.append(("doublon",d))
 for _,t_,_,_ in []: pass
-tiers_lvl={"planche":1,"brique":4,"tôle":4,"plaque d'acier":11,"béton armé":20}
-for k in tiers_lvl: used.add(k)
-for t,m,l,_ in TIERS:
+for t,m,l,_,_ in TIERS:
     k=alias[m.lower()]
     if lvl[k]>l: err.append((t,"construction",l,lvl[k]))
 unused=[k for k in list(lvl) if k not in used and k not in {i[4] for i in items}]
 pts=[i[3] for i in items]+[r[1] for r in rows(OUTFIT)]
 num=[int(p) for p in pts if p.isdigit() and int(p)>0]
+tous={i[4] for i in items}
+for r in rows(COURANT):
+    if r[0] not in tous: err.append(("courant",r[0]))
 if __name__=="__main__":
     print("ERREURS",len(err)); [print(e) for e in err]
     print("jamais utilisés",unused)
@@ -61,9 +64,13 @@ if __name__=="__main__":
     print("plans",[i[4] for i in items if i[3]=="P"],"mutation",[p for p in pts if p.endswith("M")])
     print({c:sum(1 for i in items if i[0]==c) for c in {i[0] for i in items}},"munitions",len(rows(AMMO)),"tenues",len(rows(OUTFIT)),"composants",len(rows(COMP)),"bruts",len(rows(RAW)))
     cum=0
+    zero=[i[4] for i in items if i[3]=="0"]; assert not zero,zero
+    tech=[(i[2],int(i[3])) for i in items if i[3].isdigit()]+[(int(r[0]),int(r[1])) for r in rows(OUTFIT) if r[1].isdigit()]
+    tech+=[(int(r[0]),points_composant(int(r[0]))) for r in rows(COMP)]+[(int(r[0]),points_munition(int(r[0]))) for r in rows(AMMO)]+[(t[2],t[4]) for t in TIERS]
+    niv={l for l,_ in tech}|{i[2] for i in items}; print("niveaux sans rien",[n for n in range(1,81) if n not in niv])
     for a,b in ((1,8),(8,20),(20,34),(34,46),(46,58),(58,70),(70,81)):
-        s=sum(int(i[3]) for i in items if i[3].isdigit() and a<=i[2]<b)+sum(int(r[1]) for r in rows(OUTFIT) if r[1].isdigit() and a<=int(r[0])<b)
-        cum+=s; print(a,b,"coût",s,"cumul",cum,"gagnés",(b-1)*3)
+        s=sum(p for l,p in tech if a<=l<b)
+        cum+=s; print(a,b,"coût",s,"cumul",cum,"gagnés",points_gagnes(b-1))
     from functools import lru_cache
     @lru_cache(None)
     def raw(n):
@@ -73,5 +80,5 @@ if __name__=="__main__":
         for k,x in ing:
             for a,b in raw(x).items(): c[a]+=b*k/q
         return c
-    for n in ["Forge","Moto","Tourelle automatique niv. 1","Fusil à pompe","Voiture","Forteresse roulante","Tourelle laser"]:
+    for n in ["Forge","Moto","Tourelle automatique niv. 1","Pompe à pétrole","Fusil d'assaut","Forteresse roulante","Tourelle laser"]:
         print(n,{k:round(v,1) for k,v in raw(n).items()})
