@@ -72,10 +72,10 @@ lingot irradié|Le métal le plus fort du jeu, fait avec les cristaux de la Zone
 puce IA|Fait viser et bouger tout seuls les objets ultimes.
 lentille|Concentre l'énergie pour les lasers.
 Établi|La première station à poser. On y fabrique les outils, les composants simples et les autres stations.
-Établi de réparation|Remet à neuf un outil, une arme ou une tenue usée pour quelques matériaux, au lieu de tout refaire.
+Établi de réparation|Répare tout seul un quart de la vie des murs abîmés, chaque minute.
 Feu de camp|Cuit les premiers légumes et éclaire la première nuit. Il faut lui donner du bois.
 Forge|Four à charbon qui fond la ferraille et le cuivre. Le premier lingot de fer change toute la partie.
-Broyeur|Casse un objet dont on ne veut plus et rend la moitié de ses matériaux.
+Broyeur|Casse une arme dont on ne veut plus et rend la moitié de ses matériaux.
 Établi renforcé|La version solide de l'établi. Il ouvre le fer, les machines et presque toutes les autres stations.
 Table de soins|Pour l'antidote, la trousse de soin et le solvant des machines.
 Garage|Pour construire, réparer, équiper et peindre ses véhicules.
@@ -118,8 +118,8 @@ Derrick|Remplace la pompe à pétrole et en sort trois fois plus. Nécessaire po
 Foreuse chauffante|Perce la glace de la Montagne pour ouvrir la grotte du boss. La horde attaque pendant qu'elle travaille.
 Extracteur profond|Sort tous les minerais à la fois. Une seule machine nourrit toute la base.
 Ferme automatique|Plante, arrose et récolte toute seule. L'équipe ne manque plus jamais de nourriture.
-Coffre en bois|Le premier rangement de la base.
-Coffre en métal|Deux fois plus de place que le coffre en bois. Les stations proches se servent directement dedans.
+Coffre en bois|Le sac garde 200 de chaque matériau. Chaque coffre en bois ajoute 200.
+Coffre en métal|Ajoute 500 de chaque matériau, plus de deux coffres en bois. Les stations se servent directement dedans.
 Armurerie|Range armes et munitions. Les tourelles proches s'y rechargent toutes seules.
 Réfrigérateur|La nourriture ne pourrit plus tant qu'il a du courant.
 Coffre en acier|Quatre fois plus de place que le coffre en bois.
@@ -138,13 +138,13 @@ Infirmerie de pointe|Soigne tous ceux qui sont dans la base, sans qu'ils aient �
 Purificateur d'air|Rend l'air respirable dans la Zone contaminée. Son bruit attire le boss final.
 Torche murale|Éclaire un mur sans courant. Les zombies de nuit sont plus faciles à voir venir.
 Socle à trophée|Expose le trophée d'un boss battu et donne un petit bonus contre ce type de zombie.
-Canapé|S'asseoir dessus donne un petit bonus d'endurance pendant 10 minutes.
+Canapé|S'asseoir dessus donne 20 points de vie de plus pendant 10 minutes.
 Pots de peinture|5 couleurs pour les murs et les véhicules.
 Lampe|Éclaire bien mieux que la torche, mais il faut du courant.
 Enseigne lumineuse|Affiche un texte ou un symbole au choix, visible de loin.
 Monument|Construit au niveau 80 pour fêter la fin de l'aventure. Il donne un petit bonus permanent à toute l'équipe.
 Barricade en bois|À placer autour de la base. Elle encaisse les coups à la place des murs.
-Sacs de sable|On s'accroupit derrière pour tirer en étant protégé.
+Sacs de sable|Un muret bas qui bloque les zombies et laisse tirer par-dessus.
 Barbelés|Ralentissent les zombies devant un mur.
 Barricade en pierre|Trois fois plus solide que celle en bois.
 Barricade en métal|Les zombies normaux ne la cassent presque pas. Les démolisseurs, si.
@@ -270,12 +270,12 @@ Détecteur de métaux|Bipe quand un coffre enterré est proche.
 Bouclier renforcé|Assez de bouclier pour tenir face à un démolisseur. Il revient tout seul si on n'est pas touché pendant 10 secondes.
 Bouclier militaire|Fait pour les tirs et les explosions de la Zone militaire. Il revient tout seul si on n'est pas touché pendant 10 secondes.
 Bouclier ultime|Autant de bouclier que deux barres pleines. Indispensable contre le boss final. Il revient tout seul si on n'est pas touché pendant 10 secondes.
-Petit sac|10 places de plus. Le premier vrai confort.
+Petit sac|200 de plus de chaque matériau. Le premier vrai confort.
 Sac moyen|20 places de plus pour rapporter plus de butin.
 Grand sac|35 places de plus, pour vider un bâtiment en un voyage.
 Sac géant|50 places de plus, le plus grand sac du jeu.
 Bandage|Rend un peu de vie et arrête le saignement.
-Antidote|Soigne l'infection avant qu'elle fasse perdre de la vie maximum.
+Antidote|Soigne l'infection. À partir du jour 4, une morsure sur dix infecte et fait perdre de la vie pendant 90 secondes.
 Trousse de soin|Rend presque toute la vie, mais prend quelques secondes.
 Stimulant|Plus rapide et plus fort pendant 1 minute.
 Seringue de combat|Rend la moitié de la vie d'un coup, sans s'arrêter de courir.
@@ -365,14 +365,14 @@ Marteau à impact|Il tape le sol et renverse tout le monde autour.
 Gantelets thermiques|Deux poings brûlants. Le dernier coup explose.
 Double lame à énergie|Elle tourne autour du joueur et renvoie les projectiles.
 Fronde|Lance des cailloux. Faible, mais elle attire ou assomme un zombie de loin.
-Sarbacane|Ses fléchettes ralentissent, puis endorment un zombie normal.
+Sarbacane|Ses fléchettes endorment un zombie pendant 5 secondes. Chaque tir coûte une fibre.
 Arc long|Plus lent à bander, mais il touche deux fois plus loin.
 Arbalète à répétition|Une manivelle remet la flèche suivante toute seule.
 Arbalète électrique|La décharge saute sur les zombies collés à la cible.
 Hachette de lancer|Se plante dans la cible. On la reprend sur le corps.
 Javelot|Un seul lancer peut tuer un zombie normal.
 Bolas|S'enroule autour des jambes. Parfait pour fuir ou isoler une cible.
-Couteaux de lancer|On en lance trois à la suite, sans bruit.
+Couteaux de lancer|On les enchaîne presque sans attendre, sans bruit.
 Bombe à clous|Une bombe artisanale. Les clous partent dans tous les sens.
 Grenade incendiaire|Le feu reste 10 secondes et bloque un passage.
 Bombe collante|Elle se colle sur un gros zombie, puis explose avec lui.
@@ -409,9 +409,9 @@ Chaudron d'huile|On le renverse sur ceux qui tapent la porte, puis on y met le f
 Catapulte|On tire soi-même. Un rocher écrase tout un groupe au loin.
 Canon de rempart|Un joueur tire avec depuis le mur. Il ouvre un trou dans la horde.
 Tourelle tesla|Aucune munition. Chaque éclair saute sur cinq zombies.
-Gourde|Garde de l'eau pour courir plus longtemps.
+Gourde|Une gorgée rend 25 points de vie contre une eau, toutes les 8 secondes.
 Corde d'escalade|S'accroche à un rebord. On entre par l'étage sans réveiller le rez-de-chaussée.
-Boussole|Indique toujours la base, les coéquipiers et le dernier corps.
+Boussole|Indique toujours la direction et la distance de la base.
 Cape de camouflage|Accroupi avec elle, on passe à trois mètres d'un zombie.
 Talkie-walkie|Toute l'équipe voit les zombies et les coffres marqués.
 Lunettes de nuit|Les zombies cachés dans le noir apparaissent en vert.
@@ -425,7 +425,7 @@ Grande potion de bouclier|Remplit tout le bouclier, quel que soit son niveau.
 Chasseur|Peaux et os. La meilleure tenue avant le fer.
 Cotte de mailles|Des centaines d'anneaux de fer. Les griffes glissent dessus.
 Radeau|Quelques troncs attachés. Lent, mais les zombies ne nagent pas.
-Charrette|On la tire derrière soi. Elle porte autant que trois sacs.
+Charrette|600 de plus de chaque matériau, autant que trois sacs.
 Buggy|Léger et nerveux, il passe par-dessus les épaves.
 Autogire|Un petit hélicoptère à une place, pour survoler la horde.
 Side-car|Le passager peut tirer pendant qu'on conduit.

@@ -2,9 +2,17 @@
 
 using { /Verse.org/Simulation }
 
+# Un morceau de la base. X et Y comptent en demi-cases de 2 m, Quart est la rotation (0 à 3).
+piece_sauvee := struct<persistable>:
+    Id:string
+    X:int
+    Y:int
+    Etage:int
+    Quart:int
+
 # Une fois le jeu publié, on ne peut plus supprimer un champ : on en ajoute seulement.
 sauvegarde_joueur := class<final><persistable>:
-    Version:int = 3
+    Version:int = 4
     # Anciens compteurs du premier test, repris dans Objets.
     ClesUsb:int = 0
     CartesMeres:int = 0
@@ -14,6 +22,12 @@ sauvegarde_joueur := class<final><persistable>:
     # Expérience totale et technologies achetées.
     Xp:int = 0
     Technos:[string]logic = map{}
+    # La base, telle qu'elle est posée quand ce joueur est l'hôte.
+    Pieces:[]piece_sauvee = array{}
+    # Ce qu'il a sur lui (armes et outils Fortnite), son arme de jet et sa flèche spéciale.
+    Equipement:[]string = array{}
+    ArmeDeJet:string = ""
+    FlecheSpeciale:string = ""
 
 var Sauvegardes:weak_map(player, sauvegarde_joueur) = map{}
 
@@ -34,20 +48,42 @@ EcrireSauvegarde(Joueur:player, S:sauvegarde_joueur)<transacts><decides>:void =
     Joueur.IsActive[]
     set Sauvegardes[Joueur] = S
 
-# La même sauvegarde avec un seul champ changé.
+# Recopie tout ; on écrit avant les champs qui changent.
+Reprendre<constructor>(S:sauvegarde_joueur)<transacts> := sauvegarde_joueur:
+    Objets := S.Objets
+    NuitsSurvecues := S.NuitsSurvecues
+    Xp := S.Xp
+    Technos := S.Technos
+    Pieces := S.Pieces
+    Equipement := S.Equipement
+    ArmeDeJet := S.ArmeDeJet
+    FlecheSpeciale := S.FlecheSpeciale
+
 Copie(S:sauvegarde_joueur, ?Objets:[string]int)<transacts>:sauvegarde_joueur =
-    sauvegarde_joueur{Objets := Objets, NuitsSurvecues := S.NuitsSurvecues, Xp := S.Xp, Technos := S.Technos}
+    sauvegarde_joueur{Objets := Objets, Reprendre<constructor>(S)}
 
 AvecNuitDePlus(S:sauvegarde_joueur)<transacts>:sauvegarde_joueur =
-    sauvegarde_joueur{Objets := S.Objets, NuitsSurvecues := S.NuitsSurvecues + 1, Xp := S.Xp, Technos := S.Technos}
+    sauvegarde_joueur{NuitsSurvecues := S.NuitsSurvecues + 1, Reprendre<constructor>(S)}
 
 AvecXp(S:sauvegarde_joueur, Gain:int)<transacts>:sauvegarde_joueur =
-    sauvegarde_joueur{Objets := S.Objets, NuitsSurvecues := S.NuitsSurvecues, Xp := S.Xp + Gain, Technos := S.Technos}
+    sauvegarde_joueur{Xp := S.Xp + Gain, Reprendre<constructor>(S)}
 
 AvecTechno(S:sauvegarde_joueur, Id:string)<transacts>:sauvegarde_joueur =
     var Nouvelles:[string]logic = S.Technos
     if (set Nouvelles[Id] = true) {}
-    sauvegarde_joueur{Objets := S.Objets, NuitsSurvecues := S.NuitsSurvecues, Xp := S.Xp, Technos := Nouvelles}
+    sauvegarde_joueur{Technos := Nouvelles, Reprendre<constructor>(S)}
+
+AvecPieces(S:sauvegarde_joueur, Pieces:[]piece_sauvee)<transacts>:sauvegarde_joueur =
+    sauvegarde_joueur{Pieces := Pieces, Reprendre<constructor>(S)}
+
+AvecEquipement(S:sauvegarde_joueur, Equipement:[]string)<transacts>:sauvegarde_joueur =
+    sauvegarde_joueur{Equipement := Equipement, Reprendre<constructor>(S)}
+
+AvecArmeDeJet(S:sauvegarde_joueur, Id:string)<transacts>:sauvegarde_joueur =
+    sauvegarde_joueur{ArmeDeJet := Id, Reprendre<constructor>(S)}
+
+AvecFleche(S:sauvegarde_joueur, Id:string)<transacts>:sauvegarde_joueur =
+    sauvegarde_joueur{FlecheSpeciale := Id, Reprendre<constructor>(S)}
 
 Combien(S:sauvegarde_joueur, Id:string)<transacts>:int =
     if (N := S.Objets[Id]) then N else 0
