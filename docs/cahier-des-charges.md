@@ -1,0 +1,427 @@
+# La horde apprend : cahier des charges du jeu
+
+24 déc. 2026 · @Théo
+
+Un jeu de survie zombie sur Fortnite, seul ou jusqu’à 4, pour environ 70 heures d’aventure. On monte sa base, on s’équipe toujours mieux et on avance de région en région. La force du jeu est sa variété : plus de 200 armes, tenues, constructions, pièges et véhicules à débloquer.
+
+## Le principe : fouiller le jour, défendre la nuit
+
+**Le jour,** quelques zombies traînent dans les rues, seuls ou en petits groupes. On peut les tuer, les contourner ou les attirer ailleurs. Le bruit des tirs et des moteurs en fait venir d’autres. On fouille les bâtiments, on cherche des plans, on ramasse des matériaux et on améliore sa base.
+
+**La nuit,** les zombies attaquent la base. On la défend avec ses armes, ses pièges, ses tourelles et son véhicule.
+
+Tout le reste du jeu sert cette boucle : mieux s’équiper le jour pour tenir face à des nuits plus dures.
+
+## L’histoire
+
+Un virus a vidé le pays. Tu as raté le dernier convoi d’évacuation. La radio répète qu’un refuge tient encore, à l’autre bout du pays. **Entre toi et lui : 7 régions, chacune gardée par un boss.**
+
+Il n’y a pas de longs dialogues. Quelques messages radio et des notes trouvées sur place suffisent.
+
+## L’objectif
+
+S’installer, s’équiper, battre le boss, passer à la région suivante. Entre-temps, chacun joue comme il veut : agrandir sa base, chercher des plans rares, monter un véhicule ou compléter sa collection.
+
+## Le rythme
+
+Une journée dure 20 minutes, dont 14 de jour et 6 de nuit. Le premier zombie arrive dans les 10 premières secondes de jeu, et une petite attaque a lieu dès la première nuit.
+
+1.  **Le matin :** un message annonce l’attaque à venir et le jeu sauvegarde.
+
+2.  **Le jour :** on fouille, on se bat, on cherche un plan ou on libère une zone.
+
+3.  **Le soir :** une sirène sonne 2 minutes avant la nuit. On rentre, on fabrique, on répare et on place ses défenses.
+
+4.  **La nuit :** la base est attaquée, chaque nuit.
+
+5.  **Le siège, la 3e nuit puis toutes les 5 nuits :** une horde bien plus grande attaque de plusieurs côtés.
+
+**Siège gagné :** un coffre rare et des points d’expérience en plus.
+
+**Siège perdu :** un tiers des matériaux stockés est perdu et des constructions sont à réparer. La base n’est jamais perdue et l’aventure continue.
+
+**Mort d’un joueur :** retour à la base après 10 secondes. Le sac reste sur place et peut être récupéré.
+
+## Les 7 régions
+
+Les premières régions sont courtes, pour sentir tout de suite qu’on avance. Les suivantes s’allongent, quand le joueur est déjà attaché à sa base et à son équipement. Chaque région change aussi les règles, pas seulement le décor.
+
+| Région              | Durée | Niveaux | Zones | Ce qui change                                         | Boss                                                                         | Invention clé        |
+|---------------------|-------|---------|-------|-------------------------------------------------------|------------------------------------------------------------------------------|----------------------|
+| 1\. Banlieue        | 2 h   | 1 à 8   | 2     | On apprend à piller, bâtir et tenir                   | **Le Livreur**, un géant qui lance des voitures                              | Tourelle automatique |
+| 2\. Centre-ville    | 5 h   | 8 à 20  | 3     | On se bat en hauteur, d’immeuble en immeuble          | **La Chorale**, cinq hurleurs qui partagent une seule vie                    | Grappin              |
+| 3\. Marais          | 8 h   | 20 à 34 | 4     | L’eau monte chaque nuit et noie les défenses basses   | **Le Noyé**, qui inonde l’arène pendant le combat                            | Hydroglisseur        |
+| 4\. Port industriel | 11 h  | 34 à 46 | 4     | Les conteneurs bougent : le chemin change chaque jour | **Le Ferrailleur**, qui s’habille avec nos défenses détruites                | Aimant géant         |
+| 5\. Montagne gelée  | 13 h  | 46 à 58 | 5     | Le froid bloque moteurs et tourelles sans chauffage   | **L’Avalanche**, une horde soudée en une seule créature                      | Foreuse chauffante   |
+| 6\. Zone militaire  | 15 h  | 58 à 70 | 5     | La horde utilise des drones et des tourelles          | **Le Général**, qui déploie notre défense la plus utilisée contre nous       | Canon à impulsion    |
+| 7\. Zone contaminée | 16 h  | 70 à 80 | 5     | L’air est toxique : il faut des filtres pour y rester | **Le Premier**, le tout premier infecté, qui change d’attaque à chaque phase | Purificateur d’air   |
+
+### Les deux premières heures
+
+Le joueur gagne quelque chose toutes les quelques minutes, et change de région avant la fin de sa première longue session.
+
+| Moment      | Ce qui se passe                                 |
+|-------------|-------------------------------------------------|
+| 10 secondes | Premier zombie tué                              |
+| 3 minutes   | Niveau 2 et première technologie achetée        |
+| 8 minutes   | Premier véhicule réparé                         |
+| 14 minutes  | Première nuit à défendre                        |
+| 25 minutes  | Première zone libérée, avec son coffre rare     |
+| 45 minutes  | Premier plan rare                               |
+| 55 minutes  | Premier siège, plus petit que les suivants      |
+| 1 h 20      | Tourelle automatique construite                 |
+| 1 h 55      | Le Livreur est battu et le Centre-ville s’ouvre |
+
+### Garder l’envie tout au long du jeu
+
+- **Une récompense par jour de jeu, au minimum :** un niveau, un plan, une zone, un spécialiste ou une pièce de véhicule.
+
+- **La suite toujours visible :** on aperçoit la région suivante, son boss au loin et l’équipement qu’on y trouvera.
+
+- **Des gains qui se voient et s’entendent :** zone libérée affichée en grand, montée de niveau spectaculaire, coffre rare qui brille.
+
+- **Un retour en force :** revenir en Banlieue avec un fusil d’acier permet de balayer ce qui faisait peur au début.
+
+- **Jamais de longue attente :** dans les grandes régions, chaque zone libérée ouvre un raccourci, un nouveau zombie ou un nouvel objet.
+
+### Comment on avance dans une région
+
+Tout ce qu’on fait rend plus fort et rapproche du boss. Il n’y a pas de quêtes annexes.
+
+1.  **S’installer :** choisir un terrain et y monter une base, ou y déménager celle qu’on a déjà.
+
+2.  **Libérer les zones, de 2 à 5 selon la région :** vider le repaire de zombies qui tient chacune d’elles.
+
+3.  **Sauver un spécialiste :** retrouver sa trace, puis le ramener vivant.
+
+4.  **Descendre dans le bunker :** le parcourir étage par étage pour trouver le plan de l’invention clé.
+
+5.  **Fabriquer l’invention :** réunir des matériaux propres à la région.
+
+6.  **Attirer le boss :** l’invention clé le force à sortir et révèle son point faible.
+
+Le joueur choisit l’ordre des étapes 2 à 4. Les 28 zones ont chacune un lieu fort : centre commercial, école, hôpital, casse automobile, station de métro, cargo échoué, base radar.
+
+## Niveaux et technologie
+
+Le joueur commence avec un équipement bricolé, puis le remplace sans cesse par du meilleur. Trois sources le font progresser, et chacune donne quelque chose que les autres ne donnent pas.
+
+| Source                | Comment on l’obtient                          | Ce qu’elle débloque                                         |
+|-----------------------|-----------------------------------------------|-------------------------------------------------------------|
+| Points de technologie | 5 par niveau, plus ceux trouvés dans le monde | Tout l’équipement standard                                  |
+| Points de mutation    | Boss et repaires de zombies                   | Les technologies infectées, impossibles à obtenir autrement |
+| Plans rares           | Bunkers, coffres, sièges gagnés, boss         | De meilleures versions d’un objet déjà connu                |
+
+### L’arbre de technologie
+
+- Il contient environ 160 technologies, réparties par paliers de niveau.
+
+- À chaque palier, on choisit ce qu’on débloque en premier : armes, armures, défenses, véhicules ou outils.
+
+- Une technologie coûte de 1 à 12 points, selon sa puissance. Les niveaux en donnent environ 400 sur les 510 nécessaires : **le reste se trouve en explorant.**
+
+- Un objet débloqué doit ensuite être fabriqué avec les bons matériaux.
+
+### Le coût des technologies
+
+Plus un objet change la façon de jouer, plus il coûte cher. Avec 5 points par niveau, un objet basique s’achète tout de suite, alors qu’un objet exceptionnel demande d’économiser 3 niveaux.
+
+| Catégorie      | Coût en points | Nombre | Exemples                                                              |
+|----------------|----------------|--------|-----------------------------------------------------------------------|
+| Basique        | 1              | 43     | Batte cloutée, pics, petit sac                                        |
+| Courante       | 2              | 50     | Pistolet bricolé, garage, herse                                       |
+| Avancée        | 4              | 45     | Fusil à pompe, barbelés électriques, moto                             |
+| Majeure        | 7              | 13     | Fusil d’assaut, tourelle lourde, camion                               |
+| Exceptionnelle | 12             | 8      | Camp mobile, robot de réparation, tourelle laser, forteresse roulante |
+
+- **Un vrai choix :** acheter plusieurs petits objets maintenant, ou économiser pour un gros.
+
+- **Des prérequis :** une technologie majeure ou exceptionnelle demande d’en connaître une plus simple. Le fusil d’assaut demande par exemple le fusil à pompe.
+
+- **Une erreur se rattrape :** la cartographe peut rendre tous les points dépensés, contre des matériaux rares.
+
+Les technologies infectées suivent la même logique, avec des points de mutation : 4 pour le gant électrique, 6 pour la scie en os, 8 pour l’arbalète à acide et 15 pour la tenue vivante.
+
+### Trouver des points dans le monde
+
+- **Le Porteur :** un zombie rare qui brille en bleu et s’enfuit quand il nous voit. Le tuer à temps donne 1 point de technologie.
+
+- **Les disques durs :** cachés dans les lieux importants, ils donnent 1 à 3 points une seule fois.
+
+- **Les repaires :** en vider un donne 1 point de mutation.
+
+- **Les boss :** 5 points de mutation à la première victoire, puis 1 à chaque fois.
+
+### Les générations d’équipement
+
+Chaque région apporte une génération qui dépasse nettement la précédente.
+
+| Région          | Génération    | Exemples                                                    |
+|-----------------|---------------|-------------------------------------------------------------|
+| Banlieue        | Récupération  | Batte cloutée, pistolet bricolé, veste épaisse, pics        |
+| Centre-ville    | Acier         | Fusil à pompe, tenue renforcée, tourelle à pompe            |
+| Marais          | Électrique    | Arbalète électrique, bottes isolantes, barbelés électriques |
+| Port industriel | Magnétique    | Lance-ferraille, armure lourde, mur aimanté                 |
+| Montagne gelée  | Thermique     | Lance-flammes, tenue chauffante, tourelle à vapeur          |
+| Zone militaire  | Militaire     | Fusil d’assaut, armure tactique, tourelle lourde            |
+| Zone contaminée | Expérimentale | Fusil à énergie, armure motorisée, tourelle laser           |
+
+### La rareté
+
+Chaque arme, armure et tourelle existe en 5 qualités : **commune, solide, rare, épique et légendaire**. L’arbre donne la version commune. Les quatre autres demandent un plan trouvé dans le monde et de meilleurs matériaux.
+
+Un pistolet légendaire de la Banlieue reste utile au Centre-ville, mais un bon fusil d’acier finit par le dépasser. L’ancien équipement se recycle pour récupérer une partie de ses matériaux.
+
+**Exemple :** au niveau 4, on débloque la batte cloutée. Au niveau 7, on trouve son plan rare dans une école. Au niveau 11, on ouvre le fusil à pompe et on recycle la batte.
+
+## Plans, matériaux et inventions
+
+Un objet standard se débloque avec des points de technologie. Un plan donne une version plus rare, ou une invention clé qu’aucun point ne peut acheter. Le plan n’est acquis qu’une fois rapporté à la base.
+
+### Les matériaux
+
+| Famille    | Exemples                                                                    | Où les trouver                  |
+|------------|-----------------------------------------------------------------------------|---------------------------------|
+| Bruts      | Bois, pierre, métal                                                         | Partout                         |
+| Techniques | Clé USB, câble, batterie, poudre                                            | Bureaux, garages, commissariats |
+| Infectés   | Acide, os durci, nerf électrique                                            | Uniquement sur certains zombies |
+| De région  | Vase noire, acier magnétique, givre vif, alliage militaire, cristal toxique | Dans une seule région           |
+| Nocturnes  | Spores lumineuses                                                           | Sur les zombies tués la nuit    |
+| Uniques    | Noyau de boss                                                               | Un par victoire                 |
+
+**Exemple, la tourelle automatique complète :** son plan, 5 cartes mères fabriquées avec 5 clés USB chacune, et 1 canon trouvé ou fabriqué. Son plan est l’invention clé de la Banlieue. Des plans plus rares donnent ensuite la version épique, puis légendaire.
+
+### La fusion de technologies
+
+Dès le niveau 10, le joueur peut combiner deux objets qu’il sait fabriquer pour découvrir une invention. Rien n’est expliqué d’avance : un carnet garde les réussites et donne des indices.
+
+| Fusion                      | Invention    | Effet                                 |
+|-----------------------------|--------------|---------------------------------------|
+| Tourelle + acide            | La Cracheuse | Fait fondre les blindages             |
+| Pics + ressort              | Le Tremplin  | Renvoie les zombies par-dessus le mur |
+| Lance-flammes + ventilateur | La Tornade   | Une colonne de feu qui se déplace     |
+| Radio + mine                | Le Faux Ami  | Attire la horde, puis explose         |
+| Barbelés + aimant           | La Toile     | Colle les zombies en armure entre eux |
+
+Objectif : 80 plans rares et 30 fusions, ajoutés région après région.
+
+## La base
+
+Le joueur construit sa base pièce par pièce, sur le terrain de son choix : sols, murs, portes, fenêtres, escaliers, toits et tours. Deux joueurs n’ont donc jamais la même base.
+
+- **5 matériaux de construction :** bois, brique, tôle, acier, puis béton armé. On améliore chaque mur sans le reconstruire.
+
+- **10 niveaux de base :** chaque niveau autorise plus de pièces, plus de survivants et plus d’énergie.
+
+- **Jusqu’à 3 bases :** une au départ, une 2e au niveau 20 et une 3e au niveau 50. Seule la base où l’on se trouve est attaquée la nuit.
+
+### Ce qu’on y installe
+
+| Type        | Exemples                                                                 |
+|-------------|--------------------------------------------------------------------------|
+| Fabrication | Établi, forge, atelier d’armes, table de couture, laboratoire, recycleur |
+| Énergie     | Générateur à essence, panneaux solaires, éolienne, batteries             |
+| Production  | Scierie, foreuse, potager, collecteur d’eau, raffinerie d’essence        |
+| Stockage    | Coffres, armurerie, garage, chambre froide                               |
+| Vie         | Lits, cuisine, infirmerie, salle d’entraînement                          |
+| Décoration  | Lumières, meubles, peintures, trophées de boss                           |
+
+### Les survivants
+
+On sauve des survivants dans le monde, puis on leur donne un poste. Ils travaillent pendant qu’on explore et gagnent des niveaux.
+
+- **Mécanicienne :** répare et améliore les véhicules
+
+- **Médecin :** soigne et fabrique des trousses
+
+- **Artificier :** produit munitions et explosifs
+
+- **Cartographe :** révèle les lieux et les coffres proches
+
+- **Cuisinier :** prépare des repas qui donnent un bonus
+
+- **Ingénieur :** répare les défenses pendant les attaques
+
+- **Bûcheron, mineuse, fermier :** rapportent des matériaux chaque jour
+
+## Le catalogue
+
+Chaque catégorie propose plusieurs façons de jouer, du matériel bricolé au matériel de pointe. La fabrication de chaque objet, son niveau et son prix en points sont dans [Objets et crafts du jeu zombie](https://claude.ai/artifact/JMh6U6qxDih4JNDqwHpAdA).
+
+### Armes
+
+| Famille      | Exemples                                                              |
+|--------------|-----------------------------------------------------------------------|
+| Mêlée        | Batte cloutée, machette, lance, hache de pompier, masse, tronçonneuse |
+| Silencieuses | Arc, arbalète, cloueuse, pistolet avec silencieux                     |
+| Légères      | Pistolet bricolé, revolver, pistolet automatique, mitraillette        |
+| Longues      | Fusil à pompe, carabine, fusil d’assaut, fusil de précision           |
+| Lourdes      | Lance-flammes, lance-harpon, lance-grenades, mitrailleuse rotative    |
+| À lancer     | Cocktail incendiaire, grenade, bombe à clous, fumigène, leurre sonore |
+| Infectées    | Gant électrique, scie en os, arbalète à acide                         |
+
+On y ajoute des accessoires : viseur, silencieux, grand chargeur, lampe ou poignée. Un effet au choix complète l’arme : feu, électricité, acide ou froid.
+
+Les armes infectées arrivent au niveau 30 et s’achètent avec des points de mutation. Elles sont très puissantes, mais les utiliser trop longtemps attire les zombies.
+
+### Tenues et outils
+
+Une tenue se compose d’un casque, d’un haut, d’un bas et de bottes. Elle donne des bonus sans remplacer l’apparence Fortnite du joueur.
+
+| Tenue        | Avantage                                |
+|--------------|-----------------------------------------|
+| Récupération | Légère et peu coûteuse                  |
+| Motard       | Résiste aux chocs et aux chutes         |
+| Pompier      | Protège du feu                          |
+| Isolante     | Protège de l’électricité et de l’eau    |
+| Grand froid  | Indispensable en montagne               |
+| Militaire    | Forte protection, mais lourde           |
+| Filtrante    | Permet de tenir dans la Zone contaminée |
+| Motorisée    | Porte plus et saute plus haut           |
+
+**Outils :** pioche, hache, lampe, jumelles, crochetage, grappin, planeur, détecteur de métaux, sacs de plus en plus grands.
+
+### Défenses
+
+| Type         | Exemples                                                              |
+|--------------|-----------------------------------------------------------------------|
+| Au sol       | Pics, piège à ours, plaque électrique, mine, fosse                    |
+| Sur les murs | Barbelés, lames tournantes, pics rétractables, mur électrifié         |
+| Tourelles    | Automatique, à pompe, à acide, lance-flammes, à vapeur, lourde, laser |
+| Soutien      | Projecteurs, sirène leurre, ventilateur, drone de réparation          |
+| Portes       | Bois, métal, herse, sas blindé                                        |
+
+### Véhicules
+
+Un véhicule se trouve en panne ou se construit avec un châssis, un moteur et des pièces. Il a de l’essence, un coffre et 3 emplacements de modules.
+
+| Véhicule            | Point fort                    | Utilité la nuit                 |
+|---------------------|-------------------------------|---------------------------------|
+| Vélo                | Silencieux, sans essence      | Aucune                          |
+| Moto                | Très rapide                   | Attire une partie des zombies   |
+| Quad                | Passe partout                 | Transporte des munitions        |
+| Voiture             | Polyvalente                   | Phares qui éblouissent          |
+| Pick-up             | Bon coffre                    | Tourelle à l’arrière            |
+| Fourgon             | Établi embarqué               | Soins et réparations            |
+| Camion              | Très grand coffre             | Barrage devant une entrée       |
+| Hydroglisseur       | Traverse le marais            | Ralentit les zombies avec l’eau |
+| Chenillé            | Résiste au froid et aux mines | Chauffe les défenses voisines   |
+| Forteresse roulante | Le plus gros véhicule du jeu  | Deux tourelles et un blindage   |
+
+**Modules :** pare-buffle, blindage, lance-flammes, treuil, projecteurs, réservoir, coffre, turbo. Chaque véhicule peut aussi être repeint.
+
+## La horde
+
+La horde retient la défense qui a tué le plus de zombies pendant un siège et répond au siège suivant. Elle garde deux adaptations à la fois et oublie la plus ancienne.
+
+| Le joueur abuse de | La horde envoie                   | On peut répondre avec |
+|--------------------|-----------------------------------|-----------------------|
+| Pics               | Des blindés                       | Acide, armes lourdes  |
+| Tourelles          | Des brouilleurs qui les éteignent | Pièges, tir manuel    |
+| Toits              | Des grimpeurs                     | Barbelés sur les murs |
+| Murs épais         | Des explosifs                     | Mines loin de la base |
+| Feu                | Des zombies détrempés             | Électricité           |
+| Véhicule garé      | Des zombies qui l’escaladent      | Modules défensifs     |
+
+### Les zombies et leur butin
+
+| Zombie            | Comportement                                  | Butin                  |
+|-------------------|-----------------------------------------------|------------------------|
+| Marcheur          | Avance en groupe                              | Matériaux bruts        |
+| Employé de bureau | Rapide et fragile                             | Clé USB                |
+| Soldat            | Résistant, porte une armure                   | Poudre                 |
+| Cracheur          | Attaque à distance                            | Acide                  |
+| Conducteur        | Électrise le sol et l’eau                     | Nerf électrique        |
+| Démolisseur       | Lent, mais casse les murs                     | Os durci               |
+| Imitateur         | Se fait passer pour un coffre ou un survivant | Plan ou matériau rare  |
+| Porteur (rare)    | Brille en bleu et s’enfuit                    | 1 point de technologie |
+
+### Le monde bouge aussi
+
+- **Brouillard :** on ne voit qu’à quelques mètres, mais les zombies non plus.
+
+- **Nuit rouge :** les zombies sont plus nombreux et leur butin est doublé.
+
+- **Orage :** l’électricité frappe plus fort, pour nous comme pour eux.
+
+- **Migration :** une horde immense traverse la carte. On peut l’éviter, la dévier ou la piéger.
+
+## Du niveau 1 au niveau 80, et après
+
+Chaque niveau donne 5 points de technologie et 1 point de caractéristique : vie, endurance, force ou taille du sac. Tous les 10 niveaux, une nouvelle façon de jouer s’ouvre.
+
+| Niveau | Ce qui s’ouvre                                         |
+|--------|--------------------------------------------------------|
+| 10     | Fusion de deux technologies                            |
+| 20     | Deuxième base                                          |
+| 30     | Armes infectées                                        |
+| 40     | Camp mobile, avec établi et coffre, à poser où on veut |
+| 50     | Troisième base et fusion de trois technologies         |
+| 60     | Robots de réparation, à programmer pour le siège       |
+| 70     | Forteresse roulante, le plus gros véhicule du jeu      |
+| 80     | Inventions légendaires                                 |
+
+### Au niveau 80, il reste toujours à faire
+
+Arriver au refuge ouvre un marché, de nouveaux survivants et la suite du jeu, sur la même sauvegarde :
+
+- **Les régions montent en difficulté, de 1 à 10.** Chaque palier donne un meilleur butin.
+
+- **Les boss reviennent plus forts,** parfois à deux.
+
+- **12 objets légendaires** demandent des matériaux de trois régions et plusieurs noyaux de boss.
+
+- **Les bases s’agrandissent encore,** avec des pièces et des décorations exclusives.
+
+- **La collection** se complète : plans rares, véhicules, peintures, trophées.
+
+- **Un défi par semaine,** identique pour tous les joueurs, avec un classement.
+
+## Solo, équipe et sauvegarde
+
+Toute l’aventure se termine seul, sans attendre personne et sans micro.
+
+|                | Seul                              | De 2 à 4 joueurs                      |
+|----------------|-----------------------------------|---------------------------------------|
+| Horde          | Taille de base                    | Grossit avec chaque joueur            |
+| Butin          | Normal                            | Chacun a le sien                      |
+| Bases et monde | Les siens                         | Ceux du joueur qui héberge            |
+| Aide           | Un robot répare lentement la base | Les joueurs se répartissent les rôles |
+
+- **La sauvegarde garde tout :** niveau, technologies, points, bases, plans, fusions, matériaux, armes, véhicules, survivants et zones libérées.
+
+- **Le temps s’arrête quand on quitte.** Aucune zone n’est attaquée en notre absence, même pendant des semaines.
+
+- **Si on quitte pendant la nuit,** on reprend au matin du même jour.
+
+- **Chez un ami,** on garde son niveau, ses armes, son butin et les plans trouvés. Les zones libérées restent dans le monde de l’hôte.
+
+## Les étapes de sortie
+
+Les 70 heures se construisent région par région, avec des joueurs dès la première.
+
+1.  **Le test, environ 1 heure de jeu :** 1 zone à libérer, 1 petite base à construire, 1 véhicule, 2 armes, 5 niveaux, 6 technologies, 2 plans rares, 1 fusion, 2 zombies, 1 siège et 1 adaptation. La sauvegarde est incluse.
+
+2.  **Le lancement, environ 7 heures :** la Banlieue et le Centre-ville complets, leurs deux boss, et des nuits de plus en plus dures pour continuer à jouer.
+
+3.  **Les mises à jour :** une région à la fois, avec son boss, ses survivants et ses nouveaux objets.
+
+4.  **Le final :** la Zone contaminée, le Premier et l’arrivée au refuge.
+
+**Pour passer du test au lancement :** au moins 5 testeurs sur 10 reprennent leur sauvegarde le lendemain.
+
+## À valider
+
+- [ ] **L’histoire :** rejoindre le refuge à travers 7 régions
+
+- [ ] **La base :** construction pièce par pièce, jusqu’à 3 bases
+
+- [ ] **Les survivants :** on les sauve, puis ils travaillent à la base
+
+- [ ] **La progression :** les points pour l’équipement standard, les plans pour les versions rares
+
+- [ ] **Les sièges :** la 3e nuit, puis toutes les 5 nuits
+
+- [ ] **Siège perdu :** un tiers des matériaux
+
+- [ ] **Le nom :** « La horde apprend » est provisoire
