@@ -1,0 +1,70 @@
+{
+	"fileVersion": 15,
+	"title": "ZombieFortnite",
+	"description": "",
+	"keyArt": "Resources/Icon128.png",
+	"docsUrl": "",
+	"apiAccess": "Private",
+	"bindings":
+	{
+		"projectId": "4350944a-6888-47c2-a312-a5fcbe6e1dd1",
+		"modules":
+		{
+			"ce527335-62c8-4ca4-bee7-dc6a3851d4dc": "ce527335-62c8-4ca4-bee7-dc6a3851d4dc"
+		},
+		"bSuppressAutomaticVersePathAssignment": false,
+		"projectVersePath": ""
+	},
+	"compatibilityVersion": "44.10",
+	"requiredRedirectorStartingVersion": "44.10.61568780",
+	"editorPermissions": [],
+	"epicApp": "",
+	"sortPriority": 0,
+	"featureSet": "",
+	"characterTemplatePath": "",
+	"plugins": [
+		{
+			"name": "ce527335-62c8-4ca4-bee7-dc6a3851d4dc",
+			"bIsRoot": true,
+			"bIsPublic": false
+		}
+	],
+	"dataSets":
+	{
+		"matchmaking":
+		{
+			"maxPlayers": 16,
+			"maxTeamCount": 1,
+			"maxTeamSize": 16,
+			"maxSocialPartySize": 16,
+			"allowJoinInProgress": true,
+			"allowSquadFillOption": false,
+			"islandQueuePrivacy": "Public",
+			"minPlayers": 1,
+			"overtimePlayerTarget": 1,
+			"queueMainDuration": 0,
+			"queueOvertimeDuration": 0,
+			"useSkillBasedMatchmaking": false,
+			"ratingType": "",
+			"splitscreenDisabled": false,
+			"version": 1
+		},
+		"experimental":
+		{
+			"bareSkeletalMeshComponent":
+			{
+				"bIsBareSkeletalMeshComponentEnabled": true
+			},
+			"sceneGraph":
+			{
+				"bIsSceneGraphSystemAllowed": true,
+				"bEnableOneFilePerEntity": false
+			},
+			"version": 1,
+			"inventory":
+			{
+				"bIsCustomInventoryAllowed": true
+			}
+		}
+	}
+}

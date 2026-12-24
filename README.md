@@ -11,4 +11,4 @@ Le jour on fouille et on construit sa base, la nuit on la défend.
 - `docs/cahier-des-charges.md` : fonctionnement du jeu
 - `data/crafts.json` : tous les objets et leurs crafts
 - `tools/check.py` : vérifie que chaque craft est réalisable à son niveau (`python tools/check.py`)
-- Le projet UEFN sera ajouté dans `uefn/`
+- `uefn/` : le projet UEFN (à ouvrir avec `ZombieFortnite.uefnproject`)
