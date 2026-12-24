@@ -25,11 +25,15 @@ def total(ing):
         for a, b in brut(x).items(): c[a] += b * k
     return [[math.ceil(v - 1e-9), a] for a, v in sorted(c.items(), key=lambda t: -t[1])]
 def points(p): return int(p)
+# Ce qui marche déjà dans le jeu (liste PRET de verse_data.py), et ce qui se ramasse.
+PRET = {x.strip().lower() for x in re.search(r'PRET = """(.*?)"""', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'verse_data.py'), encoding='utf-8').read(), re.S).group(1).replace(chr(10), ' ').split(',')}
+PRET |= set('bois pierre fibre viande os tissu cuir ferraille charbon verre caoutchouc eau graine légume ressort tuyau acide flèche'.split())
 out = []
 def ajoute(nom, tag, sous, niv, **x):
     o = dict(id=ident(("tenue " if tag == "Tenue" else "") + nom), nom=nom[0].upper() + nom[1:], cle=nom, tag=tag, sous=sous, niv=int(niv or 0), desc=desc.get(nom.lower(), ""))
     if nom in courant:
         c, t = courant[nom]; o["courant"] = int(c); x["auto"] = t
+    if nom.lower() in PRET: o["jeu"] = 1
     if nom in BOUCLIERS: o["bouclier"] = BOUCLIERS[nom]
     o.update({k: v for k, v in x.items() if v not in (None, "", [])}); out.append(o)
 for cat, ty, l, pt, n, st, rec, role in items:

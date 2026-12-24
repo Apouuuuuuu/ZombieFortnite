@@ -32,6 +32,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;padding-block:8px
 .ob .i{width:42px;height:42px;padding:8px;border-radius:6px;background:var(--ink);color:var(--bg)}
 .ob b{display:block;line-height:1.25;font-size:17px}.ob .d{display:block;color:var(--dim);font-size:15px;line-height:1.4}
 .ob .p{font-weight:700;text-align:right;line-height:1.2}.ob .t{font-weight:700;color:var(--acc);line-height:1.2}
+.jeu{display:inline-block;font-style:normal;font-size:13px;font-weight:600;color:var(--dim);border:1px solid var(--lig);border-radius:4px;padding:0 6px;margin-left:8px;white-space:nowrap}
 .ob em{display:block;font-style:normal;color:var(--acc);font-weight:700;font-size:14px}
 .age{scroll-margin-top:84px;background:var(--ink);color:var(--bg);border-radius:8px;padding:16px 18px;margin-top:34px}.age h2{font-size:24px}.age p{margin:4px 0 0}#liste>.age:first-child{margin-top:18px}
 .etq{background:var(--sig);color:#fff;font-weight:700;padding:5px 8px;border-radius:6px 6px 0 0;margin-top:8px}.spe{border:2px solid var(--sig);border-radius:0 0 6px 6px}
@@ -107,7 +108,7 @@ function liste(){
   if(S.vue==='mods')return listeMods(L);if(S.vue==='courant')return pageCourant(L);if(S.vue==='regles')return pageRegles(L);
   const q=norm(S.q.trim()),l=O.filter(o=>(!q||o.txt.includes(q))&&(!S.typ||o.tag===S.typ));
   $('nb').textContent=l.length+' objet'+(l.length>1?'s':'');
-  const ligne=o=>`<button class="ob${o.special?' spe':''}" data-o="${o.id}" aria-current="${o.id===S.sel}">${ico(o)}<div><b>${E(o.nom)}</b><span class="d">${E(o.desc)}</span>${o.plan?`<span class="d"><b style="display:inline;font-size:15px">Où :</b> ${E(o.plan)}</span>`:''}${mods[o.id]&&mods[o.id].statut!=='fait'?'<em>À modifier</em>':''}</div><span class="p">${E(pts(o))}</span><span class="t">${E(o.tag)}</span></button>`;
+  const ligne=o=>`<button class="ob${o.special?' spe':''}" data-o="${o.id}" aria-current="${o.id===S.sel}">${ico(o)}<div><b>${E(o.nom)}${o.jeu?'<i class="jeu">Déjà dans le jeu</i>':''}</b><span class="d">${E(o.desc)}</span>${o.plan?`<span class="d"><b style="display:inline;font-size:15px">Où :</b> ${E(o.plan)}</span>`:''}${mods[o.id]&&mods[o.id].statut!=='fait'?'<em>À modifier</em>':''}</div><span class="p">${E(pts(o))}</span><span class="t">${E(o.tag)}</span></button>`;
   if(S.vue==='plans'){const v=l.filter(o=>o.plan),cl=v.filter(o=>/^Invention clé/.test(o.role)),au=v.filter(o=>!cl.includes(o));$('nb').textContent=v.length+' plans';
     L.innerHTML=`<section class="niv"><h2>Plans à trouver</h2><p style="max-width:68ch">Aucun niveau et aucun point. Si on trouve le plan et qu’on a la station et les matériaux, on peut fabriquer tout de suite. Toutes les armes du jeu ont aussi des plans de meilleure qualité.</p></section>${cl.length?`<section class="niv"><h2>Inventions clés<small>une par région, pour battre le boss</small></h2>${cl.map(ligne).join('')}</section>`:''}${au.length?`<section class="niv"><h2>Objets uniques<small>cachés dans le monde</small></h2>${au.map(ligne).join('')}</section>`:''}`;return}
   $('nb').textContent=l.filter(o=>!o.plan).length+' objets';
@@ -162,7 +163,7 @@ function fiche(focus){
   const so=o.station&&cle[o.station.toLowerCase()],st=o.station&&(so?lien(so,o.station):E(o.station));
   const m=mods[o.id],txt=S.br[o.id]??m?.texte??'';
   const fait=O.filter(x=>x.station&&x.station===o.cle);
-  F.innerHTML=`<button class="ferm" id="ferm" aria-label="Fermer la fiche">×</button><h2>${E(o.nom)}</h2><p><b style="color:var(--acc)">${E(o.tag)}</b>${SOUS[o.sous]?`<span class="dim">, ${SOUS[o.sous]}</span>`:''}</p>
+  F.innerHTML=`<button class="ferm" id="ferm" aria-label="Fermer la fiche">×</button><h2>${E(o.nom)}</h2><p><b style="color:var(--acc)">${E(o.tag)}</b>${o.jeu?'<i class="jeu">Déjà dans le jeu</i>':''}${SOUS[o.sous]?`<span class="dim">, ${SOUS[o.sous]}</span>`:''}</p>
   <p>${E(o.desc)}</p>${o.role&&!ram?`<p class="dim">${E(o.role)}.</p>`:''}
   <dl>${o.plan?`<div><dt>Niveau</dt><dd>Aucun, il faut le plan</dd></div><div><dt>Où est le plan</dt><dd>${E(o.plan)}</dd></div>`:`<div><dt>Niveau</dt><dd>${o.niv}, ${region(o.niv)}</dd></div>`}${ram?`<div><dt>Où le trouver</dt><dd>${E(o.role)}</dd></div>`:o.plan?'':`<div><dt>Coût</dt><dd>${E(pts(o))}</dd></div>`}${st?`<div><dt>Se fabrique à</dt><dd>${st}</dd></div>`:''}${o.bouclier?`<div><dt>Bouclier</dt><dd>${o.bouclier} points</dd></div>`:''}${o.donne>1?`<div><dt>Quantité obtenue</dt><dd>${o.donne}</dd></div>`:''}${o.courant?`<div><dt>Courant</dt><dd>${o.courant>0?'Donne ':'Prend '}${Math.abs(o.courant)}</dd></div>`:''}</dl>
   ${o.auto?`<h3>Tout seul</h3><p>${E(o.auto)}.</p>`:''}
