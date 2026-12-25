@@ -790,7 +790,7 @@ jeu_zombie_device := class(creative_device):
     # L'image d'un objet : la nôtre si on en a une ; pour une arme, à défaut, celle de l'objet Fortnite qui lui est prêté.
     var ImagesFortnite:[string]texture = map{}
     ImageDe(Id:string)<transacts><decides>:texture =
-        if (T := IconeDe[Id]) then T else if (T := ImagesFortnite[Id]) then T else if (T := ImageFortnite[Id]) then T else Picto[Id]
+        if (T := IconeDe[Id]) then T else if (T := ImagesFortnite[Id]) then T else if (T := ImageFortnite[Id]) then T else if (T := Picto[Id]) then T else IconePiece[Id]
 
     # Les améliorations de la pioche montrent la pioche du joueur, celle de son casier.
     EstPioche(Id:string)<transacts><decides>:void =
