@@ -229,6 +229,7 @@ jeu_zombie_device := class(creative_device):
         BoutonMenu.PressedEvent.Subscribe(ToucheInventaire)
         BoutonViser.PressedEvent.Subscribe(ToucheViser)
         GetPlayspace().PlayerAddedEvent().Subscribe(QuandJoueurArrive)
+        GetPlayspace().PlayerRemovedEvent().Subscribe(QuandJoueurPart)
         for (Joueur : GetPlayspace().GetPlayers()):
             QuandJoueurArrive(Joueur)
         PoserLesBornes()
@@ -243,6 +244,7 @@ jeu_zombie_device := class(creative_device):
         spawn { BoucleParachute() }
         spawn { BoucleInfection() }
         spawn { BoucleBoussole() }
+        spawn { BoucleEquipe() }
         spawn { Base().BouclePieges() }
         spawn { Base().BoucleCloche() }
         spawn { Combat().BoucleTourelles() }
@@ -1320,7 +1322,44 @@ jeu_zombie_device := class(creative_device):
     # ---------- Joueurs ----------
 
     QuandJoueurArrive(Joueur:player):void =
-        if (not SacTexte[Joueur], Interface := GetPlayerUI[Joueur]):
+        # À plusieurs, Fortnite affiche la liste de l'équipe en haut à gauche : tout le monde redessine son écran plus bas.
+        for (Chacun : Joueurs()):
+            PoserEcran(Chacun)
+        Base().Accueillir(Joueur)
+        Univers().InstallerLesSauves()
+        for (Chacun : Joueurs()):
+            Rafraichir(Chacun)
+        spawn { Equiper(Joueur) }
+
+    QuandJoueurPart(Joueur:player):void =
+        for (Chacun : Joueurs(), Chacun <> Joueur):
+            PoserEcran(Chacun)
+            Rafraichir(Chacun)
+
+    # Combien ils sont dans l'équipe du joueur. Un joueur de test de l'île compte aussi : il n'est pas un « player »,
+    # mais Fortnite l'affiche dans la liste d'équipe.
+    TailleEquipe(Joueur:player)<transacts>:int =
+        Equipes := GetPlayspace().GetTeamCollection()
+        if (Equipe := Equipes.GetTeam[Joueur], Membres := Equipes.GetAgents[Equipe]) then Max(1, Membres.Length) else Max(1, Joueurs().Length)
+
+    # Redessine l'écran quand l'équipe change de taille.
+    var TailleVue:[player]int = map{}
+    BoucleEquipe()<suspends>:void =
+        loop:
+            Sleep(2.0)
+            for (Joueur : Joueurs(), Vue := TailleVue[Joueur], Vue <> TailleEquipe(Joueur)):
+                PoserEcran(Joueur)
+                Rafraichir(Joueur)
+
+    # De combien descendre la colonne de gauche : rien en solo, la hauteur de la liste d'équipe sinon (70 par joueur).
+    var Ecrans:[player]canvas = map{}
+    PoserEcran(Joueur:player):void =
+        Nombre := TailleEquipe(Joueur)
+        if (set TailleVue[Joueur] = Nombre) {}
+        D := if (Nombre <= 1) then 0.0 else 70.0 * Nombre - 30.0
+        if (Interface := GetPlayerUI[Joueur]):
+            if (Ancien := Ecrans[Joueur]):
+                Interface.RemoveWidget(Ancien)
             Heure := Libelle(NamedColors.White, 30.0)
             Sac := Libelle(MakeColorFromSRGBValues(214, 220, 228), 16.0)
             Aide := Libelle(NamedColors.White, 26.0)
@@ -1338,7 +1377,8 @@ jeu_zombie_device := class(creative_device):
             Barre := Pave(NamedColors.Gold, 1.0, 1.0, 8.0)
             if (set XpBarre[Joueur] = Barre, set NiveauTexte[Joueur] = Niveau, set XpTexte[Joueur] = Xp, set PointsTexte[Joueur] = Points, set PointsFond[Joueur] = Surligne, set SpeciauxTexte[Joueur] = Speciaux) {}
             if (set HeureTexte[Joueur] = Heure, set SacTexte[Joueur] = Sac, set AideTexte[Joueur] = Aide, set BoussoleTexte[Joueur] = Boussole, set MissionTexte[Joueur] = Objectif, set GainsTexte[Joueur] = Gagne) {}
-            if (set Menus[Joueur] = menu_joueur{Jeu := Self, Joueur := Joueur}) {}
+            if (not Menus[Joueur]):
+                if (set Menus[Joueur] = menu_joueur{Jeu := Self, Joueur := Joueur}) {}
             Avance := Pave(NamedColors.Gold, 1.0, 1.0, 5.0)
             TitreDefis := Libelle(MakeColorFromSRGBValues(214, 220, 228), 16.0)
             TitreDefis.SetText(TexteLibre("Défis du jour"))
@@ -1353,41 +1393,39 @@ jeu_zombie_device := class(creative_device):
             var Cases:[]canvas_slot = array{}
             for (I -> F : Fonds, Im := Images[I], Nb := Nombres[I], Nm := Noms[I]):
                 Gauche := 28.0 + 70.0 * I
-                set Cases += array{PlacerImage(F, Gauche, 396.0, 64.0, 64.0), PlacerImage(Im, Gauche + 9.0, 399.0, 46.0, 46.0), PlacerEcrit(Nm, Gauche + 5.0, 404.0), PlacerEcrit(Nb, Gauche + 6.0, 438.0)}
+                set Cases += array{PlacerImage(F, Gauche, 396.0 + D, 64.0, 64.0), PlacerImage(Im, Gauche + 9.0, 399.0 + D, 46.0, 46.0), PlacerEcrit(Nm, Gauche + 5.0, 404.0 + D), PlacerEcrit(Nb, Gauche + 6.0, 438.0 + D)}
             for (I -> P : Pastilles):
-                set Cases += array{PlacerImage(P, 204.0 + 24.0 * I, 361.0, 18.0, 18.0)}
-            Interface.AddWidget(canvas{Slots := Cases + array{
+                set Cases += array{PlacerImage(P, 204.0 + 24.0 * I, 361.0 + D, 18.0, 18.0)}
+            Ecran := canvas{Slots := Cases + array{
                 PlacerTexte(Heure, 0.5, 0.0, 14.0),
                 # Niveau et points
-                PlacerBloc(Pave(NamedColors.Black, 0.5, 338.0, 124.0), 28.0, 138.0),
-                PlacerBloc(Pave(NamedColors.Gold, 1.0, 4.0, 124.0), 28.0, 138.0),
-                PlacerEcrit(Niveau, 44.0, 142.0),
-                PlacerEcrit(Xp, 190.0, 152.0),
-                PlacerBloc(Pave(NamedColors.Black, 0.7, 306.0, 12.0), 44.0, 180.0),
-                PlacerBloc(Barre, 46.0, 182.0),
-                PlacerBloc(Surligne, 36.0, 198.0),
-                PlacerImage(texture_block{DefaultImage := (if (T := IconeDe["point_techno"]) then T else Icones.T_pastille), DefaultTint := (if (IconeDe["point_techno"]) then NamedColors.White else CouleurTechno())}, 40.0, 199.0, 28.0, 28.0),
-                PlacerEcrit(Points, 74.0, 199.0),
-                PlacerEcrit(Speciaux, 44.0, 234.0),
+                PlacerBloc(Pave(NamedColors.Black, 0.5, 338.0, 124.0), 28.0, 138.0 + D),
+                PlacerBloc(Pave(NamedColors.Gold, 1.0, 4.0, 124.0), 28.0, 138.0 + D),
+                PlacerEcrit(Niveau, 44.0, 142.0 + D),
+                PlacerEcrit(Xp, 190.0, 152.0 + D),
+                PlacerBloc(Pave(NamedColors.Black, 0.7, 306.0, 12.0), 44.0, 180.0 + D),
+                PlacerBloc(Barre, 46.0, 182.0 + D),
+                PlacerBloc(Surligne, 36.0, 198.0 + D),
+                PlacerImage(texture_block{DefaultImage := (if (T := IconeDe["point_techno"]) then T else Icones.T_pastille), DefaultTint := (if (IconeDe["point_techno"]) then NamedColors.White else CouleurTechno())}, 40.0, 199.0 + D, 28.0, 28.0),
+                PlacerEcrit(Points, 74.0, 199.0 + D),
+                PlacerEcrit(Speciaux, 44.0, 234.0 + D),
                 # Objectif : deux lignes et une barre d'avancement
-                PlacerBloc(Pave(NamedColors.Black, 0.5, 470.0, 72.0), 28.0, 272.0),
-                PlacerBloc(Pave(NamedColors.Gold, 1.0, 4.0, 72.0), 28.0, 272.0),
-                PlacerEcrit(Objectif, 44.0, 276.0),
-                PlacerBloc(Pave(NamedColors.Black, 0.7, 446.0, 5.0), 44.0, 334.0),
-                PlacerBloc(Avance, 44.0, 334.0),
+                PlacerBloc(Pave(NamedColors.Black, 0.5, 470.0, 72.0), 28.0, 272.0 + D),
+                PlacerBloc(Pave(NamedColors.Gold, 1.0, 4.0, 72.0), 28.0, 272.0 + D),
+                PlacerEcrit(Objectif, 44.0, 276.0 + D),
+                PlacerBloc(Pave(NamedColors.Black, 0.7, 446.0, 5.0), 44.0, 334.0 + D),
+                PlacerBloc(Avance, 44.0, 334.0 + D),
                 # Défis du jour : trois pastilles
-                PlacerBloc(Pave(NamedColors.Black, 0.5, 262.0, 30.0), 28.0, 355.0),
-                PlacerImage(texture_block{DefaultImage := (if (T := IconeDe["defi"]) then T else Icones.T_vide)}, 36.0, 356.0, 28.0, 28.0),
-                PlacerEcrit(TitreDefis, 72.0, 359.0),
-                PlacerEcrit(Sac, 32.0, 468.0),
+                PlacerBloc(Pave(NamedColors.Black, 0.5, 262.0, 30.0), 28.0, 355.0 + D),
+                PlacerImage(texture_block{DefaultImage := (if (T := IconeDe["defi"]) then T else Icones.T_vide)}, 36.0, 356.0 + D, 28.0, 28.0),
+                PlacerEcrit(TitreDefis, 72.0, 359.0 + D),
+                PlacerEcrit(Sac, 32.0, 468.0 + D),
                 PlacerTexte(Gagne, 0.985, 0.38, 0.0),
                 PlacerTexte(Boussole, 0.5, 0.0, 56.0),
                 PlacerTexte(Annonce, 0.5, 0.0, 118.0),
-                PlacerTexte(Aide, 0.5, 1.0, -230.0)}})
-        Base().Accueillir(Joueur)
-        Univers().InstallerLesSauves()
-        Rafraichir(Joueur)
-        spawn { Equiper(Joueur) }
+                PlacerTexte(Aide, 0.5, 1.0, -230.0)}}
+            if (set Ecrans[Joueur] = Ecran) {}
+            Interface.AddWidget(Ecran)
 
     Libelle(Couleur:color, Taille:float):text_block =
         text_block{DefaultTextColor := Couleur, DefaultTextSize := Taille, DefaultShadowOffset := option{(/UnrealEngine.com/Temporary/UI:)vector2{X := 1.5, Y := 1.5}}, DefaultShadowColor := NamedColors.Black, DefaultShadowOpacity := 0.85}

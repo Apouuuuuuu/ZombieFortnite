@@ -410,6 +410,10 @@ menu_joueur := class:
 
     # Une carte d'équipement. Cout : le prix de la prochaine amélioration à la forge, s'il y en a une.
     CarteObjet(Sac:sauvegarde_joueur, Id:string, Titre:string, Detail:string, Cout:[]ingredient, Boutons:[]tuple(string, logic, clic), X:float, Y:float):[]canvas_slot =
+        CarteAvecPrix(Sac, Id, Titre, Detail, if (RangForge(Sac, Id) >= 5) then "Reforger :" else "Améliorer :", Cout, Boutons, X, Y)
+
+    # La même carte, avec le mot qui annonce le prix : « Améliorer : », « Prix : ».
+    CarteAvecPrix(Sac:sauvegarde_joueur, Id:string, Titre:string, Detail:string, TitreCout:string, Cout:[]ingredient, Boutons:[]tuple(string, logic, clic), X:float, Y:float):[]canvas_slot =
         Vert := MakeColorFromSRGBValues(110, 220, 120)
         Rouge := MakeColorFromSRGBValues(255, 120, 110)
         Gris := MakeColorFromSRGBValues(150, 158, 170)
@@ -427,7 +431,7 @@ menu_joueur := class:
                 Poser(TexteAligne(if (L := NomObjet(Id).Slice[0, 1]) then L else "?", 52.0, Gris, text_justification.Center), X + 12.0, Y + 24.0, 94.0, 70.0, 4)
         # Le prix de la forge : « +1 » puis ce qu'il faut.
         if (Cout.Length > 0):
-            set Cases += array{Poser(TexteAligne(if (RangForge(Sac, Id) >= 5) then "Reforger :" else "Améliorer :", 14.0, Gris, text_justification.Left), X + 12.0, Y + 112.0, 200.0, 20.0, 4)}
+            set Cases += array{Poser(TexteAligne(TitreCout, 14.0, Gris, text_justification.Left), X + 12.0, Y + 112.0, 200.0, 20.0, 4)}
             for (I -> C : Cout, I < 6, Colonne := Mod[I, 3], Etage := Quotient[I, 3]):
                 Ix := X + 9.0 + 89.0 * Colonne
                 Iy := Y + 134.0 + 36.0 * Etage
@@ -592,13 +596,26 @@ menu_joueur := class:
     PageGarage():canvas =
         Sac := LireSauvegarde(Joueur)
         Liste := for (V : Vehicules, Combien(Sac, V.Id) > 0) do V
-        Pages := Max(1, NombreDePages(Liste.Length))
+        Pages := if (P := Ceil[Liste.Length * 1.0 / 8.0]) then Max(1, P) else 1
         if (Numero > Pages) then set Numero = Pages
-        var Cases:[]canvas_slot = Cadre("Garage", if (Liste.Length = 0) then "Aucun véhicule. Ils se fabriquent dans la page Fabriquer, près du garage." else "Le véhicule arrive devant le garage. Essence en stock : {Combien(Sac, "essence")}.")
-        for (I := 0..LignesParPage - 1, V := Liste[(Numero - 1) * LignesParPage + I]):
-            set Cases += Ligne(I, NomObjet(V.Id), if (V.Essence = 0) then "Sans essence" else "{V.Essence} essence par sortie", "Sortir", true, clic{Menu := Self, Action := action_menu.Sortir, Id := V.Id})
+        if (Numero < 1) then set Numero = 1
+        Essence := Combien(Sac, "essence")
+        var Cases:[]canvas_slot = Entete("Garage", if (Liste.Length = 0) then "Aucun véhicule. Ils se fabriquent dans la page Craft, près du garage." else "Le véhicule arrive devant le garage. Tu as {Essence} essence. Page {Numero} sur {Pages}.", MakeColorFromSRGBValues(255, 170, 60))
+        Rien:[]ingredient = array{}
+        for (I := 0..7, V := Liste[(Numero - 1) * 8 + I], Colonne := Mod[I, 4], Etage := Quotient[I, 4]):
+            Plein := if (Essence >= V.Essence) then true else false
+            set Cases += CarteAvecPrix(Sac, V.Id, NomObjet(V.Id), if (V.Essence = 0) then "Roule sans essence" else "Vie : {if (N := Floor[V.Vie]) then N else 0}", "Par sortie :", if (V.Essence > 0) then array{ingredient{Id := "essence", Nombre := V.Essence}} else Rien, array{(if (Plein?) then "Sortir" else "Pas d'essence", Plein, clic{Menu := Self, Action := action_menu.Sortir, Id := V.Id})}, -590.0 + 297.0 * Colonne, -318.0 + 318.0 * Etage)
         set Cases += Pied(if (Numero > 1) then true else false, if (Numero < Pages) then true else false, "Page précédente", "Page suivante")
         canvas{Slots := Cases}
+
+    # Le haut d'une page en cartes : fond sombre, titre, sous-titre et trait de couleur.
+    Entete(Titre:string, SousTitre:string, Trait:color):[]canvas_slot =
+        Onglets() + array:
+            Poser(color_block{DefaultColor := MakeColorFromSRGBValues(15, 19, 25), DefaultOpacity := 0.96}, -620.0, -430.0, 1240.0, 860.0, 0)
+            Poser(color_block{DefaultColor := MakeColorFromSRGBValues(24, 32, 42), DefaultOpacity := 1.0}, -620.0, -430.0, 1240.0, 96.0, 1)
+            Poser(color_block{DefaultColor := Trait, DefaultOpacity := 1.0}, -620.0, -334.0, 1240.0, 4.0, 1)
+            Poser(Texte(Titre, 40.0), -590.0, -420.0, 900.0, 56.0, 2)
+            Poser(TexteDe(SousTitre, 20.0, MakeColorFromSRGBValues(190, 198, 208)), -590.0, -368.0, 1160.0, 30.0, 2)
 
     PageVoyage():canvas =
         Sac := LireSauvegarde(Joueur)
@@ -617,21 +634,30 @@ menu_joueur := class:
         Qui := if (M := Boutique.Present?) then "{M.Nom}, {M.Metier}" else "Marchand"
         Mot := if (M := Boutique.Present?) then M.Bonjour else "Il est reparti."
         AVendre := for (A : Articles, Combien(Sac, A.Id) >= A.Lot) do A
-        PagesAchat := Max(1, NombreDePages(Boutique.Etal.Length))
-        Pages := PagesAchat + (if (AVendre.Length > 0) then NombreDePages(AVendre.Length) else 0)
+        PagesAchat := if (P := Ceil[Boutique.Etal.Length * 1.0 / 8.0]) then Max(1, P) else 1
+        PagesVente := if (AVendre.Length > 0, P := Ceil[AVendre.Length * 1.0 / 8.0]) then P else 0
+        Pages := PagesAchat + PagesVente
         if (Numero > Pages) then set Numero = Pages
-        var Cases:[]canvas_slot = Cadre("{Qui}{if (Numero > PagesAchat) then " t'achète" else " vend"}", "{Mot} Tu as {Combien(Sac, "piece")} pièces. Page {Numero} sur {Pages}.")
+        if (Numero < 1) then set Numero = 1
+        Pieces := Combien(Sac, "piece")
+        var Cases:[]canvas_slot = Entete("{Qui}{if (Numero > PagesAchat) then " t'achète" else " vend"}", "{Mot} Page {Numero} sur {Pages}.", NamedColors.Gold)
+        set Cases += array:
+            Poser(Image(if (T := IconeDe["piece"]) then T else Icones.T_pastille, if (IconeDe["piece"]) then NamedColors.White else NamedColors.Gold), 330.0, -412.0, 52.0, 52.0, 2)
+            Poser(TexteDe("{Pieces}", 36.0, NamedColors.Gold), 392.0, -412.0, 210.0, 50.0, 2)
+        Rien:[]ingredient = array{}
         if (Boutique.Present?):
-            for (I := 0..LignesParPage - 1):
+            for (I := 0..7, Colonne := Mod[I, 4], Etage := Quotient[I, 4]):
+                X := -590.0 + 297.0 * Colonne
+                Y := -318.0 + 318.0 * Etage
                 if (Numero <= PagesAchat):
-                    if (V := Boutique.Etal[(Numero - 1) * LignesParPage + I]):
-                        R := if (X := Boutique.Reste[V.Quoi.Id]) then X else 0
-                        Assez := if (Combien(Sac, "piece") >= V.Prix) then true else false
+                    if (V := Boutique.Etal[(Numero - 1) * 8 + I]):
+                        R := if (N := Boutique.Reste[V.Quoi.Id]) then N else 0
+                        Assez := if (Pieces >= V.Prix) then true else false
                         Loge := if (Jeu.Capacite(Sac) - Combien(Sac, V.Quoi.Id) >= V.Quoi.Lot) then true else false
-                        Bouton := if (R = 0) then "Épuisé" else if (not Loge?) then "Sac plein" else "Acheter : {V.Prix}"
-                        set Cases += Ligne(I, "{NomObjet(V.Quoi.Id)} x{V.Quoi.Lot}{if (V.Affaire?) then ", l'affaire du jour" else ""}", "Encore {R} lots. Tu en as {Combien(Sac, V.Quoi.Id)}.", Bouton, if (R > 0, Assez?, Loge?) then true else false, clic{Menu := Self, Action := action_menu.Acheter, Id := V.Quoi.Id})
-                else if (A := AVendre[(Numero - PagesAchat - 1) * LignesParPage + I]):
-                    set Cases += Ligne(I, "{NomObjet(A.Id)} x{A.Lot}", "Tu en as {Combien(Sac, A.Id)}", "Vendre : {A.Vente}", true, clic{Menu := Self, Action := action_menu.Vendre, Id := A.Id})
+                        Bouton := if (R = 0) then "Épuisé" else if (not Loge?) then "Sac plein" else "Acheter"
+                        set Cases += CarteAvecPrix(Sac, V.Quoi.Id, "{NomObjet(V.Quoi.Id)} x{V.Quoi.Lot}", "{if (V.Affaire?) then "L'affaire du jour ! " else ""}Encore {R} lot{if (R > 1) then "s" else ""}. Tu en as {Combien(Sac, V.Quoi.Id)}.", "Prix :", array{ingredient{Id := "piece", Nombre := V.Prix}}, array{(Bouton, if (R > 0, Assez?, Loge?) then true else false, clic{Menu := Self, Action := action_menu.Acheter, Id := V.Quoi.Id})}, X, Y)
+                else if (A := AVendre[(Numero - PagesAchat - 1) * 8 + I]):
+                    set Cases += CarteAvecPrix(Sac, A.Id, "{NomObjet(A.Id)} x{A.Lot}", "Tu en as {Combien(Sac, A.Id)}. Il paie {A.Vente} pièce{if (A.Vente > 1) then "s" else ""} le lot.", "", Rien, array{("Vendre", true, clic{Menu := Self, Action := action_menu.Vendre, Id := A.Id})}, X, Y)
         set Cases += Pied(if (Numero > 1) then true else false, if (Numero < Pages) then true else false, "Page précédente", if (Numero = PagesAchat) then "Vendre mes objets" else "Page suivante")
         canvas{Slots := Cases}
 
