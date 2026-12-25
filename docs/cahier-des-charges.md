@@ -56,6 +56,28 @@ Les premières régions sont courtes, pour sentir tout de suite qu’on avance. 
 | 6\. Zone militaire  | 15 h  | 58 à 70 | 5     | La horde utilise des drones et des tourelles          | **Le Général**, qui déploie notre défense la plus utilisée contre nous       | Canon à impulsion    |
 | 7\. Zone contaminée | 16 h  | 70 à 80 | 5     | L’air est toxique : il faut des filtres pour y rester | **Le Premier**, le tout premier infecté, qui change d’attaque à chaque phase | Purificateur d’air   |
 
+### Une carte ouverte
+
+La carte fait 960 m sur 860 m et rien n’est fermé : on va où on veut dès le premier jour. Ce sont les zombies qui font barrière. Leur niveau et leur humeur dépendent de la zone, et le jeu prévient quand on y entre.
+
+| Zone              | Niveau des zombies | Humeur         |
+|-------------------|--------------------|----------------|
+| Banlieue          | 1                  | Plutôt calmes  |
+| Campagne          | 6                  | Plutôt calmes  |
+| Grande forêt      | 10                 | Nerveux        |
+| Centre-ville      | 16                 | Nerveux        |
+| Marais            | 24                 | Nerveux        |
+| Port industriel   | 34                 | Agressifs      |
+| Montagne gelée    | 46                 | Agressifs      |
+| Zone militaire    | 58                 | Enragés        |
+| Zone contaminée   | 70                 | Enragés        |
+
+- **Trop faible pour la zone :** les zombies ont plus de vie et frappent plus fort. Au niveau 20, un seul coup peut tuer en zone contaminée.
+
+- **Les zombies existent seulement autour des joueurs :** ils apparaissent à 25 ou 60 m, plutôt dans le dos, et disparaissent quand on s’éloigne. Il n’y en a jamais plus de 32 à la fois.
+
+- **32 repaires à vider,** de 2 à 5 par zone : trois vagues, un coffre et 1 point spécial. Le coin reste ensuite plus calme.
+
 ### Les deux premières heures
 
 Le joueur gagne quelque chose toutes les quelques minutes, et change de région avant la fin de sa première longue session.
@@ -100,7 +122,7 @@ Tout ce qu’on fait rend plus fort et rapproche du boss. Il n’y a pas de quê
 
 6.  **Attirer le boss :** l’invention clé le force à sortir et révèle son point faible.
 
-Le joueur choisit l’ordre des étapes 2 à 4. Les 28 zones ont chacune un lieu fort : centre commercial, école, hôpital, casse automobile, station de métro, cargo échoué, base radar.
+Le joueur choisit l’ordre des étapes 2 à 4. Les zones ont chacune un lieu fort : centre commercial, école, hôpital, casse automobile, station de métro, cargo échoué, base radar.
 
 ## Niveaux et technologie
 
@@ -257,6 +279,18 @@ On sauve des survivants dans le monde. Ils ne font pas tourner les machines : il
 
 - **Bûcheron, mineuse, fermier :** rapportent des matériaux chaque jour
 
+### Les marchands
+
+Chaque jour à partir du deuxième, un marchand arrive à pied à la base, installe son étal et repart avant la nuit. Il vend 6 lots de matériaux du niveau du joueur, plus une affaire du jour un peu au-dessus. Il rachète aussi nos matériaux.
+
+- **Gaspard, le ferrailleur :** métal, pierre, moteurs et châssis
+
+- **Mona, l’épicière :** bois, tissu, nourriture et plastique
+
+- **Viktor, le contrebandier :** électronique, chimie et munitions brutes
+
+On paie en pièces. Les zombies et les coffres en laissent, et davantage dans les zones dangereuses.
+
 ## Le catalogue
 
 Chaque catégorie propose plusieurs façons de jouer, du matériel bricolé au matériel de pointe. La fabrication de chaque objet, son niveau et son prix en points sont dans [Objets et crafts](https://claude.ai/artifact/EPZRH1v7s2xy1SBv13ASK9).
@@ -312,7 +346,7 @@ Un véhicule se trouve en panne ou se construit avec un châssis, un moteur et d
 
 | Véhicule            | Point fort                    | Utilité la nuit                 |
 |---------------------|-------------------------------|---------------------------------|
-| Vélo                | Silencieux, sans essence      | Aucune                          |
+| Caddie              | Silencieux, sans essence      | Aucune                          |
 | Moto                | Très rapide                   | Attire une partie des zombies   |
 | Quad                | Passe partout                 | Transporte des munitions        |
 | Voiture             | Polyvalente                   | Phares qui éblouissent          |
@@ -320,7 +354,7 @@ Un véhicule se trouve en panne ou se construit avec un châssis, un moteur et d
 | Fourgon             | Établi embarqué               | Soins et réparations            |
 | Camion              | Très grand coffre             | Barrage devant une entrée       |
 | Hydroglisseur       | Traverse le marais            | Ralentit les zombies avec l’eau |
-| Chenillé            | Résiste au froid et aux mines | Chauffe les défenses voisines   |
+| À chenilles         | Résiste au froid et aux mines | Chauffe les défenses voisines   |
 | Forteresse roulante | Le plus gros véhicule du jeu  | Deux tourelles et un blindage   |
 
 **Modules :** pare-buffle, blindage, lance-flammes, treuil, projecteurs, réservoir, coffre, turbo. Chaque véhicule peut aussi être repeint.
@@ -329,37 +363,44 @@ Un véhicule se trouve en panne ou se construit avec un châssis, un moteur et d
 
 La horde retient la défense qui a tué le plus de zombies pendant un siège et répond au siège suivant. Elle garde deux adaptations à la fois et oublie la plus ancienne.
 
-| Le joueur abuse de | La horde envoie                   | On peut répondre avec |
-|--------------------|-----------------------------------|-----------------------|
-| Pics               | Des blindés                       | Acide, armes lourdes  |
-| Tourelles          | Des brouilleurs qui les éteignent | Pièges, tir manuel    |
-| Toits              | Des grimpeurs                     | Barbelés sur les murs |
-| Murs épais         | Des explosifs                     | Mines loin de la base |
-| Feu                | Des zombies détrempés             | Électricité           |
-| Véhicule garé      | Des zombies qui l’escaladent      | Modules défensifs     |
+| Le joueur abuse de | La horde répond                         | On peut répondre avec     |
+|--------------------|-----------------------------------------|---------------------------|
+| Pièges             | Elle s’en protège, moitié moins de dégâts | Tourelles, explosifs      |
+| Tourelles          | Elle les brouille, deux fois moins de tirs | Pièges, tir manuel        |
+| Feu                | Elle arrive détrempée                   | Électricité               |
+| Explosifs          | Elle avance dispersée                   | Tir précis, pièges        |
+| Armes à la main    | Elle court plus vite                    | Barbelés, froid, murs     |
 
 ### Les zombies et leur butin
 
-| Zombie            | Comportement                                  | Butin                  |
-|-------------------|-----------------------------------------------|------------------------|
-| Marcheur          | Avance en groupe                              | Matériaux bruts        |
-| Employé de bureau | Rapide et fragile                             | Clé USB                |
-| Soldat            | Résistant, porte une armure                   | Poudre                 |
-| Cracheur          | Attaque à distance                            | Acide                  |
-| Conducteur        | Électrise le sol et l’eau                     | Nerf électrique        |
-| Démolisseur       | Lent, mais casse les murs                     | Os durci               |
-| Imitateur         | Se fait passer pour un coffre ou un survivant | Plan ou matériau rare  |
-| Porteur (rare)    | Brille en bleu et s’enfuit                    | 1 point de technologie |
+Chaque zombie a son caractère, multiplié par l’humeur de la zone. Un zombie agressif voit de plus loin, court plus vite, frappe plus souvent et appelle ses voisins. Blessé, même le plus calme se retourne.
+
+| Zombie            | Caractère                                    | Butin                  |
+|-------------------|----------------------------------------------|------------------------|
+| Rôdeur, rôdeuse   | Calmes, les plus courants                    | Tissu, os, cuir        |
+| Employé de bureau | Mou, hésite (Centre-ville, Port)             | Clé USB                |
+| Gros              | Mou, mais encaisse et tape fort              | Huile                  |
+| Cracheur          | Son acide brûle plusieurs secondes           | Acide                  |
+| Coureur           | Agressif et fragile                          | Cuir                   |
+| Démolisseur       | Casse les murs quatre fois plus vite         | Os durci               |
+| Conducteur        | Électrise et paralyse un instant             | Nerf électrique        |
+| Nocturne          | Très agressif, seulement la nuit             | Spore lumineuse        |
+| Épouvantail       | Immobile, attaque de tout près (Campagne)    | Fibre                  |
+| Alligator         | Immobile, attaque de tout près (Marais)      | Cuir                   |
+| Boucher           | Agressif et lourd (Centre-ville, Port)       | Viande                 |
+| Gelé              | Calme, glace ses victimes (Montagne)         | Givre vif              |
+| Soldat            | Agressif, porte une armure (Zone militaire)  | Alliage militaire      |
+| Irradié           | Agressif, empoisonne (Zone contaminée)       | Cristal toxique        |
+| Enragé            | Le pire de tous, à partir de la Montagne     | Os durci               |
+| Porteur (rare)    | Brille en bleu et s’enfuit                   | 1 point de technologie |
 
 ### Le monde bouge aussi
 
-- **Brouillard :** on ne voit qu’à quelques mètres, mais les zombies non plus.
-
 - **Nuit rouge :** les zombies sont plus nombreux et leur butin est doublé.
 
-- **Orage :** l’électricité frappe plus fort, pour nous comme pour eux.
+- **Migration :** certains jours, un groupe de 9 zombies traverse la zone. On peut le laisser passer ou lui tomber dessus.
 
-- **Migration :** une horde immense traverse la carte. On peut l’éviter, la dévier ou la piéger.
+- **Plus tard, dans une mise à jour :** le brouillard, l’orage et l’Imitateur, un zombie déguisé en coffre.
 
 ## Du niveau 1 au niveau 80, et après
 

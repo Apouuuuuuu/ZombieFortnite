@@ -382,4 +382,5 @@ zombie_touche := class:
         if (Attente := Jeu.MesCoups[Zombie], Attente > 0):
             if (set Jeu.MesCoups[Zombie] = Attente - 1) {}
         else if (Auteur := Resultat.Instigator?, Agent := Auteur.GetInstigatorAgent[], Joueur := player[Agent]):
+            if (set Jeu.Causes[Zombie] = "arme") {}
             Jeu.Arsenal().QuandTouche(Joueur, Zombie, Corps, Resultat.Amount)

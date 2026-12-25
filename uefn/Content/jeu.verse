@@ -154,6 +154,11 @@ jeu_zombie_device := class(creative_device):
     var LeCommerce:?commerce = false
     var ResteDuJour:float = 0.0
     Commerce()<transacts>:commerce = if (C := LeCommerce?) then C else commerce{Jeu := Self}
+    var LaHorde:?horde_vivante = false
+    HordeVivante()<transacts>:horde_vivante = if (H := LaHorde?) then H else horde_vivante{Jeu := Self}
+    # Ce qui a blessé chaque zombie en dernier : arme, piege, tourelle, feu, electricite, explosion.
+    var Cause:string = "arme"
+    var Causes:[agent]string = map{}
     Univers()<transacts>:monde = if (M := LeMonde?) then M else monde{Jeu := Self}
 
     Joueurs()<transacts>:[]player = GetPlayspace().GetPlayers()
@@ -168,6 +173,7 @@ jeu_zombie_device := class(creative_device):
         set LeCombat = option{combat{Jeu := Self}}
         set LeMonde = option{monde{Jeu := Self}}
         set LeCommerce = option{commerce{Jeu := Self}}
+        set LaHorde = option{horde_vivante{Jeu := Self}}
         for (I -> G : Generateurs):
             G.EliminatedEvent.Subscribe(zombie_elimine{Jeu := Self, Rang := I}.Quand)
         BoutonMenu.PressedEvent.Subscribe(ToucheMenu)
@@ -177,6 +183,8 @@ jeu_zombie_device := class(creative_device):
             QuandJoueurArrive(Joueur)
         PoserLesBornes()
         Univers().Commencer()
+        HordeVivante().Commencer()
+        spawn { HordeVivante().BoucleMigration() }
         spawn { RemplirLaCarte() }
         spawn { BoucleZombies() }
         spawn { BoucleProduction() }
@@ -208,6 +216,7 @@ jeu_zombie_device := class(creative_device):
             set Dormi = false
             Annonces.Show(TexteLibre("La nuit tombe, ils arrivent"), ?DisplayTime := 5.0)
             Univers().DebutDeNuit()
+            HordeVivante().DebutDeNuit()
             Compter(DureeNuit, 20.0, 29.0, "Nuit {NumeroJour}, lever du jour dans ")
 
             # Au matin les survivants marquent une nuit de plus et la horde disparaît.
@@ -215,7 +224,10 @@ jeu_zombie_device := class(creative_device):
                 Sac := LireSauvegarde(Joueur)
                 if (EcrireSauvegarde[Joueur, AvecNuitDePlus(Sac)]) {}
                 GagnerXp(Joueur, 60)
+            if (Univers().Siege?):
+                spawn { HordeVivante().FinDuSiege() }
             Univers().FinDeNuit()
+            HordeVivante().FinDeNuit()
             # Un boss réveillé reste là : lui ne craint pas le jour.
             for (I -> G : Generateurs, I < 11 or I > 17):
                 G.DespawnAll(false)
@@ -268,7 +280,9 @@ jeu_zombie_device := class(creative_device):
                 Vue := Perso.GetGlobalViewTransform()
                 Ou := EndroitPourZombie(Vue.Translation, Vue.Rotation.GetForwardAxis())
                 Rang := Univers().ChoisirEspece(Ou)
-                Generer(Rang, Ou, Univers().VieDuZombie(Rang, Ou))
+                Venu := Generer(Rang, Ou, Univers().VieDuZombie(Rang, Ou))
+                if (Z := Venu?):
+                    HordeVivante().PeutEtrePorteur(Z)
             Sleep(if (Nuit? or Manque > 3) then 1.2 else 3.0)
 
     # Fait apparaître un zombie d'une sorte donnée.
@@ -317,10 +331,12 @@ jeu_zombie_device := class(creative_device):
         if (Corps := Zombie.GetFortCharacter[], Corps.IsActive[]):
             Avant := if (N := MesCoups[Zombie]) then N else 0
             if (set MesCoups[Zombie] = Avant + 1) {}
+            if (set Causes[Zombie] = Cause) {}
+            Vrais := Degats * HordeVivante().Reste(Cause)
             if (Joueur := Auteur?, Perso := Joueur.GetFortCharacter[]):
-                Corps.Damage(damage_args{Instigator := option{Perso}, Source := option{Perso}, Amount := Degats})
+                Corps.Damage(damage_args{Instigator := option{Perso}, Source := option{Perso}, Amount := Vrais})
             else:
-                Corps.Damage(Degats)
+                Corps.Damage(Vrais)
 
     Bloquer(Zombie:agent, Secondes:float):void =
         if (Comportement := zombie_comportement[Zombie.GetNPCBehavior[]]):
@@ -330,6 +346,7 @@ jeu_zombie_device := class(creative_device):
         if (Mort := Resultat.Target?):
             set Horde = for (Z : Horde, Z <> Mort) do Z
             if (set MesCoups[Mort] = 0) {}
+            HordeVivante().NoterMort(if (C := Causes[Mort]) then C else "arme")
         set ZombiesVivants = Horde.Length
         # Pas de butin quand c'est le lever du jour qui les fait disparaître.
         var Tueur:?player = false
@@ -342,6 +359,9 @@ jeu_zombie_device := class(creative_device):
                 GagnerXp(Joueur, 15 + LaRegion(Ici).Danger)
                 Donner(Joueur, "piece", GetRandomInt(2, 4) + Quotient0(LaRegion(Ici).Danger, 5))
                 PoserObjet(ButinDeZombie(), APied, -1)
+                HordeVivante().PorteurTue(Zombie, Joueur)
+                if (HordeVivante().Rouge?):
+                    PoserObjet(ButinDeZombie(), APied + vector3{Left := -60.0, Up := 0.0, Forward := 30.0}, -1)
                 if (Special := Univers().ButinDe(Rang)?):
                     PoserObjet(Special, APied + vector3{Left := 60.0, Up := 0.0, Forward := 30.0}, -1)
         else if (Joueur := Tueur?):
@@ -715,7 +735,7 @@ jeu_zombie_device := class(creative_device):
 
     Debloquer(Joueur:player, Id:string):void =
         Sac := LireSauvegarde(Joueur)
-        for (T : ToutesTechnos, T.Id = Id, T.Niveau > 0, T.Pret?, not Connait[Sac, Id], T.Niveau <= NiveauDe(Sac.Xp), T.Points <= PointsRestants(Sac)):
+        for (T : ToutesTechnos, T.Id = Id, T.Niveau > 0, T.Pret?, not Connait[Sac, Id], T.Niveau <= NiveauDe(Sac.Xp), T.Points <= (if (T.Special?) then SpeciauxRestants(Sac) else PointsRestants(Sac))):
             if (EcrireSauvegarde[Joueur, AvecTechno(Sac, Id)]):
                 Annonces.Show(Joueur, TexteLibre("Débloqué : {T.Nom}"), ?DisplayTime := 2.0)
         Rafraichir(Joueur)
@@ -1109,7 +1129,7 @@ jeu_zombie_device := class(creative_device):
 
     Rafraichir(Joueur:player):void =
         Sac := LireSauvegarde(Joueur)
-        var Ligne:string = "Niveau {NiveauDe(Sac.Xp)}, encore {XpManquante(Sac.Xp)} XP\nPoints de technologie : {PointsRestants(Sac)}\nNuits survécues : {Sac.NuitsSurvecues}\nMenu : accroupis-toi deux fois\n"
+        var Ligne:string = "Niveau {NiveauDe(Sac.Xp)}, encore {XpManquante(Sac.Xp)} XP\nPoints de technologie : {PointsRestants(Sac)}{if (Sac.PointsSpeciaux > 0) then ", spéciaux : {SpeciauxRestants(Sac)}" else ""}\nNuits survécues : {Sac.NuitsSurvecues}\nMenu : accroupis-toi deux fois\n"
         if (Sac.ArmeDeJet <> ""):
             Reste := if (A := ArmeDeJetDe[Sac.ArmeDeJet], A.Munition = A.Id) then ", {Combien(Sac, A.Id)}" else ""
             set Ligne += "Viser : lancer ({NomObjet(Sac.ArmeDeJet)}{Reste})\n"

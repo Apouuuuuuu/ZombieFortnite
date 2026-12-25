@@ -438,6 +438,7 @@ base_du_joueur := class:
     BouclePieges()<suspends>:void =
         loop:
             Sleep(0.5)
+            set Jeu.Cause = "piege"
             for (P : Pieces, T := P.Piege?, not T.Courant? or Jeu.Combat().Allume?):
                 var Saute:logic = false
                 for (Zombie : Jeu.Horde, not Saute?, Corps := Zombie.GetFortCharacter[], Corps.IsActive[]):
@@ -456,6 +457,7 @@ base_du_joueur := class:
                 if (Saute?):
                     Retirer(P)
                     Jeu.Combat().Exploser(P.Position, T.Explose, T.Degats, T.Bloque, T.Effet, Hote)
+            set Jeu.Cause = "arme"
 
     # La cloche prévient quand un zombie approche.
     BoucleCloche()<suspends>:void =

@@ -194,7 +194,7 @@ Porte|57|4|Sas blindé|Chaîne d'assemblage II|30 lingots magnétiques, 1 moteur
 Porte|72|5|Portail militaire|Établi de pointe|30 lingots militaires, 2 moteurs électriques|Laisse passer un camion
 Porte|76|5|Porte à énergie|Établi de pointe|30 lingots irradiés, 1 lentille, 1 puce IA|S'ouvre seulement pour l'équipe
 Tourelle|19|3|Catapulte|Établi renforcé|80 bois, 10 lingots de fer, 10 cordes|Lance des rochers
-Tourelle|20|2|Arbalète fixe|Établi renforcé|10 lingots de fer, 3 planches, 15 pierres, 5 clous|On tire soi-même, sans courant
+Tourelle|20|2|Arbalète fixe|Établi renforcé|10 lingots de fer, 3 planches, 15 pierres, 5 clous|Tire toute seule, sans courant
 Tourelle|28|3|Canon de rempart|Atelier d'armes|2 canons, 40 lingots de fer, 10 planches|Le premier gros canon
 Tourelle|32|4|Tourelle automatique niv. 1|Établi renforcé|1 carte mère, 1 canon, 20 lingots de fer|Tire toute seule
 Tourelle|39|3|Tourelle automatique niv. 2|Chaîne d'assemblage|2 cartes mères, 20 lingots de fer|Amélioration : portée
@@ -460,9 +460,9 @@ Repas|79|3|Banquet du survivant|Cuisinière électrique|10 légumes, 6 viandes, 
 """
 
 VEH = """
-Véhicule|8|2|Radeau|Établi|40 bois, 6 cordes|Traverse les rivières
+Véhicule|8|2|Planche de surf|Établi|40 bois, 6 cordes|Traverse les rivières et les marais
 Véhicule|10|1|Charrette|Établi|40 bois, 5 cordes, 5 os|Transporte plus de matériaux
-Véhicule|13|2|Vélo|Établi|2 roues, 5 tuyaux, 2 cordes|Silencieux, sans essence
+Véhicule|13|2|Caddie|Établi|2 roues, 5 tuyaux, 2 cordes|Silencieux, sans essence
 Véhicule|24|3|Moto|Garage|2 roues, 1 châssis léger, 1 moteur simple|Très rapide ; la nuit, attire une partie des zombies
 Véhicule|25|3|Quad|Garage|4 roues, 1 châssis léger, 1 moteur simple, 20 lingots de fer|Passe partout, transporte des munitions
 Véhicule|28|4|Voiture|Garage|4 roues, 2 châssis légers, 1 moteur simple, 40 lingots de fer, 6 verres|Polyvalente, phares qui éblouissent
@@ -471,7 +471,7 @@ Véhicule|40|4|Buggy|Garage|4 roues, 1 châssis léger, 2 moteurs simples|Saute 
 Véhicule|42|4|Pick-up|Garage|4 roues, 1 châssis lourd, 1 moteur puissant, 40 lingots d'acier|Bon coffre ; la nuit, tourelle à l'arrière
 Véhicule|47|4|Fourgon|Garage|4 roues, 1 châssis lourd, 1 moteur puissant, 60 lingots d'acier|Atelier et soins embarqués
 Véhicule|55|5|Camion|Garage|6 roues, 2 châssis lourds, 1 moteur puissant, 60 lingots magnétiques|Très grand coffre, bloque une entrée
-Véhicule|58|5|Chenillé|Garage|2 chenilles, 1 châssis lourd, 2 moteurs puissants, 10 givres vifs|Résiste au froid et aux mines
+Véhicule|58|5|Véhicule à chenilles|Garage|2 chenilles, 1 châssis lourd, 2 moteurs puissants, 10 givres vifs|Résiste au froid et aux mines
 Véhicule|66|5|Blindé|Garage|6 roues, 2 châssis lourds, 2 moteurs puissants, 60 lingots militaires|Traverse une horde
 Véhicule|68|5|Moto blindée|Garage|2 roues, 1 châssis léger, 1 moteur puissant, 30 lingots militaires|Rapide et protégée
 Véhicule|70|7|Autogire|Garage|2 moteurs puissants, 40 lingots militaires, 10 fibres de carbone|Le premier engin volant
@@ -480,7 +480,7 @@ Véhicule|74|8|Forteresse roulante|Garage|4 chenilles, 4 châssis lourds, 4 mote
 Véhicule|80|6|Moto à énergie|Garage|2 roues, 1 châssis léger, 4 moteurs électriques, 20 lingots irradiés, 2 puces IA|Très rapide, silencieuse, sans carburant
 Module|27|2|Coffre supplémentaire|Garage|20 lingots de fer, 3 planches|Plus de butin
 Module|31|1|Projecteurs de toit|Garage|10 lingots de fer, 3 verres, 1 batterie|Éclaire loin
-Module|33|2|Side-car|Garage|20 lingots de fer, 1 roue, 1 tuyau|Une place de plus sur la moto
+Module|33|2|Side-car|Garage|20 lingots de fer, 1 roue, 1 tuyau|30 % de vie en plus pour les véhicules
 Module|41|2|Treuil|Garage|10 lingots d'acier, 3 cordes, 2 engrenages|Sort des endroits bloqués
 Module|44|3|Blindage|Garage|40 lingots d'acier|Double la résistance
 Module|52|4|Tourelle embarquée|Garage|1 canon, 30 lingots d'acier, 3 circuits avancés|Tire en roulant

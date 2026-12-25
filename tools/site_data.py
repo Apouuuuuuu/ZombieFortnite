@@ -25,15 +25,17 @@ def total(ing):
         for a, b in brut(x).items(): c[a] += b * k
     return [[math.ceil(v - 1e-9), a] for a, v in sorted(c.items(), key=lambda t: -t[1])]
 def points(p): return int(p)
-# Ce qui marche déjà dans le jeu (liste PRET de verse_data.py), et ce qui se ramasse.
-PRET = {x.strip().lower() for x in re.search(r'PRET = """(.*?)"""', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'verse_data.py'), encoding='utf-8').read(), re.S).group(1).replace(chr(10), ' ').split(',')}
-PRET |= set('bois pierre fibre viande os tissu cuir ferraille charbon verre caoutchouc eau graine légume ressort tuyau acide flèche'.split())
+from jeu_data import MARCHAND_METAL, MARCHAND_VIE
+def chez(n):
+    if n == "noyau de boss": return ""
+    for q, t in (("Gaspard", MARCHAND_METAL), ("Mona", MARCHAND_VIE)):
+        if n in [x.strip() for x in t.split(",")]: return f"En vente chez {q}, le marchand de passage"
+    return "En vente chez Viktor, le marchand de passage"
 out = []
 def ajoute(nom, tag, sous, niv, **x):
     o = dict(id=ident(("tenue " if tag == "Tenue" else "") + nom), nom=nom[0].upper() + nom[1:], cle=nom, tag=tag, sous=sous, niv=int(niv or 0), desc=desc.get(nom.lower(), ""))
     if nom in courant:
         c, t = courant[nom]; o["courant"] = int(c); x["auto"] = t
-    if nom.lower() in PRET: o["jeu"] = 1
     if nom in BOUCLIERS: o["bouclier"] = BOUCLIERS[nom]
     o.update({k: v for k, v in x.items() if v not in (None, "", [])}); out.append(o)
 for cat, ty, l, pt, n, st, rec, role in items:
@@ -56,10 +58,9 @@ for r in rows(OUTFIT):
     ajoute(r[2], "Tenue", "Tenue", r[0], points=points(r[1]), station=r[3], tenue=p, brut=total([i for _, x in p for i in x]), role=r[8])
     out[-1]["nom"] = "Tenue " + r[2][0].lower() + r[2][1:]
 for l, n, p, q, st, rec, rem in rows(COMP):
-    ing = parse(rec, 99, n); ajoute(n, "Composant", "Composant", l, points=points_composant(int(l)), station=st, craft=ing, brut=total(ing), donne=int(q), role=rem, plur=p)
-for l, n, p, ou in rows(RAW): ajoute(n, "À ramasser", "Matériau", l, role=ou, plur=p)
-for o in out:
-    if o["nom"] == "Chenillé": o["id"] = "o-vehicule-chenille"
+    ing = parse(rec, 99, n); ajoute(n, "Composant", "Composant", l, points=points_composant(int(l)), station=st, craft=ing, brut=total(ing), donne=int(q), role=". ".join(x for x in (rem, chez(n)) if x), plur=p)
+for l, n, p, ou in rows(RAW): ajoute(n, "À ramasser", "Matériau", l, role=". ".join(x for x in (ou, chez(n)) if x), plur=p)
+ajoute("pièce", "À ramasser", "Matériau", 1, role="Zombies et coffres. Se dépense chez les marchands de passage", plur="pièces"); out[-1]["desc"] = "La monnaie du jeu. Plus la zone est dangereuse, plus les zombies en laissent."
 vus = collections.Counter(o["id"] for o in out)
 assert max(vus.values()) == 1, [k for k, v in vus.items() if v > 1]
 connus = {o["cle"].lower() for o in out}

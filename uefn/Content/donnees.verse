@@ -528,15 +528,15 @@ Vehicules:[]vehicule = array:
     vehicule{Id := "pick_up", Appareil := "pickup_truck", Essence := 1, Vie := 1200.0}
     vehicule{Id := "fourgon", Appareil := "armored_transport", Essence := 2, Vie := 1600.0}
     vehicule{Id := "camion", Appareil := "big_rig", Essence := 2, Vie := 2000.0}
-    vehicule{Id := "chenille", Appareil := "valet_suv", Essence := 2, Vie := 2200.0}
+    vehicule{Id := "vehicule_a_chenilles", Appareil := "valet_suv", Essence := 2, Vie := 2200.0}
     vehicule{Id := "blinde", Appareil := "armored_battle_bus", Essence := 3, Vie := 3500.0}
     vehicule{Id := "moto_blindee", Appareil := "sportbike", Essence := 1, Vie := 1500.0}
     vehicule{Id := "autogire", Appareil := "helicopter", Essence := 3, Vie := 2000.0}
     vehicule{Id := "char_d_assaut", Appareil := "tank", Essence := 3, Vie := 6000.0}
     vehicule{Id := "forteresse_roulante", Appareil := "war_bus", Essence := 4, Vie := 9000.0}
     vehicule{Id := "moto_a_energie", Appareil := "rocketracing", Essence := 0, Vie := 2500.0}
-    vehicule{Id := "velo", Appareil := "shopping_cart", Essence := 0, Vie := 400.0}
-    vehicule{Id := "radeau", Appareil := "surfboard", Essence := 0, Vie := 400.0}
+    vehicule{Id := "caddie", Appareil := "shopping_cart", Essence := 0, Vie := 400.0}
+    vehicule{Id := "planche_de_surf", Appareil := "surfboard", Essence := 0, Vie := 400.0}
     vehicule{Id := "hydroglisseur", Appareil := "driftboard", Essence := 0, Vie := 900.0}
     vehicule{Id := "moto_du_fantome", Appareil := "dirtbike2", Essence := 0, Vie := 1200.0}
 

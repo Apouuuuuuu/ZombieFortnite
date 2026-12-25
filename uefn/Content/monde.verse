@@ -229,8 +229,8 @@ monde := class:
         Amis := for (J : Jeu.Joueurs(), P := J.GetFortCharacter[], P.IsActive[], Distance(P.GetGlobalViewTransform().Translation, Ici) < 6000.0) do 1
         D := LaRegion(Ici).Danger
         Seul := if (Siege?) then 30 else if (Jeu.Nuit?) then Jeu.ZombiesNuit + (Jeu.NumeroJour - 1) * Jeu.ZombiesEnPlusParNuit else Jeu.ZombiesJour + Jeu.Quotient0(D, 12)
-        # Dans la base en plein jour, on est tranquille.
-        Calme := if (not Jeu.Nuit?, Abs(Ici.Left) < 2700.0, Abs(Ici.Forward) < 2700.0) then 2 else Seul
+        # Dans la base en plein jour, on est tranquille. Près d'un repaire vidé, un peu plus aussi.
+        Calme := if (not Jeu.Nuit?, Abs(Ici.Left) < 2700.0, Abs(Ici.Forward) < 2700.0) then 2 else if (not Jeu.Nuit?, Jeu.HordeVivante().Liberee[Ici]) then Jeu.Quotient0(Seul, 2) else if (Jeu.HordeVivante().Rouge?) then Seul + 8 else Seul
         Min(Jeu.ZombiesMaxi - 2, Calme + 3 * Max(0, Amis.Length - 1))
 
     # Le jour, un zombie que plus personne n'approche disparaît et laisse sa place ailleurs.
@@ -283,6 +283,8 @@ monde := class:
             set Comportement.Degats = 8.0 * E.Degats * Force
             set Comportement.Casse = 20.0 * E.Casse * Force
             set Comportement.Effet = E.Effet
+            if (Jeu.HordeVivante().Connue["arme"]):
+                set Comportement.Vitesse = Min(2.0, Comportement.Vitesse * 1.25)
             if (Siege?):
                 set Comportement.Appat = option{vector3{Left := 0.0, Up := 60.0, Forward := 0.0}}
                 set Comportement.AppatJusqua = GetSimulationElapsedTime() + 400.0
@@ -510,7 +512,7 @@ monde := class:
         for (Joueur : Jeu.Joueurs()):
             Sac := LireSauvegarde(Joueur)
             Premiere := if (Connait[Sac, B.Id]) then false else true
-            if (EcrireSauvegarde[Joueur, AvecTechno(Sac, B.Id)]) {}
+            if (EcrireSauvegarde[Joueur, AvecPoints(AvecTechno(Sac, B.Id), 0, if (Premiere?) then 5 else 1)]) {}
             Jeu.Donner(Joueur, "noyau_de_boss", 1)
             DonnerButin(Joueur, B.Region, 5)
             Jeu.GagnerXp(Joueur, if (Premiere?) then 1500 else 400)
@@ -530,6 +532,7 @@ monde := class:
         set MortsDuSiege = map{}
         if (CestUnSiege[], Jeu.Base().Pieces.Length > 0):
             set Siege = true
+            Jeu.HordeVivante().DebutDuSiege()
             Jeu.Annonces.Show(TexteLibre("Nuit de siège : ils vont tous à la base"), ?DisplayTime := 6.0)
 
     NoterMort(Joueur:player):void =
@@ -685,6 +688,9 @@ monde := class:
             Sleep(0.4)
             set Tour += 1
             if (Auto.GetHealth() <= 0.0 or Tour > 9000) then break
+            # Le treuil remet le véhicule sur ses roues.
+            if (Mod[Tour, 8] = 0, Combien(LireSauvegarde(Joueur), "treuil") > 0, Renverse[Auto]):
+                Redresser(Auto)
             if (Auto.GetOccupants().Length > 0):
                 Sac := LireSauvegarde(Joueur)
                 Ici := Auto.GetTransform().Translation

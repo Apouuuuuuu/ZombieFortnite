@@ -29,6 +29,8 @@ zombie_comportement := class(npc_behavior):
     var Rage:float = 1.0
     # Aux aguets : immobile tant que personne n'approche.
     var Guet:logic = false
+    # Le Porteur : il fuit dès qu'il voit quelqu'un.
+    var Fuyard:logic = false
     # En colère jusqu'à ce moment : il voit de loin et ne lâche plus.
     var FacheJusqua:float = 0.0
     var DernierCri:float = -60.0
@@ -95,6 +97,8 @@ zombie_comportement := class(npc_behavior):
                         Sleep(1.2)
                     Sleep(0.1)
                 else if (Cible := PlusProche[Corps]):
+                    if (Fuyard?):
+                        Fuir(Position(Cible(1)), 3.0)
                     set Avant = Position(Corps)
                     Fache := if (FacheJusqua > GetSimulationElapsedTime()) then true else false
                     # Les agressifs courent plus vite et crient pour appeler les autres.
@@ -114,7 +118,7 @@ zombie_comportement := class(npc_behavior):
                             # Si le chemin est bloqué, on évite de recommencer sans pause.
                             Sleep(0.2)
                         Sleep(1.0)
-                    if (Distance(Position(Corps), Position(Cible(1))) <= Portee, Cible(1).IsActive[]):
+                    if (not Fuyard?, Distance(Position(Corps), Position(Cible(1))) <= Portee, Cible(1).IsActive[]):
                         Trop := if (J := Jeu?) then J.Univers().TropFort(Cible(0), Danger) else 0
                         Cible(1).Damage(Degats * (1.0 + 0.06 * Trop))
                         if (J := Jeu?):

@@ -31,6 +31,14 @@ PLANS = [("baliste_geante", -60, -138), ("grappin", -14, 200), ("hydroglisseur",
 def proche(x, y): return min(INT, key=lambda p: (p[0] / 100 - x) ** 2 + (p[1] / 100 - y) ** 2) if INT else (round(x * 100), round(y * 100), round(h(x, y) * 100))
 plans = [(i,) + tuple(proche(x, y)) for i, x, y in PLANS]
 NIDS = [("boss_livreur", -128, -104), ("boss_chorale", 0, 318), ("boss_noye", -365, -40), ("boss_ferrailleur", -345, 262), ("boss_avalanche", 22, -330), ("boss_general", 395, -310), ("boss_premier", 372, 305)]
+# repaires à vider (région) et disques durs à lire
+NB = dict(banlieue=2, centre=3, marais=4, port=4, montagne=5, militaire=5, contamine=5, campagne=2, foret=2); repaires = []
+for k in R:
+    q = [p for p in par[k] if max(abs(p[1]), abs(p[2])) > 6000 and all((p[1] / 100 - x) ** 2 + (p[2] / 100 - y) ** 2 > 45 ** 2 for _, x, y in NIDS)]
+    repaires += [(k, p[1], p[2], p[3]) for p in espacer(q, NB[k], 8500)]
+    assert sum(r[0] == k for r in repaires) == NB[k], (k, len(q))
+pris = {p[1:4] for p in plans} | {tuple(c) for c in coffres}; disques = []
+for k in R: disques += espacer([p for p in dedans[k] if tuple(p) not in pris], 2 if k in ("campagne", "foret") else 3, 4000)
 P = 20; col = len(range(-430, 431, P)); lig = len(range(-480, 481, P)); G = [round(h(x, y) * 10) for x in range(-480, 481, P) for y in range(-430, 431, P)]
 o = ["# Généré par tools/carte_data.py. Ne pas modifier à la main.", "", "using { /Verse.org/SpatialMath }", "", "endroit := struct<computes>:", "    Zone:string", "    X:float", "    Y:float", "    Z:float", "", "cache_de_plan := struct<computes>:", "    Id:string", "    X:float", "    Y:float", "    Z:float", "", "nid_de_boss := struct<computes>:", "    Id:string", "    X:float", "    Y:float", "    Z:float", "",
      "# L'axe Y de l'éditeur est l'opposé de Left.", "PositionDe(E:endroit)<transacts>:vector3 = vector3{Left := -E.Y, Up := E.Z, Forward := E.X}", "", "# Hauteur du sol tous les 20 m, en décimètres.", f"PasHauteur:float = {P}.0", f"LignesHauteur:int = {lig}", f"ColonnesHauteur:int = {col}", "Hauteurs:[]int = array{" + ", ".join(map(str, G)) + "}", "", "LieuxDeLaCarte:[]endroit = array:"]
@@ -38,4 +46,6 @@ o += [f'    endroit{{Zone := "{k}", X := {x}.0, Y := {y}.0, Z := {z}.0}}' for k,
 o += ["", "CoffresDuMonde:[]endroit = array:"] + [f'    endroit{{Zone := "coffre", X := {x}.0, Y := {y}.0, Z := {z}.0}}' for x, y, z in coffres]
 o += ["", "PlansDuMonde:[]cache_de_plan = array:"] + [f'    cache_de_plan{{Id := "{i}", X := {x}.0, Y := {y}.0, Z := {z}.0}}' for i, x, y, z in plans]
 o += ["", "NidsDeBoss:[]nid_de_boss = array:"] + [f'    nid_de_boss{{Id := "{i}", X := {x * 100}.0, Y := {y * 100}.0, Z := {round(h(x, y) * 100)}.0}}' for i, x, y in NIDS]
+o += ["", "# Zone : la région.", "RepairesDuMonde:[]endroit = array:"] + [f'    endroit{{Zone := "{k}", X := {x}.0, Y := {y}.0, Z := {z}.0}}' for k, x, y, z in repaires]
+o += ["", "DisquesDuMonde:[]endroit = array:"] + [f'    endroit{{Zone := "disque", X := {x}.0, Y := {y}.0, Z := {z}.0}}' for x, y, z in disques]
 open(os.path.join(ici, "..", "uefn", "Content", "carte.verse"), "w", encoding="utf-8").write("\n".join(o) + "\n"); print(len(L), "endroits,", len(coffres), "coffres", {k: (len(par[k]), len(dedans[k])) for k in R})

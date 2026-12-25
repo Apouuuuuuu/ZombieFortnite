@@ -35,7 +35,7 @@ alliage militaire|Métal léger et très résistant des bases militaires. Fondu,
 cristal toxique|Cristal de la Zone contaminée. Il donne les lingots irradiés et les lentilles.
 corde|Des fibres tressées, pour l'arc, les premières machines et la tour de guet.
 carte mère|Le cerveau des objets électroniques, comme les tourelles, la radio ou les machines.
-roue|Pour tous les véhicules, du vélo au blindé.
+roue|Pour tous les véhicules, du caddie au blindé.
 lingot de fer|De la ferraille fondue. C'est le métal des outils, des armes et des premières machines.
 canon|Le tube d'une arme à feu. Il sert aussi aux tourelles.
 clou|Fixe presque tout ce qui est en bois, et sert aussi de munition à la cloueuse.
@@ -169,7 +169,7 @@ Herse|On la lâche sur les zombies, puis elle bloque le passage.
 Sas blindé|Deux portes qui s'ouvrent toutes seules pour les joueurs et restent fermées aux zombies.
 Portail militaire|Grande porte automatique, assez large pour rentrer avec un camion.
 Tourelle automatique niv. 1|Tire toute seule des billes de ferraille sur les zombies proches. Il lui faut du courant.
-Arbalète fixe|Une grosse arbalète posée sur un mur. Un joueur tire avec, sans courant.
+Arbalète fixe|Une grosse arbalète sur pied. Elle tire toute seule, sans courant, tant qu'elle a des flèches.
 Tourelle automatique niv. 2|La même tourelle qui voit plus loin et tire de vraies balles.
 Tourelle automatique niv. 3|La même tourelle qui tire beaucoup plus vite.
 Aimant géant|Arrache l'armure du boss du Port. Sans lui, il est presque impossible à blesser.
@@ -287,7 +287,7 @@ Ragoût|Plus de vie et d'endurance pendant 15 minutes.
 Barre énergétique|Courir plus vite pendant 5 minutes. Se mange en marchant.
 Festin|À poser sur une table : toute l'équipe reçoit tous les bonus de repas.
 Chocolat chaud|Tient chaud pendant 10 minutes, même sans tenue grand froid.
-Vélo|Le premier véhicule. Pas de carburant et pas de bruit.
+Caddie|On pousse, on saute dedans et ça roule. Pas d'essence et pas de bruit, idéal dans les descentes.
 Moto|La plus rapide du début, mais son moteur réveille les zombies la nuit.
 Quad|Passe partout et porte un peu de matériel.
 Voiture|Quatre places et un coffre. Les phares éblouissent les zombies.
@@ -296,13 +296,13 @@ Hydroglisseur|Glisse sur l'eau et la boue. Nécessaire pour rejoindre le boss du
 Pick-up|Gros coffre, et une tourelle à l'arrière pour les sorties de nuit.
 Fourgon|Une petite base sur roues, avec atelier et soins à l'intérieur.
 Camion|Transporte énormément. Garé devant une porte, il sert aussi de barrage.
-Chenillé|Roule dans la neige et sur les mines. Garé dans la base, il réchauffe les défenses.
+Véhicule à chenilles|Roule dans la neige et sur les mines. Garé dans la base, il réchauffe les défenses.
 Blindé|Traverse une horde sans ralentir.
 Forteresse roulante|Une vraie base qui roule, avec deux tourelles, un établi et des lits.
 Moto à énergie|Ne fait aucun bruit et n'a jamais besoin de carburant.
 Projecteurs de toit|Éclairent la route très loin la nuit.
 Coffre supplémentaire|Plus de place pour rapporter le butin.
-Treuil|Sort le véhicule de la boue et arrache les portes bloquées.
+Treuil|Remet le véhicule sur ses roues quand il se retourne ou se coince.
 Blindage|Le véhicule encaisse deux fois plus.
 Tourelle embarquée|Tire toute seule pendant qu'on conduit.
 Pneus cloutés|Le véhicule ne glisse plus sur la neige et la glace.
@@ -424,11 +424,11 @@ Potion de bouclier|Remplit 50 points de bouclier. À garder pour les nuits.
 Grande potion de bouclier|Remplit tout le bouclier, quel que soit son niveau.
 Chasseur|Peaux et os. La meilleure tenue avant le fer.
 Cotte de mailles|Des centaines d'anneaux de fer. Les griffes glissent dessus.
-Radeau|Quelques troncs attachés. Lent, mais les zombies ne nagent pas.
+Planche de surf|Taillée dans des troncs. Elle file sur l'eau, là où les zombies ne suivent pas.
 Charrette|600 de plus de chaque matériau, autant que trois sacs.
 Buggy|Léger et nerveux, il passe par-dessus les épaves.
 Autogire|Un petit hélicoptère à une place, pour survoler la horde.
-Side-car|Le passager peut tirer pendant qu'on conduit.
+Side-car|Des plaques et une place en plus : les véhicules encaissent 30 % de dégâts de plus.
 Boomerang|Touche le zombie en partant, puis un autre en revenant. Il ne s'use jamais.
 Cor de guerre|On souffle dedans et tous les zombies proches s'enfuient pendant 8 secondes. Une fois par nuit.
 Bottes à ressort|On saute sur un toit de garage sans échelle, et les chutes font deux fois moins mal.
@@ -489,7 +489,7 @@ Moto blindée|Des plaques protègent les jambes, et l'avant écarte les zombies.
 Char d'assaut|Lent et énorme. Un joueur conduit, un autre tire au canon.
 Bouclier de véhicule|Le même bouclier que le joueur, mais autour de la voiture.
 Centre de commande|Montre le courant, les coffres et les murs abîmés, et permet de viser avec les tourelles.
-Duplicateur|On y met un matériau rare et il en fabrique un autre toutes les 5 minutes.
+Duplicateur|Il copie la matière : un lingot irradié par minute, sans rien y mettre.
 Écran géant|Montre qui a tué le plus de zombies et combien de nuits on a tenu.
 Piscine|Dix minutes dedans donnent un bonus d'endurance pour la nuit.
 Coffre quantique|Ce qu'on met dans l'un se retrouve dans les autres.

@@ -218,15 +218,15 @@ Buggy|atk|1|900
 Pick-up|pickup_truck|1|1200
 Fourgon|armored_transport|2|1600
 Camion|big_rig|2|2000
-Chenillé|valet_suv|2|2200
+Véhicule à chenilles|valet_suv|2|2200
 Blindé|armored_battle_bus|3|3500
 Moto blindée|sportbike|1|1500
 Autogire|helicopter|3|2000
 Char d'assaut|tank|3|6000
 Forteresse roulante|war_bus|4|9000
 Moto à énergie|rocketracing|0|2500
-Vélo|shopping_cart|0|400
-Radeau|surfboard|0|400
+Caddie|shopping_cart|0|400
+Planche de surf|surfboard|0|400
 Hydroglisseur|driftboard|0|900
 Moto du fantôme|dirtbike2|0|1200
 """

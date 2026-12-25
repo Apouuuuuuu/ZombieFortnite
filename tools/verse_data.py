@@ -22,10 +22,12 @@ for r in rows(OUTFIT):
     T.append((int(r[0]), int(r[1]), r[2], "Tenue " + r[2].lower(), r[3], [(q, k) for k, q in tot.items()], 1))
 T = sorted((t for t in T if t[0] <= NIVEAU_MAX), key=lambda t: t[0])
 T += [(0, 0, n, n, st, parse(rec, 99, n), 1) for ty, n, st, rec, role, ou in plans]  # les plans : aucun niveau, on les trouve dans le monde
+SPE = {ident(x[3]) for x in speciales}
+doubles = [i for i in {ident(t[2]) for t in T} if sum(ident(t[2]) == i for t in T) > 1]; assert not doubles, doubles  # deux objets ne peuvent pas partager un identifiant
 def ligne(t):
     l, p, cle, nom, st, cout, q = t
     c = ", ".join(f'ingredient{{Id := "{ident(k)}", Nombre := {n}}}' for n, k in cout)
-    return f'    techno{{Niveau := {l}, Points := {p}, Id := "{ident(cle)}", Nom := "{maj(nom)}", Station := "{"" if st == "À la main" else ident(st)}", Quantite := {q}, Pret := {"false" if cle in PAS_PRET else "true"}, Cout := array{{{c}}}}}'
+    return f'    techno{{Niveau := {l}, Points := {p}, Id := "{ident(cle)}", Nom := "{maj(nom)}", Station := "{"" if st == "À la main" else ident(st)}", Quantite := {q}, Pret := {"false" if cle in PAS_PRET else "true"}, Cout := array{{{c}}}{", Special := true" if ident(cle) in SPE else ""}}}'
 noms = {ident(r[1]): maj(r[1]) for r in rows(RAW) }
 for t in T: noms[ident(t[2])] = maj(t[3])
 noms["fleche"] = "Flèches"
@@ -45,6 +47,8 @@ techno := struct<computes>:
     # Faux : prévu, mais pas encore dans le jeu.
     Pret:logic
     Cout:[]ingredient
+    # Payée en points spéciaux : ceux des repaires et des boss.
+    Special:logic = false
 
 NiveauMax:int = {NIVEAU_MAX}
 PointsDepart:int = {POINTS_DEPART}

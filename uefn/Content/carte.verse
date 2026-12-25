@@ -1845,3 +1845,65 @@ NidsDeBoss:[]nid_de_boss = array:
     nid_de_boss{Id := "boss_avalanche", X := 2200.0, Y := -33000.0, Z := 4486.0}
     nid_de_boss{Id := "boss_general", X := 39500.0, Y := -31000.0, Z := 300.0}
     nid_de_boss{Id := "boss_premier", X := 37200.0, Y := 30500.0, Z := 374.0}
+
+# Zone : la région.
+RepairesDuMonde:[]endroit = array:
+    endroit{Zone := "banlieue", X := -5810.0, Y := 10750.0, Z := 0.0}
+    endroit{Zone := "banlieue", X := 13540.0, Y := 16450.0, Z := 96.0}
+    endroit{Zone := "centre", X := 550.0, Y := 19180.0, Z := 100.0}
+    endroit{Zone := "centre", X := 14060.0, Y := 31870.0, Z := 100.0}
+    endroit{Zone := "centre", X := 9460.0, Y := 17720.0, Z := 100.0}
+    endroit{Zone := "marais", X := -33560.0, Y := 9440.0, Z := 15.0}
+    endroit{Zone := "marais", X := -42360.0, Y := -9750.0, Z := 167.0}
+    endroit{Zone := "marais", X := -23340.0, Y := 7490.0, Z := -26.0}
+    endroit{Zone := "marais", X := -17490.0, Y := 700.0, Z := 50.0}
+    endroit{Zone := "port", X := -29760.0, Y := 32400.0, Z := 80.0}
+    endroit{Zone := "port", X := -24180.0, Y := 18190.0, Z := 80.0}
+    endroit{Zone := "port", X := -39940.0, Y := 16470.0, Z := 82.0}
+    endroit{Zone := "port", X := -18200.0, Y := 27200.0, Z := 146.0}
+    endroit{Zone := "campagne", X := -30840.0, Y := -27210.0, Z := 627.0}
+    endroit{Zone := "campagne", X := -18440.0, Y := -25320.0, Z := 299.0}
+    endroit{Zone := "montagne", X := 14630.0, Y := -24670.0, Z := 1229.0}
+    endroit{Zone := "montagne", X := -2760.0, Y := -37150.0, Z := 3807.0}
+    endroit{Zone := "montagne", X := 5120.0, Y := -22210.0, Z := 685.0}
+    endroit{Zone := "montagne", X := -12610.0, Y := -29460.0, Z := 819.0}
+    endroit{Zone := "montagne", X := -14990.0, Y := -20450.0, Z := 445.0}
+    endroit{Zone := "militaire", X := 41300.0, Y := -36390.0, Z := 300.0}
+    endroit{Zone := "militaire", X := 44800.0, Y := -19800.0, Z := 677.0}
+    endroit{Zone := "militaire", X := 25710.0, Y := -22520.0, Z := 300.0}
+    endroit{Zone := "militaire", X := 26940.0, Y := -34510.0, Z := 300.0}
+    endroit{Zone := "militaire", X := 19100.0, Y := -29490.0, Z := 301.0}
+    endroit{Zone := "foret", X := 41910.0, Y := -4440.0, Z := 488.0}
+    endroit{Zone := "foret", X := 19760.0, Y := -8090.0, Z := 1102.0}
+    endroit{Zone := "contamine", X := 45440.0, Y := 35020.0, Z := 1083.0}
+    endroit{Zone := "contamine", X := 25230.0, Y := 17770.0, Z := 150.0}
+    endroit{Zone := "contamine", X := 17740.0, Y := 37110.0, Z := -8.0}
+    endroit{Zone := "contamine", X := 38380.0, Y := 16240.0, Z := 137.0}
+    endroit{Zone := "contamine", X := 27340.0, Y := 35430.0, Z := 150.0}
+
+DisquesDuMonde:[]endroit = array:
+    endroit{Zone := "disque", X := -2681.0, Y := -6370.0, Z := 0.0}
+    endroit{Zone := "disque", X := 9641.0, Y := -6726.0, Z := 18.0}
+    endroit{Zone := "disque", X := -4529.0, Y := 6359.0, Z := 18.0}
+    endroit{Zone := "disque", X := -5690.0, Y := 24116.0, Z := 108.0}
+    endroit{Zone := "disque", X := -10362.0, Y := 19767.0, Z := 100.0}
+    endroit{Zone := "disque", X := -1388.0, Y := 37181.0, Z := 104.0}
+    endroit{Zone := "disque", X := -33350.0, Y := 13004.0, Z := 180.0}
+    endroit{Zone := "disque", X := -26651.0, Y := 4908.0, Z := 68.0}
+    endroit{Zone := "disque", X := -24486.0, Y := -4572.0, Z := 70.0}
+    endroit{Zone := "disque", X := -27172.0, Y := 25084.0, Z := 93.0}
+    endroit{Zone := "disque", X := -33623.0, Y := 29276.0, Z := 80.0}
+    endroit{Zone := "disque", X := -26633.0, Y := 33421.0, Z := 80.0}
+    endroit{Zone := "disque", X := -31699.0, Y := -21744.0, Z := 281.0}
+    endroit{Zone := "disque", X := -39473.0, Y := -36934.0, Z := 67.0}
+    endroit{Zone := "disque", X := 7877.0, Y := -18544.0, Z := 727.0}
+    endroit{Zone := "disque", X := 14045.0, Y := -31398.0, Z := 1241.0}
+    endroit{Zone := "disque", X := 6775.0, Y := -36576.0, Z := 3203.0}
+    endroit{Zone := "disque", X := 34071.0, Y := -33341.0, Z := 309.0}
+    endroit{Zone := "disque", X := 40375.0, Y := -26524.0, Z := 300.0}
+    endroit{Zone := "disque", X := 30246.0, Y := -30640.0, Z := 404.0}
+    endroit{Zone := "disque", X := 39078.0, Y := 10905.0, Z := 742.0}
+    endroit{Zone := "disque", X := 39318.0, Y := -2528.0, Z := 313.0}
+    endroit{Zone := "disque", X := 28658.0, Y := 22935.0, Z := 158.0}
+    endroit{Zone := "disque", X := 21303.0, Y := 24226.0, Z := 160.0}
+    endroit{Zone := "disque", X := 33314.0, Y := 32535.0, Z := 158.0}

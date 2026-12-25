@@ -1,34 +1,229 @@
 # ZombieFortnite
 
-Jeu de survie zombie pour Fortnite (UEFN), seul ou jusqu'à 4 joueurs.
-Le jour on fouille et on construit sa base, la nuit on la défend.
+Jeu de survie zombie pour Fortnite (UEFN), seul ou en équipe jusqu'à 4. Nom provisoire : « La horde apprend ».
+
+Ce fichier explique le jeu, comment il est construit, ce qui a été testé et ce qu'il faut contrôler. Il est écrit pour quelqu'un qui reprend le projet sans rien connaître.
 
 - `main` : versions stables
-- `develop` : travail en cours
+- `develop` : travail en cours. **On travaille ici.**
 
-## Contenu
+## 1. Le principe
 
-- `docs/cahier-des-charges.md` : fonctionnement du jeu
-- `tools/data.py` et `tools/descriptions.py` : tous les objets, leurs crafts et leurs descriptions
-- `site/` : le site « Objets et crafts », généré par `python tools/site_data.py`
-- `tools/equilibre.py` : répartit les technologies, 5 par niveau (demande `ortools`)
-- `tools/verse_data.py` : envoie les niveaux 1 à 17 dans le jeu (`technologies.verse`) et liste ce qui marche déjà
-- `tools/modeles.py` : fabrique nos modèles 3D (murs, stations, objets), à importer dans UEFN (demande `bpy`)
-- `tools/carte_data.py` : les endroits de la carte où un objet peut apparaître (`carte.verse`)
-- `tools/monde.py`, `tools/monde_mesh.py` : génèrent la grande carte (960 x 860 m, 9 régions)
-- `tools/check.py` : vérifie que chaque craft est réalisable à son niveau (`python tools/check.py`)
-- `uefn/` : le projet UEFN (à ouvrir avec `ZombieFortnite.uefnproject`)
-- `uefn/carte.tgz` : les 28 000 objets posés sur la carte. Après un clone, à extraire dans `uefn/Content` avant d'ouvrir le projet : `tar xzf uefn/carte.tgz -C uefn/Content`
+On se réveille dans une banlieue envahie. **Le jour, on fouille, on fabrique et on explore. La nuit, les zombies attaquent la base.** On monte de niveau, on débloque des technologies, on construit des machines, et on avance de zone en zone jusqu'au dernier boss.
 
-## Le code du jeu (`uefn/Content`)
+L'aventure principale vise environ 70 heures. La progression est sauvegardée : on reprend toujours où on s'était arrêté.
 
-- `jeu.verse` : jour et nuit, zombies, objets à ramasser, fabrication, bouclier, affichage
-- `base.verse` : construction sur grille, aperçu, pièges, portes, réparation, sauvegarde de la base
-- `armes.verse` : armes portées, armes de jet, effets (saignement, feu, poison)
-- `menu.verse` : les quatre pages du menu et le broyeur
-- `zombie.verse` : comportement d'un zombie
-- `modeles.verse`, `carte.verse`, `technologies.verse` : données
-- `sauvegarde.verse` : ce qui est gardé pour chaque joueur
+### Ce qui inspire le jeu
 
-Commandes : s'accroupir deux fois ouvre le menu. Pendant la construction, tirer pose, s'accroupir tourne, viser arrête.
-En dehors, viser lance l'arme de jet choisie (sauf avec un arc ou une arbalète en main).
+| Jeu | Ce qu'on lui prend |
+|---|---|
+| **Palworld** | L'arbre de technologies par niveau, l'ordre des déblocages, les recettes, les technologies spéciales, le marchand qui passe à la base |
+| **7 Days to Die** | Le cycle jour et nuit, les grands sièges à date fixe, la base qu'on renforce |
+| **Project Zomboid, DayZ** | Les zombies qui traînent, le bruit qui les attire, les zones trop dangereuses |
+| **Rust** | La base pièce par pièce, du bois au blindé |
+
+La différence avec Palworld : il n'y a pas de créatures. Les machines travaillent toutes seules, d'abord sans courant, puis avec des générateurs et du pétrole raffiné.
+
+### Ce que Théo veut (à respecter)
+
+- Pas un jeu où il faut se parler, pas un jeu lent, pas de mécanique de capture. Il doit être aussi bon seul qu'à 4.
+- Des objets très variés, et autant d'armes qu'on veut.
+- **5 technologies par niveau, du niveau 1 au niveau 80, ni plus ni moins.** Aucune ne coûte 0 point.
+- Les plans ne font pas partie des niveaux : on les trouve sur la carte.
+- Les âges restent cohérents : rien d'électrique avant l'âge de l'électricité.
+- Une technologie spéciale tous les 5 niveaux, qui donne quelque chose de marquant.
+- Des boucliers de plusieurs niveaux, qui se régénèrent après 10 secondes sans être touché.
+- La carte est ouverte partout. Ce sont les zombies qui rendent une zone trop dure.
+- Les zombies apparaissent près du joueur et disparaissent quand il s'éloigne.
+- L'agressivité dépend de la zone et du zombie.
+- La carte doit être grande et bien remplie, jamais vide ni plate.
+
+## 2. Comment ça se joue
+
+### Commandes
+
+- **S'accroupir deux fois** : ouvrir le menu. Deux panneaux près du départ l'ouvrent aussi.
+- **Viser** : lancer l'arme de jet choisie, sauf avec un arc, une arbalète ou une arme à feu en main.
+- **Pendant la construction** : tirer pose, s'accroupir tourne, viser arrête.
+
+Menu : Technos, Craft, Bâtir, Équiper, Sac. D'autres pages s'ouvrent depuis un objet de la base ou un étal : Broyeur, Garage, Voyage, Marchand.
+
+### Le jour et la nuit
+
+- Une journée : 14 minutes de jour et 6 de nuit dans le vrai jeu. **Pour les tests, c'est réglé à 4 min et 1 min 30** (`DureeJour` et `DureeNuit` sur l'appareil `JeuZombie`). À remettre à 840 et 360 avant de publier.
+- **Siège** la 3e nuit, puis toutes les 5 nuits (3, 8, 13, 18...). Repoussé : coffre et expérience. Perdu (tous les joueurs sont morts dans la nuit) : un tiers des matériaux disparaît, sauf avec un coffre blindé.
+- **Nuit rouge** : 18 % de chances à partir du jour 4, hors siège. Plus de zombies, butin doublé.
+- **Migration** : certains jours, 9 zombies traversent la zone.
+
+### La carte
+
+960 m sur 860 m, soit environ un sixième de la carte Battle Royale. La base est au centre, en (0, 0).
+
+| Zone | Niveau des zombies | Humeur | Boss | Invention nécessaire |
+|---|---|---|---|---|
+| Banlieue | 0 | 0,6 plutôt calmes | Le Livreur | Baliste géante |
+| Campagne | 6 | 0,7 plutôt calmes | | |
+| Grande forêt | 10 | 0,85 nerveux | | |
+| Centre-ville | 16 | 1,0 nerveux | La Chorale | Grappin |
+| Marais | 24 | 1,1 nerveux | Le Noyé | Hydroglisseur |
+| Port industriel | 34 | 1,2 agressifs | Le Ferrailleur | Aimant géant |
+| Montagne gelée | 46 | 1,3 agressifs | L'Avalanche | Foreuse chauffante |
+| Zone militaire | 58 | 1,5 enragés | Le Général | Canon à impulsion |
+| Zone contaminée | 70 | 1,8 enragés | Le Premier | Purificateur d'air |
+
+- Il fait froid à la montagne et l'air est toxique en zone contaminée : sans protection, on perd de la vie.
+- **Un boss se soigne plus vite qu'on ne le blesse** tant que son invention n'est pas construite dans la base ou dans le sac d'un joueur. Le plan de l'invention est caché dans sa zone.
+- Sur la carte : 63 coffres (un sur trois demande des crochets), 16 plans, 32 repaires, 25 disques durs, 12 rescapés.
+
+### Les zombies
+
+23 sortes, avec des skins Fortnite. Leur liste est `Especes` dans `monde.verse`.
+
+- **Force :** vie et dégâts montent avec le niveau de la zone et le numéro du jour. Un joueur qui a plus de 5 niveaux de retard sur la zone prend 6 % de dégâts en plus par niveau d'écart, et les zombies ont 5 % de vie en plus par niveau.
+- **Agressivité = caractère du zombie × humeur de la zone** (plus 0,4 la nuit). Elle change la distance de vue, la vitesse, le temps entre deux coups (de 1,7 s à 0,6 s), et l'appel des voisins. Sous 0,7, le zombie hésite.
+- **Blessé, tout zombie se retourne** pendant 20 secondes.
+- **Épouvantail et alligator** restent immobiles et attaquent à moins de 9 m.
+- **Porteur :** 3 % des zombies de jour. Il brille en bleu, s'enfuit et donne 1 point de technologie.
+- **Nombre :** 6 le jour autour de chaque joueur (plus en zone dangereuse), davantage la nuit, **32 au maximum en tout**. Ils apparaissent entre 25 et 62 m, plutôt dans le dos. Le jour, ils disparaissent à 85 m ; la nuit, à 140 m ; jamais pendant un siège.
+- **La horde apprend :** après un siège, elle retient la défense qui a le plus tué (pièges, tourelles, feu, explosions ou armes) et s'en protège aux sièges suivants. Deux souvenirs à la fois.
+
+### Progression
+
+- **Expérience :** 20 + 10 × niveau pour passer au suivant, jusqu'au niveau 80.
+- **Points de technologie :** 6 au départ, puis 6 à 25 par niveau. Les Porteurs et les disques durs en donnent en plus.
+- **Points spéciaux :** 1 par repaire vidé, 5 par premier boss, puis 1. Ils paient les 16 technologies spéciales (76 points en tout).
+- **8 âges :** pierre (1), fer (10), poudre (23), électricité (28), acier (35), pétrole (47), militaire (60), futur (70).
+- **21 plans** se trouvent ou se gagnent. Ils n'ont pas de niveau.
+
+### La base
+
+- Grille de cases de 4 m, étages de 3,2 m, 350 pièces au maximum. Murs en bois, pierre, métal, acier et blindé.
+- Les machines produisent toutes seules, chaque minute.
+- **Courant :** les générateurs produisent, les machines et tourelles consomment. S'il en manque, tout ce qui est électrique s'arrête.
+- **Rescapés :** ils viennent s'il y a un lit, et donnent un bonus selon leur métier (fermier, médecin, forgeron, garde...).
+- **Marchands :** un par jour à partir du jour 2. Gaspard (métal), Mona (bois, tissu, nourriture), Viktor (électronique, chimie). Ils viennent à pied, installent un étal, repartent avant la nuit. On paie en pièces, laissées par les zombies et les coffres. On peut aussi leur vendre.
+
+En équipe, tout le monde joue dans la base du premier joueur arrivé (l'hôte). Chacun garde son niveau, ses armes et son butin.
+
+## 3. Comment c'est construit
+
+### Les dossiers
+
+- `docs/cahier-des-charges.md` : la vision complète. **Elle va plus loin que le jeu actuel**, voir la partie 5.
+- `site/` : le site « Objets et crafts », où Théo relit tous les objets. Généré par `python tools/site_data.py`.
+- `tools/` : les données et les générateurs, en Python.
+- `uefn/` : le projet UEFN (`ZombieFortnite.uefnproject`).
+- `uefn/carte.tgz` : les 28 000 objets posés sur la carte. **Après un clone, à extraire avant d'ouvrir le projet :** `tar xzf uefn/carte.tgz -C uefn/Content`. Il faut aussi Git LFS.
+
+### Le code du jeu (`uefn/Content`)
+
+| Fichier | Rôle |
+|---|---|
+| `jeu.verse` | Appareil principal `jeu_zombie_device` : démarrage, jour et nuit, apparition des zombies, ramassage, fabrication, bouclier, affichage |
+| `monde.verse` | Zones, sortes de zombies, boss, sièges, coffres, plans, rescapés, véhicules, marchands |
+| `horde.verse` | La horde qui apprend, nuits rouges, migrations, Porteur, repaires, disques durs |
+| `zombie.verse` | Le comportement d'un zombie (et des marchands, avec `Etape`) |
+| `combat.verse` | Effets, explosions, tourelles, courant, froid et air toxique, repas |
+| `armes.verse` | Armes Fortnite portées, armes de jet, dégâts en plus |
+| `base.verse` | Construction, pièges, portes, sauvegarde de la base |
+| `menu.verse` | Toutes les pages du menu |
+| `sauvegarde.verse` | Ce qui est gardé pour chaque joueur, niveaux et points |
+| `editeur.verse` | Le seul fichier qui utilise les anciens axes X, Y, Z |
+| `technologies.verse`, `donnees.verse`, `carte.verse` | **Générés, ne pas modifier à la main** |
+| `modeles.verse` | Relie chaque objet à son modèle 3D |
+
+### Les données
+
+| Pour changer | Modifier | Puis lancer |
+|---|---|---|
+| Un objet, une recette, un niveau | `tools/data.py`, `tools/descriptions.py` | `check.py`, `verse_data.py`, `site_data.py` |
+| Dégâts, tourelles, pièges, machines, véhicules, marchands | `tools/jeu_data.py` | `verse_data.py`, `site_data.py` |
+| Points d'apparition, repaires, disques, coffres | `tools/carte_data.py` | `carte_data.py /tmp/monde` (après `monde.py /tmp/monde`) |
+| La carte elle-même | `tools/monde.py`, `tools/monde_mesh.py` | puis tout réimporter dans UEFN |
+| Un modèle 3D | `tools/modeles.py`, `tools/modeles_plus.py` | `modeles.py <dossier> <nom>` (demande `bpy`) |
+
+`tools/equilibre.py` répartit les technologies, 5 par niveau (demande `ortools`).
+
+### Les appareils dans l'éditeur
+
+Dossier `Appareils`, rangés sous la carte. Tous sont reliés à `JeuZombie` :
+
+- `Generateurs` : 23 générateurs de PNJ, **dans le même ordre que `Especes`** (0 à 10 normaux, 11 à 17 boss, 18 à 22 ajoutés après).
+- `Marchands` : 3 générateurs, dans l'ordre de `LesMarchands`.
+- `Survivants` : 12 personnages, dans l'ordre de `Rescapes`.
+- 19 appareils de véhicules, et `Rapide` pour les accélérations.
+
+Les personnages sont dans `Personnages/NPC_*`. Pour changer la définition d'un générateur, passer par le composant `NPCCharacterDefinitionComponent` : l'option classique refuse la valeur.
+
+### Pièges connus
+
+- **Axes :** Left = −Y de l'éditeur, Forward = X, Up = Z.
+- **Un calcul trop long arrête le jeu** (`ErrRuntime_InfiniteLoop`). Découper avec `Sleep(0.0)`.
+- Dans un `if`, une condition qui échoue annule les écritures faites juste avant. `EcrireSauvegarde` doit être seul dans son `if`.
+- Un nouveau fichier `.verse` copié à la main peut ne pas être vu : le créer depuis l'éditeur.
+- Après un changement de terrain, il faut arrêter et relancer la session, sinon les zombies n'ont pas de chemins.
+- Une entité dont la racine est vide n'affiche pas ses enfants.
+- Une fois le jeu publié, on ne peut plus retirer un champ de `sauvegarde_joueur`, seulement en ajouter.
+- Certains skins sont refusés par Epic dans ce projet. Il faut vérifier que la valeur a bien été prise.
+- L'option « Persistance : session d'édition » est sur `ImportForkChain`, pour essayer de garder la sauvegarde entre deux sessions. **Pas confirmé.** Avant, elle repartait de zéro à chaque nouvelle session.
+
+## 4. Ce qui est vérifié, et ce qu'il faut contrôler
+
+État au 25 décembre 2026. Tout compile sans erreur.
+
+### Vu en jeu
+
+- Niveaux 1 à 17 : ramassage, fabrication, construction, sauvegarde de la base (sur l'ancienne petite carte).
+- La nouvelle carte se charge. Mémoire : 248 Mo sur 315.
+- On peut aller dans les 9 zones. Les zombies y apparaissent, disparaissent quand on s'éloigne, et sont plus forts selon la zone.
+- La version complète démarre, avec les repaires, les disques durs et la horde qui apprend.
+- Test automatique au niveau 80 : 121 machines et défenses posées, toutes utilisées une fois sans erreur ; 308 recettes fabriquées ; 94 armes sur 95 arrivent dans l'inventaire.
+- Gaspard et Mona viennent, l'étal s'installe, l'achat et la vente fonctionnent, le marchand repart.
+
+### Écrit, mais jamais vu en jeu
+
+**À contrôler en premier :**
+
+1. **L'arbalète à acide** (niveau 40) : la seule recette que le test n'a pas pu fabriquer. Elle demande une arbalète dans le sac, vérifier si c'est seulement ça.
+2. **Les niveaux 18 à 80, manette ou souris en main :** les armes tirent et font les bons dégâts, leurs munitions se rechargent, chaque machine fait ce que dit sa description. Le test vérifie que les objets existent, pas qu'ils sont utiles ou agréables. Les murs et sols en métal, acier et blindé n'ont pas été posés.
+3. **Les 7 boss :** apparition, point faible, onde de choc, renforts, récompense.
+4. **Un siège complet**, gagné puis perdu, et ce que la horde retient.
+5. **Les véhicules :** ils sortent devant le garage, dans le bon sens. Vérifier que rien n'apparaît sous la carte.
+6. **Le courant et les tourelles** quand il en manque.
+
+**Ensuite :**
+
+7. L'agressivité : un employé en banlieue doit être mou, un irradié en zone contaminée doit foncer.
+8. Épouvantail et alligator immobiles, Porteur qui fuit et brille.
+9. Repaires, disques durs, nuits rouges, migrations.
+10. Rescapés : lits, installation dans la base, gardes qui tirent.
+11. Téléporteur, canon à joueurs, réacteur dorsal, bottes à ressort, parachute, cape optique.
+12. Froid, air toxique, repas, antidote, broyeur.
+13. **Le jeu à 2, 3 et 4 joueurs**, jamais essayé.
+14. **La fluidité**, surtout sur console et mobile. Le nombre d'images par seconde n'a pas été mesuré.
+15. L'équilibre : vitesse de montée de niveau, prix des marchands, difficulté par zone.
+
+### Défauts déjà repérés
+
+- 14 morceaux de sol dépassent 30 000 points : UEFN affiche un avertissement. À alléger avant de publier.
+- Deux sortes de pièces ont le même rôle dans le code selon leur âge : `ToutesPieces` (niveaux 1 à 17, écrites à la main dans `base.verse`) et `PiecesNouvelles` (générées).
+- Un marchand peut se coincer en route. Au bout de 40 secondes, il est placé à son étal.
+- Les couleurs de deux eaux se touchent entre le marais et le lac, et des rectangles clairs se voient dans les collines depuis la zone militaire.
+- La planche de surf et le caddie sont des véhicules Fortnite : leur comportement est à regarder.
+- Une arme qu'on tient garde l'apparence de l'arme Fortnite utilisée, pas la nôtre.
+
+### Lancer le test automatique
+
+1. Copier `tools/essai_exemple.verse` dans le projet sous le nom `essai.verse`.
+2. Dans `jeu.verse`, juste avant l'appel à `BoucleJourNuit()` à la fin de `OnBegin`, ajouter `spawn { essai{Jeu := Self}.Faire() }`.
+3. Compiler, lancer la session, lire les lignes `ESSAI4` du journal : `RATE` montre une recette qui n'a rien ajouté au sac (normal pour les repas, bandages et potions Fortnite, donnés directement, et pour la balle grossière, chargée dans l'arme), `vides` les armes qui n'arrivent pas en main.
+4. **Le test remplace la sauvegarde du joueur, puis la remet à la fin.** S'il est coupé au milieu, elle est perdue.
+5. Retirer les deux ajouts ensuite.
+
+## 5. Prévu dans le cahier des charges, pas encore fait
+
+- Les 5 qualités d'équipement (commune à légendaire) et la fusion de technologies
+- Les bunkers, les points de caractéristiques, la deuxième et la troisième base
+- Le brouillard, l'orage et l'Imitateur
+- Les paliers de difficulté après le niveau 80 et le défi de la semaine
+- Le sac qui reste sur place quand on meurt, et la sirène avant la nuit

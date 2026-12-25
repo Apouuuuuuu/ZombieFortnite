@@ -12,7 +12,7 @@ piece_sauvee := struct<persistable>:
 
 # Une fois le jeu publié, on ne peut plus supprimer un champ : on en ajoute seulement.
 sauvegarde_joueur := class<final><persistable>:
-    Version:int = 5
+    Version:int = 6
     # Anciens compteurs du premier test, repris dans Objets.
     ClesUsb:int = 0
     CartesMeres:int = 0
@@ -31,6 +31,11 @@ sauvegarde_joueur := class<final><persistable>:
     # Effet du laboratoire en service, et ce que les chaînes refabriquent toutes seules.
     EffetArme:string = ""
     EnBoucle:[]string = array{}
+    # Points trouvés dans le monde, en plus de ceux des niveaux : technologie et spéciaux.
+    PointsTrouves:int = 0
+    PointsSpeciaux:int = 0
+    # Ce que la horde a appris de cette base.
+    Adaptations:[]string = array{}
 
 var Sauvegardes:weak_map(player, sauvegarde_joueur) = map{}
 
@@ -63,6 +68,9 @@ Reprendre<constructor>(S:sauvegarde_joueur)<transacts> := sauvegarde_joueur:
     FlecheSpeciale := S.FlecheSpeciale
     EffetArme := S.EffetArme
     EnBoucle := S.EnBoucle
+    PointsTrouves := S.PointsTrouves
+    PointsSpeciaux := S.PointsSpeciaux
+    Adaptations := S.Adaptations
 
 Copie(S:sauvegarde_joueur, ?Objets:[string]int)<transacts>:sauvegarde_joueur =
     sauvegarde_joueur{Objets := Objets, Reprendre<constructor>(S)}
@@ -95,6 +103,12 @@ AvecEffet(S:sauvegarde_joueur, Id:string)<transacts>:sauvegarde_joueur =
 
 AvecBoucle(S:sauvegarde_joueur, Liste:[]string)<transacts>:sauvegarde_joueur =
     sauvegarde_joueur{EnBoucle := Liste, Reprendre<constructor>(S)}
+
+AvecPoints(S:sauvegarde_joueur, Technologie:int, Speciaux:int)<transacts>:sauvegarde_joueur =
+    sauvegarde_joueur{PointsTrouves := S.PointsTrouves + Technologie, PointsSpeciaux := S.PointsSpeciaux + Speciaux, Reprendre<constructor>(S)}
+
+AvecAdaptations(S:sauvegarde_joueur, Liste:[]string)<transacts>:sauvegarde_joueur =
+    sauvegarde_joueur{Adaptations := Liste, Reprendre<constructor>(S)}
 
 Combien(S:sauvegarde_joueur, Id:string)<transacts>:int =
     if (N := S.Objets[Id]) then N else 0
@@ -142,7 +156,14 @@ XpManquante(Xp:int)<transacts>:int =
 
 # Les points gagnés avec les niveaux, moins ceux déjà dépensés.
 PointsRestants(S:sauvegarde_joueur)<transacts>:int =
-    var Points:int = PointsDepart + (NiveauDe(S.Xp) - 1) * PointsParNiveau
-    for (T : ToutesTechnos, Connait[S, T.Id]):
+    var Points:int = PointsDepart + (NiveauDe(S.Xp) - 1) * PointsParNiveau + S.PointsTrouves
+    for (T : ToutesTechnos, not T.Special?, Connait[S, T.Id]):
+        set Points -= T.Points
+    Points
+
+# Les points spéciaux viennent des repaires et des boss.
+SpeciauxRestants(S:sauvegarde_joueur)<transacts>:int =
+    var Points:int = S.PointsSpeciaux
+    for (T : ToutesTechnos, T.Special?, Connait[S, T.Id]):
         set Points -= T.Points
     Points

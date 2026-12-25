@@ -50,17 +50,19 @@ menu_joueur := class:
         Sac := LireSauvegarde(Joueur)
         Niveau := NiveauDe(Sac.Xp)
         Points := PointsRestants(Sac)
-        var Cases:[]canvas_slot = Cadre("Technologies du niveau {Numero}", "Tu es niveau {Niveau}. Points à dépenser : {Points}")
+        var Cases:[]canvas_slot = Cadre("Technologies du niveau {Numero}", "Tu es niveau {Niveau}. Points à dépenser : {Points}, points spéciaux : {SpeciauxRestants(Sac)}")
         Liste := for (T : ToutesTechnos, T.Niveau = Numero) do T
         for (I -> T : Liste):
             var Actif:logic = false
+            Bourse := if (T.Special?) then SpeciauxRestants(Sac) else Points
+            Genre := if (T.Special?) then " spécial" else ""
             Bouton := 
                 if (Connait[Sac, T.Id]) then "Débloqué"
                 else if (not T.Pret?) then "Bientôt"
                 else if (T.Niveau > Niveau) then "Niveau {T.Niveau}"
-                else if (Points < T.Points) then "Coûte {T.Points}"
-                else "Débloquer ({T.Points})"
-            if (not Connait[Sac, T.Id], T.Pret?, T.Niveau <= Niveau, Points >= T.Points):
+                else if (Bourse < T.Points) then "Coûte {T.Points}{Genre}"
+                else "Débloquer : {T.Points}{Genre}"
+            if (not Connait[Sac, T.Id], T.Pret?, T.Niveau <= Niveau, Bourse >= T.Points):
                 set Actif = true
             set Cases += Ligne(I, T.Nom, "{if (GenreDe[T.Id]) then "Se pose dans la base, coûte" else if (Jeu.EstDesMurs[T.Id]) then "Sols, murs, fenêtres, escaliers. Chaque morceau coûte" else "Se fabrique avec"} {TexteCout(T.Cout)}", Bouton, Actif, clic{Menu := Self, Action := action_menu.Debloquer, Id := T.Id})
         set Cases += Pied(if (Numero > 1) then true else false, if (Numero < NiveauMax) then true else false, "Niveau précédent", "Niveau suivant")

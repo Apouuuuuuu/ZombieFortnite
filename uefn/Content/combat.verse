@@ -47,21 +47,24 @@ combat := class:
 
     Appliquer(Zombie:agent, Effet:string, Force:float, Auteur:?player):void =
         case (Effet):
-            "feu" => Lent(Zombie, Force * 0.25, 4, Auteur)
-            "saigne" => Lent(Zombie, Force * 0.15, 5, Auteur)
-            "acide" => Lent(Zombie, Force * 0.2, 8, Auteur)
-            "toxique" => Lent(Zombie, Force * 0.2, 10, Auteur)
+            "feu" => Lent(Zombie, Force * 0.25, 4, "feu", Auteur)
+            "saigne" => Lent(Zombie, Force * 0.15, 5, Jeu.Cause, Auteur)
+            "acide" => Lent(Zombie, Force * 0.2, 8, "acide", Auteur)
+            "toxique" => Lent(Zombie, Force * 0.2, 10, "toxique", Auteur)
             "froid" => Ralentir(Zombie, 4.0)
             "electrique" => Jeu.Bloquer(Zombie, 1.2)
             _ => {}
 
-    Lent(Zombie:agent, Degats:float, Fois:int, Auteur:?player):void =
-        spawn { Ronger(Zombie, Max(1.0, Degats), Fois, Auteur) }
+    Lent(Zombie:agent, Degats:float, Fois:int, Cause:string, Auteur:?player):void =
+        spawn { Ronger(Zombie, Max(1.0, Degats), Fois, Cause, Auteur) }
 
-    Ronger(Zombie:agent, Degats:float, Fois:int, Auteur:?player)<suspends>:void =
+    Ronger(Zombie:agent, Degats:float, Fois:int, Cause:string, Auteur:?player)<suspends>:void =
         for (N := 1..Fois):
             Sleep(1.0)
+            Avant := Jeu.Cause
+            set Jeu.Cause = Cause
             Jeu.Blesser(Zombie, Degats, Auteur)
+            set Jeu.Cause = Avant
 
     Ralentir(Zombie:agent, Secondes:float):void =
         if (Comportement := zombie_comportement[Zombie.GetNPCBehavior[]]):
@@ -83,6 +86,8 @@ combat := class:
         Taille := Rayon / 160.0
         Boum.SetGlobalTransform(transform{Translation := Centre, Scale := vector3{Left := Taille, Up := Taille, Forward := Taille}})
         spawn { Disparaitre(Boum, 0.22) }
+        Avant := Jeu.Cause
+        set Jeu.Cause = "explosion"
         for (Zombie : Jeu.Horde, Corps := Zombie.GetFortCharacter[], Corps.IsActive[]):
             Loin := Distance(Corps.GetGlobalViewTransform().Translation, Centre)
             if (Loin < Rayon + 60.0):
@@ -90,6 +95,7 @@ combat := class:
                 if (Bloque > 0.0):
                     Jeu.Bloquer(Zombie, Bloque)
                 Appliquer(Zombie, Effet, Degats, Auteur)
+        set Jeu.Cause = Avant
 
     Disparaitre(Objet:entity, Secondes:float)<suspends>:void =
         Sleep(Secondes)
@@ -168,15 +174,20 @@ combat := class:
             Sleep(0.25)
             if (Jeu.Horde.Length > 0):
                 Maintenant := GetSimulationElapsedTime()
-                for (P : Jeu.Base().Pieces, T := P.Tourelle?, Maintenant - P.DernierTir >= T.Delai):
+                # Une horde qui brouille les tourelles les fait tirer deux fois moins souvent.
+                Lenteur := if (Jeu.HordeVivante().Connue["tourelle"]) then 2.0 else 1.0
+                set Jeu.Cause = "tourelle"
+                for (P : Jeu.Base().Pieces, T := P.Tourelle?, Maintenant - P.DernierTir >= T.Delai * Lenteur):
                     if (Allume? or not DemandeDuCourant[T.Id]):
                         TirerAvec(P, T, Maintenant)
+                set Jeu.Cause = "arme"
 
     DemandeDuCourant(Id:string)<transacts><decides>:void =
         CourantDe[Id] < 0
 
     TirerAvec(P:piece_vivante, T:tourelle, Maintenant:float):void =
         Bouche := P.Position + vector3{Left := 0.0, Up := T.Hauteur, Forward := 0.0}
+        set Jeu.Cause = if (T.Effet = "feu") then "feu" else if (T.Effet = "electrique") then "electricite" else "tourelle"
         if (Cible := PlusProcheZombie[Bouche, T.Portee]):
             if (T.Munition <> "", P.Balles <= 0, Jeu.Base().Nombre("armurerie") > 0):
                 Recharger(P, T)

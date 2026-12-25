@@ -11,6 +11,8 @@ techno := struct<computes>:
     # Faux : prévu, mais pas encore dans le jeu.
     Pret:logic
     Cout:[]ingredient
+    # Payée en points spéciaux : ceux des repaires et des boss.
+    Special:logic = false
 
 NiveauMax:int = 80
 PointsDepart:int = 6
@@ -42,7 +44,7 @@ ToutesTechnos:[]techno = array:
     techno{Niveau := 5, Points := 1, Id := "massue_en_os", Nom := "Massue en os", Station := "etabli", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 10}, ingredient{Id := "os", Nombre := 6}}}
     techno{Niveau := 5, Points := 1, Id := "hachette_de_lancer", Nom := "Hachette de lancer", Station := "etabli", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 3}, ingredient{Id := "pierre", Nombre := 4}, ingredient{Id := "corde", Nombre := 1}}}
     techno{Niveau := 5, Points := 2, Id := "bouclier_de_cuir", Nom := "Bouclier de cuir", Station := "etabli", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "cuir", Nombre := 10}, ingredient{Id := "fibre", Nombre := 10}, ingredient{Id := "os", Nombre := 5}}}
-    techno{Niveau := 5, Points := 1, Id := "boomerang", Nom := "Boomerang", Station := "etabli", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 10}, ingredient{Id := "os", Nombre := 4}}}
+    techno{Niveau := 5, Points := 1, Id := "boomerang", Nom := "Boomerang", Station := "etabli", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 10}, ingredient{Id := "os", Nombre := 4}}, Special := true}
     techno{Niveau := 6, Points := 1, Id := "torche_murale", Nom := "Torche murale", Station := "etabli", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 5}, ingredient{Id := "pierre", Nombre := 2}}}
     techno{Niveau := 6, Points := 2, Id := "sarbacane", Nom := "Sarbacane", Station := "etabli", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 10}, ingredient{Id := "fibre", Nombre := 5}}}
     techno{Niveau := 6, Points := 1, Id := "javelot", Nom := "Javelot", Station := "etabli", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 8}, ingredient{Id := "os", Nombre := 2}}}
@@ -56,7 +58,7 @@ ToutesTechnos:[]techno = array:
     techno{Niveau := 8, Points := 2, Id := "collecteur_d_eau", Nom := "Collecteur d'eau", Station := "etabli", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 20}, ingredient{Id := "cuir", Nombre := 4}, ingredient{Id := "corde", Nombre := 3}}}
     techno{Niveau := 8, Points := 1, Id := "sacs_de_sable", Nom := "Sacs de sable", Station := "etabli", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "pierre", Nombre := 10}, ingredient{Id := "tissu", Nombre := 4}}}
     techno{Niveau := 8, Points := 2, Id := "lance_en_os", Nom := "Lance en os", Station := "etabli", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 15}, ingredient{Id := "os", Nombre := 8}, ingredient{Id := "corde", Nombre := 2}}}
-    techno{Niveau := 8, Points := 2, Id := "radeau", Nom := "Radeau", Station := "etabli", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 40}, ingredient{Id := "corde", Nombre := 6}}}
+    techno{Niveau := 8, Points := 2, Id := "planche_de_surf", Nom := "Planche de surf", Station := "etabli", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 40}, ingredient{Id := "corde", Nombre := 6}}}
     techno{Niveau := 8, Points := 1, Id := "fleche_enflammee", Nom := "Flèche enflammée", Station := "etabli", Quantite := 10, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 2}, ingredient{Id := "pierre", Nombre := 2}, ingredient{Id := "charbon", Nombre := 1}}}
     techno{Niveau := 9, Points := 1, Id := "cloche_d_alarme", Nom := "Cloche d'alarme", Station := "etabli", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 10}, ingredient{Id := "pierre", Nombre := 5}, ingredient{Id := "corde", Nombre := 2}}}
     techno{Niveau := 9, Points := 1, Id := "barricade_en_bois", Nom := "Barricade en bois", Station := "etabli", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 10}}}
@@ -68,7 +70,7 @@ ToutesTechnos:[]techno = array:
     techno{Niveau := 10, Points := 1, Id := "petit_sac", Nom := "Petit sac", Station := "etabli", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 5}, ingredient{Id := "fibre", Nombre := 10}, ingredient{Id := "cuir", Nombre := 3}}}
     techno{Niveau := 10, Points := 1, Id := "charrette", Nom := "Charrette", Station := "etabli", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 40}, ingredient{Id := "corde", Nombre := 5}, ingredient{Id := "os", Nombre := 5}}}
     techno{Niveau := 10, Points := 1, Id := "lingot_de_fer", Nom := "Lingot de fer", Station := "forge", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "ferraille", Nombre := 2}}}
-    techno{Niveau := 10, Points := 1, Id := "cor_de_guerre", Nom := "Cor de guerre", Station := "etabli", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "os", Nombre := 10}, ingredient{Id := "cuir", Nombre := 5}, ingredient{Id := "corde", Nombre := 2}}}
+    techno{Niveau := 10, Points := 1, Id := "cor_de_guerre", Nom := "Cor de guerre", Station := "etabli", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "os", Nombre := 10}, ingredient{Id := "cuir", Nombre := 5}, ingredient{Id := "corde", Nombre := 2}}, Special := true}
     techno{Niveau := 11, Points := 3, Id := "etabli_renforce", Nom := "Établi renforcé", Station := "etabli", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 20}, ingredient{Id := "clou", Nombre := 10}, ingredient{Id := "lingot_de_fer", Nombre := 8}}}
     techno{Niveau := 11, Points := 1, Id := "batte_cloutee", Nom := "Batte cloutée", Station := "etabli", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 30}, ingredient{Id := "clou", Nombre := 5}}}
     techno{Niveau := 11, Points := 2, Id := "pioche_en_fer", Nom := "Pioche en fer", Station := "etabli_renforce", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 20}, ingredient{Id := "lingot_de_fer", Nombre := 15}}}
@@ -83,7 +85,7 @@ ToutesTechnos:[]techno = array:
     techno{Niveau := 13, Points := 2, Id := "tour_de_guet", Nom := "Tour de guet", Station := "etabli_renforce", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 60}, ingredient{Id := "clou", Nombre := 20}, ingredient{Id := "corde", Nombre := 3}}}
     techno{Niveau := 13, Points := 2, Id := "machette", Nom := "Machette", Station := "etabli_renforce", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 20}, ingredient{Id := "lingot_de_fer", Nombre := 5}, ingredient{Id := "pierre", Nombre := 5}}}
     techno{Niveau := 13, Points := 1, Id := "antidote", Nom := "Antidote", Station := "table_de_soins", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "legume", Nombre := 2}, ingredient{Id := "acide", Nombre := 1}}}
-    techno{Niveau := 13, Points := 2, Id := "velo", Nom := "Vélo", Station := "etabli", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "roue", Nombre := 2}, ingredient{Id := "tuyau", Nombre := 5}, ingredient{Id := "corde", Nombre := 2}}}
+    techno{Niveau := 13, Points := 2, Id := "caddie", Nom := "Caddie", Station := "etabli", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "roue", Nombre := 2}, ingredient{Id := "tuyau", Nombre := 5}, ingredient{Id := "corde", Nombre := 2}}}
     techno{Niveau := 14, Points := 2, Id := "coffre_en_metal", Nom := "Coffre en métal", Station := "etabli_renforce", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 10}, ingredient{Id := "lingot_de_fer", Nombre := 5}}}
     techno{Niveau := 14, Points := 1, Id := "piege_a_ours", Nom := "Piège à ours", Station := "etabli", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_de_fer", Nombre := 5}, ingredient{Id := "ressort", Nombre := 1}}}
     techno{Niveau := 14, Points := 2, Id := "arbalete", Nom := "Arbalète", Station := "etabli_renforce", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 50}, ingredient{Id := "pierre", Nombre := 40}, ingredient{Id := "lingot_de_fer", Nombre := 10}, ingredient{Id := "clou", Nombre := 2}}}
@@ -94,7 +96,7 @@ ToutesTechnos:[]techno = array:
     techno{Niveau := 15, Points := 2, Id := "arc_triple", Nom := "Arc triple", Station := "etabli", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 40}, ingredient{Id := "fibre", Nombre := 20}, ingredient{Id := "lingot_de_fer", Nombre := 5}}}
     techno{Niveau := 15, Points := 1, Id := "boussole", Nom := "Boussole", Station := "etabli_renforce", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_de_fer", Nombre := 2}, ingredient{Id := "verre", Nombre := 1}}}
     techno{Niveau := 15, Points := 1, Id := "engrenage", Nom := "Engrenage", Station := "forge", Quantite := 2, Pret := true, Cout := array{ingredient{Id := "lingot_de_fer", Nombre := 2}}}
-    techno{Niveau := 15, Points := 2, Id := "bottes_a_ressort", Nom := "Bottes à ressort", Station := "etabli_renforce", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "cuir", Nombre := 10}, ingredient{Id := "ressort", Nombre := 6}, ingredient{Id := "lingot_de_fer", Nombre := 5}}}
+    techno{Niveau := 15, Points := 2, Id := "bottes_a_ressort", Nom := "Bottes à ressort", Station := "etabli_renforce", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "cuir", Nombre := 10}, ingredient{Id := "ressort", Nombre := 6}, ingredient{Id := "lingot_de_fer", Nombre := 5}}, Special := true}
     techno{Niveau := 16, Points := 1, Id := "socle_a_trophee", Nom := "Socle à trophée", Station := "etabli", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 20}, ingredient{Id := "lingot_de_fer", Nombre := 5}}}
     techno{Niveau := 16, Points := 2, Id := "filet_tombant", Nom := "Filet tombant", Station := "etabli_renforce", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "corde", Nombre := 10}, ingredient{Id := "bois", Nombre := 10}, ingredient{Id := "clou", Nombre := 5}}}
     techno{Niveau := 16, Points := 2, Id := "lance_en_metal", Nom := "Lance en métal", Station := "etabli_renforce", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 27}, ingredient{Id := "lingot_de_fer", Nombre := 10}}}
@@ -120,7 +122,7 @@ ToutesTechnos:[]techno = array:
     techno{Niveau := 20, Points := 1, Id := "ragout", Nom := "Ragoût", Station := "marmite", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "legume", Nombre := 3}, ingredient{Id := "conserve", Nombre := 1}, ingredient{Id := "eau", Nombre := 1}}}
     techno{Niveau := 20, Points := 2, Id := "canon", Nom := "Canon", Station := "etabli", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "tuyau", Nombre := 2}, ingredient{Id := "lingot_de_fer", Nombre := 4}, ingredient{Id := "ressort", Nombre := 1}}}
     techno{Niveau := 20, Points := 2, Id := "poudre", Nom := "Poudre", Station := "etabli_renforce", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "charbon", Nombre := 2}, ingredient{Id := "soufre", Nombre := 1}}}
-    techno{Niveau := 20, Points := 2, Id := "canon_a_joueurs", Nom := "Canon à joueurs", Station := "atelier_d_armes", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "canon", Nombre := 2}, ingredient{Id := "lingot_de_fer", Nombre := 40}, ingredient{Id := "poudre", Nombre := 10}}}
+    techno{Niveau := 20, Points := 2, Id := "canon_a_joueurs", Nom := "Canon à joueurs", Station := "atelier_d_armes", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "canon", Nombre := 2}, ingredient{Id := "lingot_de_fer", Nombre := 40}, ingredient{Id := "poudre", Nombre := 10}}, Special := true}
     techno{Niveau := 21, Points := 1, Id := "table_de_cartes", Nom := "Table de cartes", Station := "etabli_renforce", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "planche", Nombre := 10}, ingredient{Id := "clou", Nombre := 5}, ingredient{Id := "tissu", Nombre := 3}}}
     techno{Niveau := 21, Points := 2, Id := "chaudron_d_huile", Nom := "Chaudron d'huile", Station := "etabli_renforce", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_de_fer", Nombre := 15}, ingredient{Id := "huile", Nombre := 5}, ingredient{Id := "bois", Nombre := 10}}}
     techno{Niveau := 21, Points := 2, Id := "porte_en_pierre", Nom := "Porte en pierre", Station := "etabli_renforce", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "pierre", Nombre := 10}, ingredient{Id := "ciment", Nombre := 1}}}
@@ -145,7 +147,7 @@ ToutesTechnos:[]techno = array:
     techno{Niveau := 25, Points := 1, Id := "fumigene", Nom := "Fumigène", Station := "etabli_renforce", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "charbon", Nombre := 2}, ingredient{Id := "soufre", Nombre := 1}, ingredient{Id := "tissu", Nombre := 1}}}
     techno{Niveau := 25, Points := 2, Id := "grenade", Nom := "Grenade", Station := "atelier_d_armes", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "pierre", Nombre := 10}, ingredient{Id := "poudre", Nombre := 1}}}
     techno{Niveau := 25, Points := 3, Id := "quad", Nom := "Quad", Station := "garage", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "roue", Nombre := 4}, ingredient{Id := "chassis_leger", Nombre := 1}, ingredient{Id := "moteur_simple", Nombre := 1}, ingredient{Id := "lingot_de_fer", Nombre := 20}}}
-    techno{Niveau := 25, Points := 3, Id := "etui_supplementaire", Nom := "Étui supplémentaire", Station := "etabli_renforce", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "cuir", Nombre := 20}, ingredient{Id := "tissu", Nombre := 10}, ingredient{Id := "lingot_de_fer", Nombre := 5}}}
+    techno{Niveau := 25, Points := 3, Id := "etui_supplementaire", Nom := "Étui supplémentaire", Station := "etabli_renforce", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "cuir", Nombre := 20}, ingredient{Id := "tissu", Nombre := 10}, ingredient{Id := "lingot_de_fer", Nombre := 5}}, Special := true}
     techno{Niveau := 25, Points := 2, Id := "renforcee", Nom := "Tenue renforcée", Station := "etabli_renforce", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_de_fer", Nombre := 80}, ingredient{Id := "cuir", Nombre := 22}, ingredient{Id := "tissu", Nombre := 5}}}
     techno{Niveau := 26, Points := 3, Id := "laboratoire", Nom := "Laboratoire", Station := "etabli_renforce", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_de_fer", Nombre := 30}, ingredient{Id := "verre", Nombre := 10}, ingredient{Id := "huile", Nombre := 5}}}
     techno{Niveau := 26, Points := 2, Id := "infirmerie", Nom := "Infirmerie", Station := "etabli_renforce", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "tissu", Nombre := 20}, ingredient{Id := "planche", Nombre := 10}, ingredient{Id := "clou", Nombre := 15}}}
@@ -172,7 +174,7 @@ ToutesTechnos:[]techno = array:
     techno{Niveau := 30, Points := 2, Id := "effet_electricite", Nom := "Effet électricité", Station := "laboratoire", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "nerf_electrique", Nombre := 5}, ingredient{Id := "fil_de_cuivre", Nombre := 4}}}
     techno{Niveau := 30, Points := 2, Id := "lampe_frontale", Nom := "Lampe frontale", Station := "etabli_renforce", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_de_fer", Nombre := 20}, ingredient{Id := "verre", Nombre := 2}, ingredient{Id := "batterie", Nombre := 1}}}
     techno{Niveau := 30, Points := 2, Id := "barque_a_moteur", Nom := "Barque à moteur", Station := "garage", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "planche", Nombre := 10}, ingredient{Id := "moteur_simple", Nombre := 1}, ingredient{Id := "vase_noire", Nombre := 5}}}
-    techno{Niveau := 30, Points := 3, Id := "gant_electrique", Nom := "Gant électrique", Station := "laboratoire", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_de_fer", Nombre := 20}, ingredient{Id := "nerf_electrique", Nombre := 15}, ingredient{Id := "cuir", Nombre := 5}}}
+    techno{Niveau := 30, Points := 3, Id := "gant_electrique", Nom := "Gant électrique", Station := "laboratoire", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_de_fer", Nombre := 20}, ingredient{Id := "nerf_electrique", Nombre := 15}, ingredient{Id := "cuir", Nombre := 5}}, Special := true}
     techno{Niveau := 31, Points := 2, Id := "armurerie", Nom := "Armurerie", Station := "atelier_d_armes", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_de_fer", Nombre := 20}, ingredient{Id := "planche", Nombre := 5}, ingredient{Id := "clou", Nombre := 10}}}
     techno{Niveau := 31, Points := 2, Id := "matraque_electrique", Nom := "Matraque électrique", Station := "atelier_d_armes", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_de_fer", Nombre := 20}, ingredient{Id := "nerf_electrique", Nombre := 10}}}
     techno{Niveau := 31, Points := 1, Id := "projecteurs_de_toit", Nom := "Projecteurs de toit", Station := "garage", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_de_fer", Nombre := 10}, ingredient{Id := "verre", Nombre := 3}, ingredient{Id := "batterie", Nombre := 1}}}
@@ -198,7 +200,7 @@ ToutesTechnos:[]techno = array:
     techno{Niveau := 35, Points := 3, Id := "batte_electrique", Nom := "Batte électrique", Station := "atelier_d_armes", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 20}, ingredient{Id := "lingot_de_fer", Nombre := 10}, ingredient{Id := "batterie", Nombre := 1}, ingredient{Id := "nerf_electrique", Nombre := 3}}}
     techno{Niveau := 35, Points := 2, Id := "polymere", Nom := "Polymère", Station := "chaine_d_assemblage", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "huile", Nombre := 2}, ingredient{Id := "soufre", Nombre := 1}}}
     techno{Niveau := 35, Points := 2, Id := "lingot_d_acier", Nom := "Lingot d'acier", Station := "forge_a_acier", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "ferraille", Nombre := 2}, ingredient{Id := "charbon", Nombre := 2}}}
-    techno{Niveau := 35, Points := 4, Id := "scie_en_os", Nom := "Scie en os", Station := "laboratoire", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_d_acier", Nombre := 30}, ingredient{Id := "os_durci", Nombre := 20}, ingredient{Id := "moteur_simple", Nombre := 1}}}
+    techno{Niveau := 35, Points := 4, Id := "scie_en_os", Nom := "Scie en os", Station := "laboratoire", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_d_acier", Nombre := 30}, ingredient{Id := "os_durci", Nombre := 20}, ingredient{Id := "moteur_simple", Nombre := 1}}, Special := true}
     techno{Niveau := 36, Points := 2, Id := "salle_d_entrainement", Nom := "Salle d'entraînement", Station := "etabli_renforce", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 40}, ingredient{Id := "lingot_de_fer", Nombre := 20}, ingredient{Id := "caoutchouc", Nombre := 10}}}
     techno{Niveau := 36, Points := 2, Id := "barbeles_electriques", Nom := "Barbelés électriques", Station := "etabli_renforce", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_de_fer", Nombre := 10}, ingredient{Id := "nerf_electrique", Nombre := 3}}}
     techno{Niveau := 36, Points := 2, Id := "porte_en_metal", Nom := "Porte en métal", Station := "etabli_renforce", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_de_fer", Nombre := 10}, ingredient{Id := "ciment", Nombre := 1}}}
@@ -224,7 +226,7 @@ ToutesTechnos:[]techno = array:
     techno{Niveau := 40, Points := 4, Id := "buggy", Nom := "Buggy", Station := "garage", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "roue", Nombre := 4}, ingredient{Id := "chassis_leger", Nombre := 1}, ingredient{Id := "moteur_simple", Nombre := 2}}}
     techno{Niveau := 40, Points := 2, Id := "tissu_renforce", Nom := "Tissu renforcé", Station := "chaine_d_assemblage", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "tissu", Nombre := 10}, ingredient{Id := "cuir", Nombre := 1}}}
     techno{Niveau := 40, Points := 2, Id := "chassis_lourd", Nom := "Châssis lourd", Station := "garage", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_d_acier", Nombre := 20}, ingredient{Id := "tuyau", Nombre := 8}}}
-    techno{Niveau := 40, Points := 4, Id := "arbalete_a_acide", Nom := "Arbalète à acide", Station := "laboratoire", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "arbalete", Nombre := 1}, ingredient{Id := "acide", Nombre := 20}, ingredient{Id := "os_durci", Nombre := 10}, ingredient{Id := "spore_lumineuse", Nombre := 10}}}
+    techno{Niveau := 40, Points := 4, Id := "arbalete_a_acide", Nom := "Arbalète à acide", Station := "laboratoire", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "arbalete", Nombre := 1}, ingredient{Id := "acide", Nombre := 20}, ingredient{Id := "os_durci", Nombre := 10}, ingredient{Id := "spore_lumineuse", Nombre := 10}}, Special := true}
     techno{Niveau := 41, Points := 4, Id := "mine_de_charbon", Nom := "Mine de charbon", Station := "chaine_d_assemblage", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "pierre", Nombre := 70}, ingredient{Id := "charbon", Nombre := 50}, ingredient{Id := "lingot_d_acier", Nombre := 20}}}
     techno{Niveau := 41, Points := 2, Id := "mine_electrique", Nom := "Mine électrique", Station := "chaine_d_armement", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_de_fer", Nombre := 5}, ingredient{Id := "nerf_electrique", Nombre := 2}, ingredient{Id := "explosif", Nombre := 1}}}
     techno{Niveau := 41, Points := 3, Id := "revolver", Nom := "Revolver", Station := "atelier_d_armes", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "mecanisme_d_arme", Nombre := 1}, ingredient{Id := "lingot_de_fer", Nombre := 40}, ingredient{Id := "polymere", Nombre := 5}}}
@@ -250,7 +252,7 @@ ToutesTechnos:[]techno = array:
     techno{Niveau := 45, Points := 3, Id := "tronconneuse", Nom := "Tronçonneuse", Station := "atelier_d_armes", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_d_acier", Nombre := 25}, ingredient{Id := "moteur_simple", Nombre := 1}, ingredient{Id := "huile", Nombre := 3}}}
     techno{Niveau := 45, Points := 4, Id := "lance_lames", Nom := "Lance-lames", Station := "chaine_d_armement", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_d_acier", Nombre := 40}, ingredient{Id := "moteur_simple", Nombre := 1}, ingredient{Id := "ressort", Nombre := 4}}}
     techno{Niveau := 45, Points := 3, Id := "lunettes_de_nuit", Nom := "Lunettes de nuit", Station := "chaine_d_assemblage", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_d_acier", Nombre := 10}, ingredient{Id := "circuit_avance", Nombre := 2}, ingredient{Id := "verre", Nombre := 4}}}
-    techno{Niveau := 45, Points := 5, Id := "bottes_de_ruee", Nom := "Bottes de ruée", Station := "chaine_d_assemblage_ii", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_magnetique", Nombre := 20}, ingredient{Id := "moteur_electrique", Nombre := 2}, ingredient{Id := "spore_lumineuse", Nombre := 5}}}
+    techno{Niveau := 45, Points := 5, Id := "bottes_de_ruee", Nom := "Bottes de ruée", Station := "chaine_d_assemblage_ii", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_magnetique", Nombre := 20}, ingredient{Id := "moteur_electrique", Nombre := 2}, ingredient{Id := "spore_lumineuse", Nombre := 5}}, Special := true}
     techno{Niveau := 46, Points := 3, Id := "cuisiniere_electrique", Nom := "Cuisinière électrique", Station := "chaine_d_assemblage", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_d_acier", Nombre := 30}, ingredient{Id := "circuit_avance", Nombre := 5}}}
     techno{Niveau := 46, Points := 3, Id := "panneau_solaire", Nom := "Panneau solaire", Station := "chaine_d_assemblage", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_d_acier", Nombre := 20}, ingredient{Id := "verre", Nombre := 15}, ingredient{Id := "circuit_avance", Nombre := 4}}}
     techno{Niveau := 46, Points := 3, Id := "mitraillette", Nom := "Mitraillette", Station := "chaine_d_armement", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "mecanisme_d_arme", Nombre := 2}, ingredient{Id := "lingot_d_acier", Nombre := 40}, ingredient{Id := "polymere", Nombre := 10}}}
@@ -276,7 +278,7 @@ ToutesTechnos:[]techno = array:
     techno{Niveau := 50, Points := 3, Id := "carabine", Nom := "Carabine", Station := "chaine_d_armement", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "canon", Nombre := 1}, ingredient{Id := "mecanisme_d_arme", Nombre := 2}, ingredient{Id := "lingot_d_acier", Nombre := 45}, ingredient{Id := "polymere", Nombre := 15}}}
     techno{Niveau := 50, Points := 2, Id := "acier_composite", Nom := "Acier composite", Station := "four_electrique", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "ferraille", Nombre := 5}, ingredient{Id := "petrole_brut", Nombre := 2}}}
     techno{Niveau := 50, Points := 2, Id := "ordinateur", Nom := "Ordinateur", Station := "chaine_d_assemblage_ii", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "acier_composite", Nombre := 3}, ingredient{Id := "circuit_avance", Nombre := 2}, ingredient{Id := "batterie_haute_capacite", Nombre := 2}, ingredient{Id := "fibre_de_carbone", Nombre := 2}}}
-    techno{Niveau := 50, Points := 5, Id := "teleporteur", Nom := "Téléporteur", Station := "chaine_d_assemblage_ii", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_magnetique", Nombre := 60}, ingredient{Id := "ordinateur", Nombre := 4}, ingredient{Id := "noyau_de_boss", Nombre := 1}}}
+    techno{Niveau := 50, Points := 5, Id := "teleporteur", Nom := "Téléporteur", Station := "chaine_d_assemblage_ii", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_magnetique", Nombre := 60}, ingredient{Id := "ordinateur", Nombre := 4}, ingredient{Id := "noyau_de_boss", Nombre := 1}}, Special := true}
     techno{Niveau := 51, Points := 4, Id := "foreuse", Nom := "Foreuse", Station := "chaine_d_assemblage", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_d_acier", Nombre := 50}, ingredient{Id := "pierre", Nombre := 100}, ingredient{Id := "moteur_simple", Nombre := 2}}}
     techno{Niveau := 51, Points := 3, Id := "coffre_en_acier", Nom := "Coffre en acier", Station := "chaine_d_assemblage", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_d_acier", Nombre := 10}, ingredient{Id := "clou", Nombre := 10}, ingredient{Id := "bois", Nombre := 10}}}
     techno{Niveau := 51, Points := 4, Id := "mur_aimante", Nom := "Mur aimanté", Station := "chaine_d_assemblage_ii", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_magnetique", Nombre := 20}, ingredient{Id := "fil_de_cuivre", Nombre := 6}}}
@@ -302,7 +304,7 @@ ToutesTechnos:[]techno = array:
     techno{Niveau := 55, Points := 2, Id := "effet_froid", Nom := "Effet froid", Station := "laboratoire", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "givre_vif", Nombre := 5}, ingredient{Id := "lingot_d_acier", Nombre := 2}}}
     techno{Niveau := 55, Points := 5, Id := "camion", Nom := "Camion", Station := "garage", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "roue", Nombre := 6}, ingredient{Id := "chassis_lourd", Nombre := 2}, ingredient{Id := "moteur_puissant", Nombre := 1}, ingredient{Id := "lingot_magnetique", Nombre := 60}}}
     techno{Niveau := 55, Points := 2, Id := "chenille", Nom := "Chenille", Station := "garage", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "caoutchouc", Nombre := 20}, ingredient{Id := "lingot_d_acier", Nombre := 10}}}
-    techno{Niveau := 55, Points := 6, Id := "cur_de_givre", Nom := "Cœur de givre", Station := "laboratoire", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "givre_vif", Nombre := 30}, ingredient{Id := "spore_lumineuse", Nombre := 10}, ingredient{Id := "noyau_de_boss", Nombre := 1}}}
+    techno{Niveau := 55, Points := 6, Id := "cur_de_givre", Nom := "Cœur de givre", Station := "laboratoire", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "givre_vif", Nombre := 30}, ingredient{Id := "spore_lumineuse", Nombre := 10}, ingredient{Id := "noyau_de_boss", Nombre := 1}}, Special := true}
     techno{Niveau := 56, Points := 2, Id := "mine_gelante", Nom := "Mine gelante", Station := "chaine_d_armement_ii", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_d_acier", Nombre := 5}, ingredient{Id := "givre_vif", Nombre := 3}, ingredient{Id := "explosif", Nombre := 1}}}
     techno{Niveau := 56, Points := 4, Id := "fusil_mitrailleur", Nom := "Fusil-mitrailleur", Station := "chaine_d_armement", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "canon", Nombre := 1}, ingredient{Id := "mecanisme_d_arme", Nombre := 3}, ingredient{Id := "lingot_magnetique", Nombre := 50}, ingredient{Id := "fibre_de_carbone", Nombre := 20}}}
     techno{Niveau := 56, Points := 2, Id := "chocolat_chaud", Nom := "Chocolat chaud", Station := "cuisiniere_electrique", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "graine", Nombre := 4}, ingredient{Id := "eau", Nombre := 2}, ingredient{Id := "conserve", Nombre := 1}}}
@@ -316,7 +318,7 @@ ToutesTechnos:[]techno = array:
     techno{Niveau := 58, Points := 5, Id := "raffinerie_avancee", Nom := "Raffinerie avancée", Station := "chaine_d_assemblage_ii", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_magnetique", Nombre := 80}, ingredient{Id := "acier_composite", Nombre := 20}, ingredient{Id := "ordinateur", Nombre := 2}}}
     techno{Niveau := 58, Points := 4, Id := "grand_generateur", Nom := "Grand générateur", Station := "chaine_d_assemblage_ii", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_magnetique", Nombre := 100}, ingredient{Id := "nerf_electrique", Nombre := 40}, ingredient{Id := "moteur_puissant", Nombre := 2}}}
     techno{Niveau := 58, Points := 3, Id := "grenade_ii", Nom := "Grenade II", Station := "chaine_d_armement_ii", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_magnetique", Nombre := 3}, ingredient{Id := "petrole_brut", Nombre := 3}, ingredient{Id := "poudre", Nombre := 1}}}
-    techno{Niveau := 58, Points := 5, Id := "chenille", Nom := "Chenillé", Station := "garage", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "chenille", Nombre := 2}, ingredient{Id := "chassis_lourd", Nombre := 1}, ingredient{Id := "moteur_puissant", Nombre := 2}, ingredient{Id := "givre_vif", Nombre := 10}}}
+    techno{Niveau := 58, Points := 5, Id := "vehicule_a_chenilles", Nom := "Véhicule à chenilles", Station := "garage", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "chenille", Nombre := 2}, ingredient{Id := "chassis_lourd", Nombre := 1}, ingredient{Id := "moteur_puissant", Nombre := 2}, ingredient{Id := "givre_vif", Nombre := 10}}}
     techno{Niveau := 58, Points := 2, Id := "pneus_cloutes", Nom := "Pneus cloutés", Station := "garage", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "caoutchouc", Nombre := 15}, ingredient{Id := "clou", Nombre := 30}}}
     techno{Niveau := 59, Points := 5, Id := "lance_flammes", Nom := "Lance-flammes", Station := "chaine_d_armement_ii", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_magnetique", Nombre := 40}, ingredient{Id := "acier_composite", Nombre := 30}, ingredient{Id := "carburant_lourd", Nombre := 5}}}
     techno{Niveau := 59, Points := 4, Id := "drone_eclaireur", Nom := "Drone éclaireur", Station := "chaine_d_assemblage_ii", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "acier_composite", Nombre := 20}, ingredient{Id := "moteur_electrique", Nombre := 1}, ingredient{Id := "ordinateur", Nombre := 1}}}
@@ -328,7 +330,7 @@ ToutesTechnos:[]techno = array:
     techno{Niveau := 60, Points := 3, Id := "pic_a_glace", Nom := "Pic à glace", Station := "chaine_d_armement_ii", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_magnetique", Nombre := 30}, ingredient{Id := "givre_vif", Nombre := 15}}}
     techno{Niveau := 60, Points := 4, Id := "pistolet_laser", Nom := "Pistolet laser", Station := "chaine_d_armement_ii", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "acier_composite", Nombre := 30}, ingredient{Id := "batterie_haute_capacite", Nombre := 3}, ingredient{Id := "ordinateur", Nombre := 1}}}
     techno{Niveau := 60, Points := 3, Id := "lingot_militaire", Nom := "Lingot militaire", Station := "four_geant", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "alliage_militaire", Nombre := 2}, ingredient{Id := "acier_composite", Nombre := 1}}}
-    techno{Niveau := 60, Points := 6, Id := "leurre_holographique", Nom := "Leurre holographique", Station := "chaine_d_assemblage_ii", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_militaire", Nombre := 20}, ingredient{Id := "ordinateur", Nombre := 3}, ingredient{Id := "verre", Nombre := 5}}}
+    techno{Niveau := 60, Points := 6, Id := "leurre_holographique", Nom := "Leurre holographique", Station := "chaine_d_assemblage_ii", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_militaire", Nombre := 20}, ingredient{Id := "ordinateur", Nombre := 3}, ingredient{Id := "verre", Nombre := 5}}, Special := true}
     techno{Niveau := 61, Points := 4, Id := "tourelle_lance_missiles", Nom := "Tourelle lance-missiles", Station := "chaine_d_armement_ii", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_d_acier", Nombre := 100}, ingredient{Id := "circuit_avance", Nombre := 20}, ingredient{Id := "ciment", Nombre := 50}, ingredient{Id := "clou", Nombre := 20}}}
     techno{Niveau := 61, Points := 5, Id := "tourelle_givrante", Nom := "Tourelle givrante", Station := "chaine_d_armement_ii", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_magnetique", Nombre := 40}, ingredient{Id := "givre_vif", Nombre := 20}, ingredient{Id := "ordinateur", Nombre := 1}}}
     techno{Niveau := 61, Points := 3, Id := "arc_de_pointe", Nom := "Arc de pointe", Station := "chaine_d_armement_ii", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "acier_composite", Nombre := 40}, ingredient{Id := "fibre_de_carbone", Nombre := 25}}}
@@ -354,7 +356,7 @@ ToutesTechnos:[]techno = array:
     techno{Niveau := 65, Points := 5, Id := "arbalete_magnetique", Nom := "Arbalète magnétique", Station := "chaine_d_armement_ii", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_militaire", Nombre := 30}, ingredient{Id := "lingot_magnetique", Nombre := 20}, ingredient{Id := "ordinateur", Nombre := 2}}}
     techno{Niveau := 65, Points := 5, Id := "fusil_a_impulsion", Nom := "Fusil à impulsion", Station := "chaine_d_armement_ii", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_militaire", Nombre := 50}, ingredient{Id := "batterie_haute_capacite", Nombre := 4}, ingredient{Id := "ordinateur", Nombre := 3}}}
     techno{Niveau := 65, Points := 4, Id := "sac_geant", Nom := "Sac géant", Station := "chaine_d_assemblage_ii", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "tissu_renforce", Nombre := 20}, ingredient{Id := "cuir", Nombre := 40}, ingredient{Id := "fibre_de_carbone", Nombre := 20}}}
-    techno{Niveau := 65, Points := 7, Id := "cape_optique", Nom := "Cape optique", Station := "etabli_de_pointe", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_militaire", Nombre := 20}, ingredient{Id := "tissu_renforce", Nombre := 10}, ingredient{Id := "ordinateur", Nombre := 5}}}
+    techno{Niveau := 65, Points := 7, Id := "cape_optique", Nom := "Cape optique", Station := "etabli_de_pointe", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_militaire", Nombre := 20}, ingredient{Id := "tissu_renforce", Nombre := 10}, ingredient{Id := "ordinateur", Nombre := 5}}, Special := true}
     techno{Niveau := 66, Points := 5, Id := "tourelle_lourde", Nom := "Tourelle lourde", Station := "chaine_d_armement_ii", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "canon_lourd", Nombre := 1}, ingredient{Id := "lingot_militaire", Nombre := 40}, ingredient{Id := "ordinateur", Nombre := 2}}}
     techno{Niveau := 66, Points := 5, Id := "fouet_electrique", Nom := "Fouet électrique", Station := "chaine_d_armement_ii", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_militaire", Nombre := 20}, ingredient{Id := "nerf_electrique", Nombre := 10}, ingredient{Id := "batterie_haute_capacite", Nombre := 3}}}
     techno{Niveau := 66, Points := 5, Id := "mitraillette_laser", Nom := "Mitraillette laser", Station := "chaine_d_armement_ii", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_militaire", Nombre := 50}, ingredient{Id := "batterie_haute_capacite", Nombre := 5}, ingredient{Id := "ordinateur", Nombre := 3}}}
@@ -379,7 +381,7 @@ ToutesTechnos:[]techno = array:
     techno{Niveau := 70, Points := 3, Id := "grenade_a_impulsion", Nom := "Grenade à impulsion", Station := "etabli_de_pointe", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_militaire", Nombre := 2}, ingredient{Id := "batterie_haute_capacite", Nombre := 1}, ingredient{Id := "poudre", Nombre := 1}}}
     techno{Niveau := 70, Points := 7, Id := "autogire", Nom := "Autogire", Station := "garage", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "moteur_puissant", Nombre := 2}, ingredient{Id := "lingot_militaire", Nombre := 40}, ingredient{Id := "fibre_de_carbone", Nombre := 10}}}
     techno{Niveau := 70, Points := 3, Id := "lingot_irradie", Nom := "Lingot irradié", Station := "four_geant", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "cristal_toxique", Nombre := 2}, ingredient{Id := "lingot_militaire", Nombre := 1}}}
-    techno{Niveau := 70, Points := 8, Id := "drone_de_combat", Nom := "Drone de combat", Station := "etabli_de_pointe", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_irradie", Nombre := 30}, ingredient{Id := "moteur_electrique", Nombre := 2}, ingredient{Id := "ordinateur", Nombre := 4}}}
+    techno{Niveau := 70, Points := 8, Id := "drone_de_combat", Nom := "Drone de combat", Station := "etabli_de_pointe", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_irradie", Nombre := 30}, ingredient{Id := "moteur_electrique", Nombre := 2}, ingredient{Id := "ordinateur", Nombre := 4}}, Special := true}
     techno{Niveau := 70, Points := 5, Id := "filtrante", Nom := "Tenue filtrante", Station := "etabli_de_pointe", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_militaire", Nombre := 75}, ingredient{Id := "filtre", Nombre := 10}, ingredient{Id := "tissu_renforce", Nombre := 10}, ingredient{Id := "caoutchouc", Nombre := 5}}}
     techno{Niveau := 71, Points := 5, Id := "centre_de_commande", Nom := "Centre de commande", Station := "etabli_de_pointe", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_militaire", Nombre := 40}, ingredient{Id := "ordinateur", Nombre := 6}}}
     techno{Niveau := 71, Points := 6, Id := "canon_electromagnetique", Nom := "Canon électromagnétique", Station := "etabli_de_pointe", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "canon_lourd", Nombre := 1}, ingredient{Id := "lingot_militaire", Nombre := 70}, ingredient{Id := "batterie_haute_capacite", Nombre := 10}, ingredient{Id := "ordinateur", Nombre := 5}}}
@@ -406,7 +408,7 @@ ToutesTechnos:[]techno = array:
     techno{Niveau := 75, Points := 6, Id := "hache_a_plasma", Nom := "Hache à plasma", Station := "etabli_de_pointe", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_irradie", Nombre := 45}, ingredient{Id := "puce_ia", Nombre := 2}}}
     techno{Niveau := 75, Points := 6, Id := "pistolet_a_plasma", Nom := "Pistolet à plasma", Station := "etabli_de_pointe", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_irradie", Nombre := 35}, ingredient{Id := "puce_ia", Nombre := 2}}}
     techno{Niveau := 75, Points := 6, Id := "bouclier_ultime", Nom := "Bouclier ultime", Station := "etabli_de_pointe", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_irradie", Nombre := 30}, ingredient{Id := "puce_ia", Nombre := 5}}}
-    techno{Niveau := 75, Points := 9, Id := "tenue_vivante", Nom := "Tenue vivante", Station := "laboratoire", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "os_durci", Nombre := 90}, ingredient{Id := "nerf_electrique", Nombre := 40}, ingredient{Id := "acide", Nombre := 10}, ingredient{Id := "noyau_de_boss", Nombre := 1}}}
+    techno{Niveau := 75, Points := 9, Id := "tenue_vivante", Nom := "Tenue vivante", Station := "laboratoire", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "os_durci", Nombre := 90}, ingredient{Id := "nerf_electrique", Nombre := 40}, ingredient{Id := "acide", Nombre := 10}, ingredient{Id := "noyau_de_boss", Nombre := 1}}, Special := true}
     techno{Niveau := 76, Points := 4, Id := "infirmerie_de_pointe", Nom := "Infirmerie de pointe", Station := "etabli_de_pointe", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_irradie", Nombre := 50}, ingredient{Id := "ordinateur", Nombre := 10}, ingredient{Id := "filtre", Nombre := 10}}}
     techno{Niveau := 76, Points := 4, Id := "mine_a_plasma", Nom := "Mine à plasma", Station := "etabli_de_pointe", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_irradie", Nombre := 5}, ingredient{Id := "noyau_thermique", Nombre := 1}}}
     techno{Niveau := 76, Points := 5, Id := "porte_a_energie", Nom := "Porte à énergie", Station := "etabli_de_pointe", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_irradie", Nombre := 30}, ingredient{Id := "lentille", Nombre := 1}, ingredient{Id := "puce_ia", Nombre := 1}}}
@@ -432,7 +434,7 @@ ToutesTechnos:[]techno = array:
     techno{Niveau := 80, Points := 7, Id := "fusil_a_plasma", Nom := "Fusil à plasma", Station := "etabli_de_pointe", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_irradie", Nombre := 80}, ingredient{Id := "batterie_haute_capacite", Nombre := 50}, ingredient{Id := "puce_ia", Nombre := 8}}}
     techno{Niveau := 80, Points := 8, Id := "canon_a_gravite", Nom := "Canon à gravité", Station := "etabli_de_pointe", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_irradie", Nombre := 100}, ingredient{Id := "noyau_thermique", Nombre := 10}, ingredient{Id := "puce_ia", Nombre := 10}}}
     techno{Niveau := 80, Points := 6, Id := "moto_a_energie", Nom := "Moto à énergie", Station := "garage", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "roue", Nombre := 2}, ingredient{Id := "chassis_leger", Nombre := 1}, ingredient{Id := "moteur_electrique", Nombre := 4}, ingredient{Id := "lingot_irradie", Nombre := 20}, ingredient{Id := "puce_ia", Nombre := 2}}}
-    techno{Niveau := 80, Points := 10, Id := "reacteur_dorsal", Nom := "Réacteur dorsal", Station := "etabli_de_pointe", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_irradie", Nombre := 60}, ingredient{Id := "noyau_thermique", Nombre := 10}, ingredient{Id := "puce_ia", Nombre := 10}}}
+    techno{Niveau := 80, Points := 10, Id := "reacteur_dorsal", Nom := "Réacteur dorsal", Station := "etabli_de_pointe", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "lingot_irradie", Nombre := 60}, ingredient{Id := "noyau_thermique", Nombre := 10}, ingredient{Id := "puce_ia", Nombre := 10}}, Special := true}
     techno{Niveau := 0, Points := 0, Id := "baliste_geante", Nom := "Baliste géante", Station := "etabli", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 60}, ingredient{Id := "corde", Nombre := 10}, ingredient{Id := "os", Nombre := 10}}}
     techno{Niveau := 0, Points := 0, Id := "grappin", Nom := "Grappin", Station := "etabli_renforce", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "fibre", Nombre := 30}, ingredient{Id := "lingot_de_fer", Nombre := 10}, ingredient{Id := "ressort", Nombre := 2}, ingredient{Id := "engrenage", Nombre := 4}}}
     techno{Niveau := 0, Points := 0, Id := "hydroglisseur", Nom := "Hydroglisseur", Station := "garage", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "chassis_leger", Nombre := 1}, ingredient{Id := "moteur_simple", Nombre := 2}, ingredient{Id := "caoutchouc", Nombre := 20}, ingredient{Id := "vase_noire", Nombre := 15}}}
@@ -532,7 +534,7 @@ NomsObjets:[string]string = map:
     "collecteur_d_eau" => "Collecteur d'eau"
     "sacs_de_sable" => "Sacs de sable"
     "lance_en_os" => "Lance en os"
-    "radeau" => "Radeau"
+    "planche_de_surf" => "Planche de surf"
     "fleche_enflammee" => "Flèche enflammée"
     "cloche_d_alarme" => "Cloche d'alarme"
     "barricade_en_bois" => "Barricade en bois"
@@ -559,7 +561,7 @@ NomsObjets:[string]string = map:
     "tour_de_guet" => "Tour de guet"
     "machette" => "Machette"
     "antidote" => "Antidote"
-    "velo" => "Vélo"
+    "caddie" => "Caddie"
     "coffre_en_metal" => "Coffre en métal"
     "piege_a_ours" => "Piège à ours"
     "arbalete" => "Arbalète"
@@ -777,7 +779,7 @@ NomsObjets:[string]string = map:
     "grenade_givrante" => "Grenade givrante"
     "effet_froid" => "Effet froid"
     "camion" => "Camion"
-    "chenille" => "Chenillé"
+    "chenille" => "Chenille"
     "cur_de_givre" => "Cœur de givre"
     "mine_gelante" => "Mine gelante"
     "fusil_mitrailleur" => "Fusil-mitrailleur"
@@ -792,6 +794,7 @@ NomsObjets:[string]string = map:
     "raffinerie_avancee" => "Raffinerie avancée"
     "grand_generateur" => "Grand générateur"
     "grenade_ii" => "Grenade II"
+    "vehicule_a_chenilles" => "Véhicule à chenilles"
     "pneus_cloutes" => "Pneus cloutés"
     "lance_flammes" => "Lance-flammes"
     "drone_eclaireur" => "Drone éclaireur"
@@ -998,7 +1001,7 @@ RangTechno:[string]int = map:
     "collecteur_d_eau" => 36
     "sacs_de_sable" => 37
     "lance_en_os" => 38
-    "radeau" => 39
+    "planche_de_surf" => 39
     "fleche_enflammee" => 40
     "cloche_d_alarme" => 41
     "barricade_en_bois" => 42
@@ -1025,7 +1028,7 @@ RangTechno:[string]int = map:
     "tour_de_guet" => 63
     "machette" => 64
     "antidote" => 65
-    "velo" => 66
+    "caddie" => 66
     "coffre_en_metal" => 67
     "piege_a_ours" => 68
     "arbalete" => 69
@@ -1258,7 +1261,7 @@ RangTechno:[string]int = map:
     "raffinerie_avancee" => 296
     "grand_generateur" => 297
     "grenade_ii" => 298
-    "chenille" => 299
+    "vehicule_a_chenilles" => 299
     "pneus_cloutes" => 300
     "lance_flammes" => 301
     "drone_eclaireur" => 302
