@@ -225,7 +225,7 @@ jeu_zombie_device := class(creative_device):
         set LesDefisVivants = option{defis_du_jour{Jeu := Self}}
         for (I -> G : Generateurs):
             G.EliminatedEvent.Subscribe(zombie_elimine{Jeu := Self, Rang := I}.Quand)
-        BoutonMenu.PressedEvent.Subscribe(ToucheMenu)
+        BoutonMenu.PressedEvent.Subscribe(ToucheInventaire)
         BoutonViser.PressedEvent.Subscribe(ToucheViser)
         GetPlayspace().PlayerAddedEvent().Subscribe(QuandJoueurArrive)
         for (Joueur : GetPlayspace().GetPlayers()):
@@ -786,6 +786,15 @@ jeu_zombie_device := class(creative_device):
             if (set DernierMenu[Joueur] = Maintenant) {}
             OuvrirMenu(Joueur, if (Menu := Menus[Joueur]) then Menu.Page else page_menu.Technologies)
 
+    # La touche d'inventaire de Fortnite ouvre le sac, et le referme.
+    ToucheInventaire(Agent:agent):void =
+        if (Joueur := player[Agent], Maintenant := GetSimulationElapsedTime(), Maintenant - (DernierMenu[Joueur] or -100.0) > 0.4):
+            if (set DernierMenu[Joueur] = Maintenant) {}
+            if (Menu := Menus[Joueur], Menu.Affiche?, Menu.Page = page_menu.Sac):
+                Menu.Fermer()
+            else:
+                OuvrirMenu(Joueur, page_menu.Sac)
+
     # Deux appuis rapides sur « s'accroupir » ouvrent le menu : on s'accroupit et on se relève aussitôt.
     # Marche au clavier, à la manette et sur mobile, sans touche à régler.
     QuandAccroupi(Resultat:tuple(fort_character, logic)):void =
@@ -1306,7 +1315,7 @@ jeu_zombie_device := class(creative_device):
                 Gauche := 28.0 + 70.0 * I
                 set Cases += array{PlacerImage(F, Gauche, 396.0, 64.0, 64.0), PlacerImage(Im, Gauche + 9.0, 399.0, 46.0, 46.0), PlacerEcrit(Nm, Gauche + 5.0, 404.0), PlacerEcrit(Nb, Gauche + 6.0, 438.0)}
             for (I -> P : Pastilles):
-                set Cases += array{PlacerImage(P, 176.0 + 24.0 * I, 361.0, 18.0, 18.0)}
+                set Cases += array{PlacerImage(P, 204.0 + 24.0 * I, 361.0, 18.0, 18.0)}
             Interface.AddWidget(canvas{Slots := Cases + array{
                 PlacerTexte(Heure, 0.5, 0.0, 14.0),
                 # Niveau et points
@@ -1317,8 +1326,8 @@ jeu_zombie_device := class(creative_device):
                 PlacerBloc(Pave(NamedColors.Black, 0.7, 306.0, 12.0), 44.0, 180.0),
                 PlacerBloc(Barre, 46.0, 182.0),
                 PlacerBloc(Surligne, 36.0, 198.0),
-                PlacerBloc(Pave(CouleurTechno(), 1.0, 16.0, 16.0), 44.0, 205.0),
-                PlacerEcrit(Points, 68.0, 199.0),
+                PlacerImage(texture_block{DefaultImage := (if (T := IconeDe["point_techno"]) then T else Icones.T_pastille), DefaultTint := (if (IconeDe["point_techno"]) then NamedColors.White else CouleurTechno())}, 40.0, 199.0, 28.0, 28.0),
+                PlacerEcrit(Points, 74.0, 199.0),
                 PlacerEcrit(Speciaux, 44.0, 234.0),
                 # Objectif : deux lignes et une barre d'avancement
                 PlacerBloc(Pave(NamedColors.Black, 0.5, 470.0, 72.0), 28.0, 272.0),
@@ -1327,8 +1336,9 @@ jeu_zombie_device := class(creative_device):
                 PlacerBloc(Pave(NamedColors.Black, 0.7, 446.0, 5.0), 44.0, 334.0),
                 PlacerBloc(Avance, 44.0, 334.0),
                 # Défis du jour : trois pastilles
-                PlacerBloc(Pave(NamedColors.Black, 0.5, 230.0, 30.0), 28.0, 355.0),
-                PlacerEcrit(TitreDefis, 44.0, 359.0),
+                PlacerBloc(Pave(NamedColors.Black, 0.5, 262.0, 30.0), 28.0, 355.0),
+                PlacerImage(texture_block{DefaultImage := (if (T := IconeDe["defi"]) then T else Icones.T_vide)}, 36.0, 356.0, 28.0, 28.0),
+                PlacerEcrit(TitreDefis, 72.0, 359.0),
                 PlacerEcrit(Sac, 32.0, 468.0),
                 PlacerTexte(Gagne, 0.985, 0.38, 0.0),
                 PlacerTexte(Boussole, 0.5, 0.0, 56.0),

@@ -1,13 +1,10 @@
 # Découpe les planches d'icônes (grilles 4 x 4) en une image par objet, et écrit icones.verse.
-# python3 decouper.py planche1.png planche2.png ... (dans l'ordre) -> sorties/T_<objet>.png, controle.png, ../../uefn/Content/icones.verse
+# python3 decouper.py planche1.png planche2.png ... (dans l'ordre) [objet=planche.png#case] -> sorties/T_<objet>.png, controle.png, ../../uefn/Content/icones.verse
 import sys, os, numpy as np, cv2
 from PIL import Image, ImageDraw
-PLANCHES = [
-    "bois pierre fibre viande os tissu cuir ferraille charbon cuivre soufre plastique verre caoutchouc eau graine",
-    "legume conserve cle_usb batterie ressort tuyau huile acide spore_lumineuse noyau_de_boss os_durci nerf_electrique vase_noire acier_magnetique petrole_brut givre_vif",
-    "alliage_militaire cristal_toxique corde lingot_de_fer clou planche roue engrenage ciment canon poudre mecanisme_d_arme moteur_simple chassis_leger explosif fil_de_cuivre",
-    "carte_mere polymere lingot_d_acier fibre_de_carbone circuit_avance moteur_puissant tissu_renforce chassis_lourd solvant lingot_magnetique moteur_electrique essence batterie_haute_capacite acier_composite ordinateur chenille",
-    "filtre carburant_lourd canon_lourd lingot_militaire noyau_thermique lingot_irradie lentille puce_ia vie bouclier piece xp point_techno point_special coffre defi"]
+# Ce qu'il y a sur chaque planche, dans l'ordre des cases : planches.json (la planche 1 d'abord).
+import json, re
+PLANCHES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'planches.json'), encoding='utf-8'))
 TAILLE = 128
 
 def detourer(im):
@@ -39,7 +36,7 @@ def decouper(chemin, noms, sortie):
         cases.setdefault(l * 4 + c, []).append(k)
     faits = []
     for i, nom in enumerate(noms):
-        if i not in cases: continue
+        if i not in cases or not nom: continue
         moi = np.isin(etiquettes, cases[i])
         ys, xs = np.where(moi)
         x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
@@ -75,8 +72,16 @@ def controle(noms, sortie):
 if __name__ == '__main__':
     ici = os.path.dirname(os.path.abspath(__file__)); sortie = os.path.join(ici, 'sorties'); os.makedirs(sortie, exist_ok=True)
     tous = []
-    for i, chemin in enumerate(sys.argv[1:]):
-        f = decouper(chemin, PLANCHES[i].split(), sortie); print(os.path.basename(chemin), len(f), 'sur 16'); tous += f
+    planches = [c for c in sys.argv[1:] if '=' not in c]
+    for i, chemin in enumerate(planches):
+        # Le numéro dans le nom du fichier dit quelle planche c'est : planche-07.png, planche-01-v3.png.
+        rang = int(re.search(r'(\d+)', os.path.basename(chemin)).group(1)) - 1
+        f = decouper(chemin, PLANCHES[rang], sortie); print(os.path.basename(chemin), len(f), 'sur', len(PLANCHES[rang])); tous += f
+    # Un objet pris ailleurs : « pierre=autre_planche.png#1 » (la case 1, comptée de 0 à 15).
+    for regle in [c for c in sys.argv[1:] if '=' in c]:
+        nom, reste = regle.split('='); chemin, rang = reste.rsplit('#', 1)
+        decouper(chemin, [nom if k == int(rang) else '' for k in range(16)], sortie); print(nom, 'pris dans', os.path.basename(chemin))
+        if nom not in tous: tous.append(nom)
     controle(tous, sortie)
     verse(tous, os.path.join(ici, '..', '..', 'uefn', 'Content', 'icones.verse'))
     print(len(tous), 'icônes')

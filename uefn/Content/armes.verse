@@ -7,6 +7,7 @@ using { /Fortnite.com/Itemization }
 using { /Fortnite.com/Items }
 using { /Fortnite.com/Weapons }
 using { /UnrealEngine.com/Itemization }
+using { /Verse.org/Presentation }
 using { /Verse.org/SceneGraph }
 using { /Verse.org/Simulation }
 using { /Verse.org/SpatialMath }
@@ -107,6 +108,16 @@ ItemDe(Id:string)<transacts><decides>:entity =
         "faux" => SidewaysScythe_BR_CH2S8_Common{}
         _ => ItemNouveau[Id]
 
+# Ce qu'on met dans la barre Fortnite sans que ce soit une arme : un objet à nous, avec son image et son nom.
+# En main, il ne fait rien : il est là pour l'avoir sous les yeux.
+ObjetDeBarre(Id:string):entity =
+    E := entity{}
+    E.AddComponents(array{item_component{Entity := E, Categories := array{FortniteItemCategories.WorldItem}}})
+    E.AddComponents(array{description_component{Entity := E, Name := TexteLibre(NomObjet(Id)), ShortDescription := TexteLibre(NomObjet(Id)), Description := TexteLibre("Rangé dans la barre. En main, il ne fait rien.")}})
+    if (T := IconeDe[Id]):
+        E.AddComponents(array{icon_component{Entity := E, Icon := T}})
+    E
+
 objet_porte := struct:
     Id:string
     Item:entity
@@ -133,8 +144,19 @@ arsenal := class:
         for (Id : LireSauvegarde(Joueur).Equipement):
             Porter(Joueur, Id)
 
+    # Une arme arrive sous la forme de l'objet Fortnite qui lui est prêté, avec notre image et notre nom quand on les a.
+    # Tout le reste (matériau, repas...) devient un objet à nous, qui ne fait rien en main.
     Porter(Joueur:player, Id:string):void =
-        if (Item := ItemDe[Id]):
+        if (not SePorte[Id]):
+            Objet := ObjetDeBarre(Id)
+            Jeu.DonnerItem(Joueur, Objet, 1)
+            Deja := if (P := Portes[Joueur]) then P else array{}
+            if (set Portes[Joueur] = Deja + array{objet_porte{Id := Id, Item := Objet}}) {}
+        else if (Item := ItemDe[Id]):
+            if (T := IconeDe[Id], Image := Item.GetComponent[icon_component]):
+                set Image.Icon = T
+            if (Fiche := Item.GetComponent[description_component]):
+                set Fiche.Name = TexteLibre(NomForge(LireSauvegarde(Joueur), Id, NomObjet(Id)))
             Jeu.DonnerItem(Joueur, Item, 1)
             Avant := if (P := Portes[Joueur]) then P else array{}
             if (set Portes[Joueur] = Avant + array{objet_porte{Id := Id, Item := Item}}) {}

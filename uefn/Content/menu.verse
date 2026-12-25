@@ -325,52 +325,101 @@ menu_joueur := class:
 
     # ---------- Sac : tout ce qu'on a, en trois colonnes ----------
 
-    # Une grille de cases, à la façon de Palworld : l'image de l'objet, sa quantité dans le coin, un contour de la couleur de sa rareté.
+    # L'inventaire, à la façon de Palworld : à gauche la barre Fortnite (ce qu'on a sous la main, touches 1 à 5), à côté le sac.
+    # « + » sur une case du sac met l'objet dans la barre ; « X » dans la barre le renvoie au sac.
     PageSac():canvas =
         Sac := LireSauvegarde(Joueur)
-        Liste := for (Id : Bruts + Composants, Combien(Sac, Id) > 0) do Id
-        ParPage := 32
-        Pages := if (P := Ceil[Liste.Length * 1.0 / 32.0]) then Max(1, P) else 1
+        Portees := for (Id : ArmesPortees + (for (A : ArmesNouvelles) do A.Id), Combien(Sac, Id) > 0, not Jeu.Dans[Sac.Equipement, Id]) do Id
+        Jets := for (A : ArmesDeJet + JetsNouveaux, Combien(Sac, A.Id) > 0) do A.Id
+        Repas := for (P : Prises, Combien(Sac, P.Id) > 0) do P.Id
+        Matieres := for (Id : Bruts + Composants, Combien(Sac, Id) > 0) do Id
+        Liste := Portees + Jets + Repas + Matieres
+        ParPage := 24
+        Pages := if (P := Ceil[Liste.Length * 1.0 / 24.0]) then Max(1, P) else 1
         if (Numero > Pages) then set Numero = Pages
         if (Numero < 1) then set Numero = 1
         Contenance := Jeu.Capacite(Sac)
+        Places := Emplacements(Sac)
+        Libre := if (Sac.Equipement.Length < Places) then true else false
         var Cases:[]canvas_slot = Onglets() + array:
             Poser(color_block{DefaultColor := MakeColorFromSRGBValues(15, 19, 25), DefaultOpacity := 0.96}, -620.0, -430.0, 1240.0, 860.0, 0)
             Poser(color_block{DefaultColor := MakeColorFromSRGBValues(24, 32, 42), DefaultOpacity := 1.0}, -620.0, -430.0, 1240.0, 96.0, 1)
             Poser(color_block{DefaultColor := NamedColors.Gold, DefaultOpacity := 1.0}, -620.0, -334.0, 1240.0, 4.0, 1)
-            Poser(Texte("Sac", 40.0), -590.0, -420.0, 300.0, 56.0, 2)
-            Poser(TexteDe("{Liste.Length} sorte{if (Liste.Length > 1) then "s" else ""} d'objets, {Contenance} de chaque au maximum.{if (Pages > 1) then " Page {Numero} sur {Pages}." else ""}", 20.0, MakeColorFromSRGBValues(190, 198, 208)), -590.0, -368.0, 800.0, 30.0, 2)
+            Poser(Texte("Inventaire", 40.0), -590.0, -420.0, 400.0, 56.0, 2)
+            Poser(TexteDe("{Liste.Length} sorte{if (Liste.Length > 1) then "s" else ""} d'objets, {Contenance} de chaque matériau au maximum.{if (Pages > 1) then " Page {Numero} sur {Pages}." else ""}", 20.0, MakeColorFromSRGBValues(190, 198, 208)), -590.0, -368.0, 860.0, 30.0, 2)
             Poser(Image(if (T := IconeDe["piece"]) then T else Icones.T_pastille, if (IconeDe["piece"]) then NamedColors.White else NamedColors.Gold), 330.0, -412.0, 52.0, 52.0, 2)
             Poser(TexteDe("{Combien(Sac, "piece")}", 36.0, NamedColors.Gold), 392.0, -412.0, 210.0, 50.0, 2)
-        for (I := 0..ParPage - 1, Colonne := Mod[I, 8], Rang := Quotient[I, 8]):
-            X := -590.0 + 147.5 * Colonne
-            Y := -318.0 + 160.0 * Rang
-            if (Id := Liste[(Numero - 1) * ParPage + I]):
-                set Cases += CaseObjet(Id, Combien(Sac, Id), Contenance, X, Y)
+            # La barre Fortnite
+            Poser(TexteDe("BARRE FORTNITE", 20.0, NamedColors.Gold), -590.0, -322.0, 280.0, 28.0, 2)
+            Poser(TexteDe("SAC", 20.0, NamedColors.Gold), -295.0, -322.0, 200.0, 28.0, 2)
+        for (I := 0..4):
+            Y := -290.0 + 121.0 * I
+            if (Id := Sac.Equipement[I]):
+                set Cases += CaseDeBarre(Sac, Id, I + 1, Y)
             else:
-                set Cases += array{Poser(Image(Icones.T_case, MakeColorFromSRGBValues(24, 29, 36)), X, Y, 139.0, 152.0, 1)}
+                Ferme := if (I >= Places) then true else false
+                set Cases += array:
+                    Poser(Image(Icones.T_case, MakeColorFromSRGBValues(24, 29, 36)), -590.0, Y, 280.0, 113.0, 1)
+                    Poser(TexteAligne(if (Ferme?) then "Case fermée\nIl faut l'Étui supplémentaire" else "{I + 1}   Vide", 16.0, MakeColorFromSRGBValues(120, 128, 140), text_justification.Left), -572.0, Y + 34.0, 250.0, 50.0, 2)
+        for (I := 0..ParPage - 1, Colonne := Mod[I, 6], Rang := Quotient[I, 6]):
+            X := -295.0 + 147.5 * Colonne
+            Y := -290.0 + 154.0 * Rang
+            if (Id := Liste[(Numero - 1) * ParPage + I]):
+                set Cases += CaseObjet(Sac, Id, Contenance, Libre, X, Y)
+            else:
+                set Cases += array{Poser(Image(Icones.T_case, MakeColorFromSRGBValues(24, 29, 36)), X, Y, 139.0, 148.0, 1)}
         set Cases += Pied(if (Numero > 1) then true else false, if (Numero < Pages) then true else false, "Page précédente", "Page suivante")
         canvas{Slots := Cases}
 
-    # Une case du sac. Sans image pour l'objet, sa première lettre dans un carré de couleur.
-    CaseObjet(Id:string, Nombre:int, Contenance:int, X:float, Y:float):[]canvas_slot =
+    # Une case de la barre Fortnite : l'image, le nom, la touche, et « X » pour renvoyer l'objet au sac.
+    CaseDeBarre(Sac:sauvegarde_joueur, Id:string, Touche:int, Y:float):[]canvas_slot =
         Teinte := CouleurRarete(RareteDe(Id))
-        Plein := if (Nombre >= Contenance, Jeu.Dans[Bruts, Id] or Jeu.Dans[Composants, Id]) then true else false
+        Retirer := button_quiet{DefaultText := TexteLibre("X")}
+        Retirer.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.Porter, Id := Id}.Quand)
         var Cases:[]canvas_slot = array:
-            Poser(Image(Icones.T_case, MakeColorFromSRGBValues(34, 40, 49)), X, Y, 139.0, 152.0, 1)
-            Poser(Image(Icones.T_bord, Teinte), X, Y, 139.0, 152.0, 2)
-            Poser(TexteAligne(Couper(NomObjet(Id), 15, 2), 14.0, MakeColorFromSRGBValues(214, 220, 228), text_justification.Center), X + 6.0, Y + 108.0, 127.0, 40.0, 4)
-            Poser(TexteAligne("{Nombre}", 24.0, if (Plein?) then NamedColors.Gold else NamedColors.White, text_justification.Right), X + 6.0, Y + 74.0, 123.0, 32.0, 5)
-        # Plein : le nombre passe en or, avec « max » dans le coin.
-        if (Plein?):
-            set Cases += array{Poser(TexteAligne("MAX", 13.0, NamedColors.Gold, text_justification.Left), X + 10.0, Y + 8.0, 60.0, 20.0, 5)}
+            Poser(Image(Icones.T_case, MakeColorFromSRGBValues(34, 40, 49)), -590.0, Y, 280.0, 113.0, 1)
+            Poser(Image(Icones.T_bord, if (SePorte[Id]) then NamedColors.Gold else Teinte), -590.0, Y, 280.0, 113.0, 2)
+            Poser(TexteAligne("{Touche}", 15.0, NamedColors.Gold, text_justification.Left), -580.0, Y + 6.0, 20.0, 20.0, 5)
+            Poser(TexteAligne(Couper(NomForge(Sac, Id, NomObjet(Id)), 20, 2), 16.0, NamedColors.White, text_justification.Left), -488.0, Y + 12.0, 172.0, 46.0, 4)
+            # Un bouton plus étroit que 96 ne montre plus son texte.
+            Poser(Retirer, -420.0, Y + 62.0, 100.0, 42.0, 6)
         if (T := IconeDe[Id]):
-            set Cases += array{Poser(Image(T, NamedColors.White), X + 24.0, Y + 8.0, 92.0, 92.0, 3)}
+            set Cases += array{Poser(Image(T, NamedColors.White), -580.0, Y + 14.0, 86.0, 86.0, 3)}
         else:
             Nom := NomObjet(Id)
             set Cases += array:
-                Poser(color_block{DefaultColor := Teinte, DefaultOpacity := 0.22}, X + 30.0, Y + 14.0, 80.0, 80.0, 3)
-                Poser(TexteAligne(if (L := Nom.Slice[0, 1]) then L else "?", 44.0, Teinte, text_justification.Center), X + 30.0, Y + 22.0, 80.0, 60.0, 4)
+                Poser(color_block{DefaultColor := Teinte, DefaultOpacity := 0.22}, -576.0, Y + 18.0, 78.0, 78.0, 3)
+                Poser(TexteAligne(if (L := Nom.Slice[0, 1]) then L else "?", 44.0, Teinte, text_justification.Center), -576.0, Y + 26.0, 78.0, 60.0, 4)
+        Cases
+
+    # Une case du sac. Sans image pour l'objet, sa première lettre dans un carré de couleur.
+    CaseObjet(Sac:sauvegarde_joueur, Id:string, Contenance:int, Libre:logic, X:float, Y:float):[]canvas_slot =
+        Nombre := Combien(Sac, Id)
+        Teinte := CouleurRarete(RareteDe(Id))
+        Matiere := if (Jeu.Dans[Bruts, Id] or Jeu.Dans[Composants, Id]) then true else false
+        Plein := if (Matiere?, Nombre >= Contenance) then true else false
+        DansBarre := if (Jeu.Dans[Sac.Equipement, Id]) then true else false
+        Mettre := button_quiet{DefaultText := TexteLibre("+")}
+        Mettre.SetEnabled(if (Libre?, not DansBarre?) then true else false)
+        Mettre.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.Porter, Id := Id}.Quand)
+        var Cases:[]canvas_slot = array:
+            Poser(Image(Icones.T_case, MakeColorFromSRGBValues(34, 40, 49)), X, Y, 139.0, 148.0, 1)
+            Poser(Image(Icones.T_bord, if (DansBarre?) then NamedColors.Gold else Teinte), X, Y, 139.0, 148.0, 2)
+            Poser(TexteAligne(Couper(NomForge(Sac, Id, NomObjet(Id)), 18, 1), 13.0, MakeColorFromSRGBValues(214, 220, 228), text_justification.Center), X + 4.0, Y + 84.0, 131.0, 20.0, 4)
+            # « + » : mettre dans la barre Fortnite. Sur toute la largeur : plus étroit, un bouton ne montre plus son texte.
+            Poser(Mettre, X + 8.0, Y + 105.0, 123.0, 38.0, 6)
+        # Le nombre, pour ce qui se compte. Plein : il passe en or, avec « MAX » dans le coin.
+        if (Nombre > 1 or Matiere?):
+            set Cases += array{Poser(TexteAligne("{Nombre}", 22.0, if (Plein?) then NamedColors.Gold else NamedColors.White, text_justification.Right), X + 6.0, Y + 54.0, 125.0, 30.0, 5)}
+        if (Plein?):
+            set Cases += array{Poser(TexteAligne("MAX", 13.0, NamedColors.Gold, text_justification.Right), X + 60.0, Y + 8.0, 69.0, 20.0, 5)}
+        if (T := IconeDe[Id]):
+            set Cases += array{Poser(Image(T, NamedColors.White), X + 30.0, Y + 6.0, 78.0, 78.0, 3)}
+        else:
+            Nom := NomObjet(Id)
+            set Cases += array:
+                Poser(color_block{DefaultColor := Teinte, DefaultOpacity := 0.22}, X + 36.0, Y + 10.0, 68.0, 68.0, 3)
+                Poser(TexteAligne(if (L := Nom.Slice[0, 1]) then L else "?", 40.0, Teinte, text_justification.Center), X + 36.0, Y + 16.0, 68.0, 56.0, 4)
         Cases
 
     Image(Laquelle:texture, Teinte:color):texture_block =
