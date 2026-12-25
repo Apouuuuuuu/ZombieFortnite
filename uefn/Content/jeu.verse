@@ -16,6 +16,7 @@ using { /UnrealEngine.com/Itemization }
 using { /UnrealEngine.com/Temporary/UI }
 using { /Verse.org/Assets }
 using { /Verse.org/Colors }
+using { /Verse.org/Input }
 using { /Verse.org/Random }
 using { /Verse.org/SceneGraph }
 using { /Verse.org/Simulation }
@@ -861,8 +862,8 @@ jeu_zombie_device := class(creative_device):
                 # La matière, et ce qu'on a en stock.
                 if (Id := M.Pieces[0], G := GenreDe[Id], B := CoutDe(G)[0]):
                     set Cases += array{PlacerBas(AuCentre("{M.Nom} : tu as {Combien(Sac, B.Id)} {NomObjet(B.Id)}", 19.0, NamedColors.Gold), -300.0, -292.0, 600.0, 26.0, 4)}
-            Aides := if (C.Barre?) then "Tirer : poser (reste appuyé)     Molette : changer de morceau     Recharger : matière     S'accroupir : tourner     Viser : sortir" else "Tirer : poser     S'accroupir : tourner     Viser : sortir     Molette : les murs"
-            set Cases += array{PlacerBas(AuCentre(Aides, 16.0, MakeColorFromSRGBValues(214, 220, 228)), -640.0, -124.0, 1280.0, 24.0, 4)}
+            Aides := if (C.Barre?) then "Tirer : poser, reste appuyé pour enchaîner     Molette : changer de morceau\nRecharger : changer de matière     S'accroupir : tourner     Viser : sortir" else "Tirer : poser     S'accroupir : tourner\nViser : sortir     Molette : passer aux murs"
+            set Cases += array{PlacerBas(AuCentre(Aides, 15.0, MakeColorFromSRGBValues(214, 220, 228)), -400.0, -126.0, 800.0, 46.0, 4)}
             Ecran := canvas{Slots := Cases}
             if (set Barres[Joueur] = Ecran) {}
             Interface.AddWidget(Ecran)
@@ -928,12 +929,28 @@ jeu_zombie_device := class(creative_device):
     ObjetFortnite(Id:string)<transacts><decides>:entity =
         if (E := ImageFortniteDe[Id]) then E else ItemDe[Id]
 
+    # Une munition à nous montre la balle Fortnite de l'arme qui s'en sert.
+    BalleFortnite(Id:string)<transacts><decides>:entity =
+        Sortes := for (A : ArmesNouvelles, A.Munition = Id, Lettre := A.Types[0]) do Lettre
+        Sorte := Sortes[0]
+        case (Sorte):
+            'L' => AmmoLightBullets_BR_PreSeason_Common{}
+            'M' => AmmoMediumBullets_BR_PreSeason_Common{}
+            'H' => AmmoHeavyBullets_BR_PreSeason_Common{}
+            'C' => AmmoShells_BR_PreSeason_Common{}
+            'R' => AmmoRockets_BR_PreSeason_Common{}
+            'F' => AmmoArrows_BR_CH2S6_Common{}
+            _ => AmmoLightBullets_BR_PreSeason_Common{}
+
     ImageFortnite(Id:string)<transacts><decides>:texture =
-        Item := ObjetFortnite[Id]
+        Item := if (O := ObjetFortnite[Id]) then O else BalleFortnite[Id]
         Image := Item.GetComponent[icon_component]
         T := Image.Icon
         set ImagesFortnite[Id] = T
         T
+
+    ToucheSac(R:tuple(player, logic)):void =
+        ToucheInventaire(R(0))
 
     # La touche d'inventaire de Fortnite ouvre le sac, et le referme.
     ToucheInventaire(Agent:agent):void =
@@ -1471,6 +1488,10 @@ jeu_zombie_device := class(creative_device):
         Univers().InstallerLesSauves()
         for (Chacun : Joueurs()):
             Rafraichir(Chacun)
+        # Tab et I ouvrent notre inventaire à la place de celui de Fortnite (dossier Commandes du projet).
+        if (Entree := GetPlayerInput[Joueur]):
+            Entree.AddInputMapping(Commandes.IMC_Survie)
+            Entree.GetInputEvents(Commandes.IA_Inventaire).TriggerActivationEvent.Subscribe(ToucheSac)
         spawn { Equiper(Joueur) }
         if (ArmesDeTest?):
             spawn { KitDeTest(Joueur) }

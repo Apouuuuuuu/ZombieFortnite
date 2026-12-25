@@ -136,6 +136,8 @@ menu_joueur := class:
         S.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.Suivant, Id := ""}.Quand)
         F := button_loud{DefaultText := TexteLibre("Fermer")}
         F.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.Fermer, Id := ""}.Quand)
+        # La touche qui a ouvert le menu le referme.
+        set F.TriggeringInputAction = option{Commandes.IA_Inventaire}
         set Cases += array:
             Poser(A, -210.0, 335.0, 270.0, 66.0, 3)
             Poser(S, 70.0, 335.0, 270.0, 66.0, 3)
@@ -470,13 +472,13 @@ menu_joueur := class:
         var Dedans:[]canvas_slot = array:
             Coin(Image(Icones.T_case, if (LeChoisi?) then MakeColorFromSRGBValues(66, 80, 98) else MakeColorFromSRGBValues(34, 40, 49)), 0.0, 0.0, Largeur, Hauteur, 1)
             Coin(Image(Icones.T_bord, if (LeChoisi?) then NamedColors.White else if (Touche <> "") then NamedColors.Gold else Teinte), 0.0, 0.0, Largeur, Hauteur, 2)
-            Coin(TexteAligne(Couper(NomForge(Sac, Id, NomObjet(Id)), 15, 1), 12.0, MakeColorFromSRGBValues(214, 220, 228), text_justification.Center), 3.0, Hauteur - 24.0, Largeur - 6.0, 18.0, 4)
+            Coin(TexteAligne(Couper(NomForge(Sac, Id, NomObjet(Id)), 18, 2), 11.0, MakeColorFromSRGBValues(214, 220, 228), text_justification.Center), 3.0, Hauteur - 34.0, Largeur - 6.0, 30.0, 4)
         if (T := Jeu.ImagePour[Joueur, Id]):
-            set Dedans += array{Coin(Image(T, NamedColors.White), (Largeur - 78.0) * 0.5, 10.0, 78.0, 78.0, 3)}
+            set Dedans += array{Coin(Image(T, NamedColors.White), (Largeur - 72.0) * 0.5, 8.0, 72.0, 72.0, 3)}
         else:
             set Dedans += array{Coin(TexteAligne(if (L := NomObjet(Id).Slice[0, 1]) then L else "?", 40.0, Teinte, text_justification.Center), 10.0, 22.0, Largeur - 20.0, 56.0, 3)}
         if (Nombre > 1 or Matiere?):
-            set Dedans += array{Coin(TexteAligne("{Nombre}", 19.0, if (Plein?) then NamedColors.Gold else NamedColors.White, text_justification.Right), 6.0, Hauteur - 50.0, Largeur - 14.0, 26.0, 5)}
+            set Dedans += array{Coin(TexteAligne("{Nombre}", 19.0, if (Plein?) then NamedColors.Gold else NamedColors.White, text_justification.Right), 6.0, Hauteur - 60.0, Largeur - 14.0, 26.0, 5)}
         if (Touche <> ""):
             set Dedans += array{Coin(TexteAligne(Touche, 16.0, NamedColors.Gold, text_justification.Left), 9.0, 5.0, 24.0, 22.0, 5)}
         B := button{Slot := button_slot{Widget := canvas{Slots := Dedans}, HorizontalAlignment := horizontal_alignment.Fill, VerticalAlignment := vertical_alignment.Fill}}
@@ -689,7 +691,7 @@ menu_joueur := class:
 
     # Les quatre pages, au-dessus du cadre.
     Onglets():[]canvas_slot =
-        for (I -> O : array{(page_menu.Sac, "Inventaire", action_menu.VersSac), (page_menu.Technologies, "Technologies", action_menu.VersTechnologies), (page_menu.Fabrication, "Fabriquer", action_menu.VersFabrication), (page_menu.Construction, "Construire", action_menu.VersConstruction)}):
+        for (I -> O : array{(page_menu.Sac, "Inventaire", action_menu.VersSac), (page_menu.Technologies, "Technos", action_menu.VersTechnologies), (page_menu.Fabrication, "Fabriquer", action_menu.VersFabrication), (page_menu.Construction, "Construire", action_menu.VersConstruction)}):
             B := button_regular{DefaultText := TexteLibre(O(1))}
             B.SetEnabled(if (O(0) = Page) then false else true)
             B.OnClick().Subscribe(clic{Menu := Self, Action := O(2), Id := ""}.Quand)
@@ -742,6 +744,8 @@ menu_joueur := class:
         S.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.Suivant, Id := ""}.Quand)
         F := button_loud{DefaultText := TexteLibre("Fermer")}
         F.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.Fermer, Id := ""}.Quand)
+        # La touche qui a ouvert le menu le referme.
+        set F.TriggeringInputAction = option{Commandes.IA_Inventaire}
         array:
             Poser(A, -590.0, 335.0, 340.0, 66.0, 3)
             Poser(S, -230.0, 335.0, 340.0, 66.0, 3)

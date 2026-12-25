@@ -331,7 +331,8 @@ base_du_joueur := class:
             Ici := piece_sauvee{Id := G.Id, X := 2 * CaseF, Y := 2 * CaseL, Etage := Niveau, Quart := Quart}
             Devant := piece_sauvee{Id := G.Id, X := 2 * (CaseF + PasF), Y := 2 * (CaseL + PasL), Etage := Niveau, Quart := Quart}
             Loin := piece_sauvee{Id := G.Id, X := 2 * (CaseF + 2 * PasF), Y := 2 * (CaseL + 2 * PasL), Etage := Niveau, Quart := Quart}
-            if (G.Place = place_piece.Plancher, Bas? or Haut?, not Occupee[G, Ici]):
+            # Un sol va d'abord sous nos pieds. Un escalier va devant, sauf si un mur nous en sépare : alors ici.
+            if (not Occupee[G, Ici], G.Place = place_piece.Plancher or Bas? or Haut? or MurEntre[2 * CaseF + PasF, 2 * CaseL + PasL, Niveau]):
                 Ici
             else if (not Occupee[G, Devant]):
                 Devant
@@ -346,6 +347,10 @@ base_du_joueur := class:
             Vise := if (Avant.Up < -0.05) then (Vue.Translation.Up - SolDici) / (0.0 - Avant.Up) * Long - Sqrt((Vue.Translation.Left - Corps.Left) * (Vue.Translation.Left - Corps.Left) + (Vue.Translation.Forward - Corps.Forward) * (Vue.Translation.Forward - Corps.Forward)) else 500.0
             Distance0 := Max(Demi + 90.0, Min(560.0, Vise))
             piece_sauvee{Id := G.Id, X := Arrondi((Corps.Forward + VersF * Distance0) / DemiCase), Y := Arrondi((Corps.Left + VersL * Distance0) / DemiCase), Etage := Etage0, Quart := Quart}
+
+    MurEntre(X:int, Y:int, Etage:int)<transacts><decides>:void =
+        Murs := for (A : Pieces, A.Genre.Place = place_piece.Bord, A.Donnee.X = X, A.Donnee.Y = Y, A.Donnee.Etage = Etage) do 1
+        Murs.Length > 0
 
     # Un escalier prend la case entière, comme un sol.
     Grand(G:genre_piece)<transacts><decides>:void =
