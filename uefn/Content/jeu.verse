@@ -981,6 +981,9 @@ jeu_zombie_device := class(creative_device):
                 if (EcrireSauvegarde[Joueur, Copie(Sac, ?Objets := Garde)]):
                     set Ecrit = true
                 if (Ecrit?):
+                    # Une arme qui a servi de matériau (l'arbalète, pour l'arbalète électrique) quitte la barre.
+                    for (C : T.Cout, SePorte[C.Id], Combien(LireSauvegarde(Joueur), C.Id) <= 0, Dans[LireSauvegarde(Joueur).Equipement, C.Id]):
+                        Arsenal().Basculer(Joueur, C.Id)
                     for (N := 1..Fait):
                         DonnerObjetFortnite(Joueur, Id)
                     # Une nouvelle arme va directement en main s'il reste de la place.

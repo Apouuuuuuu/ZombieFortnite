@@ -663,30 +663,54 @@ menu_joueur := class:
 
     # ---------- Broyeur ----------
 
+    # Des cartes : l'arme, et ce que le broyeur en rend (la moitié de sa recette).
     PageBroyeur():canvas =
         Sac := LireSauvegarde(Joueur)
         Toutes := ArmesPortees + (for (A : ArmesNouvelles) do A.Id)
         Rangees := for (Id : Toutes, Combien(Sac, Id) > 0, not Jeu.Dans[Sac.Equipement, Id]) do Id
         Jets := for (A : ArmesDeJet, Combien(Sac, A.Id) > 0, A.Id <> Sac.ArmeDeJet) do A.Id
         Liste := Rangees + Jets
-        Pages := Max(1, NombreDePages(Liste.Length))
+        Pages := if (P := Ceil[Liste.Length * 1.0 / 8.0]) then Max(1, P) else 1
         if (Numero > Pages) then set Numero = Pages
-        var Cases:[]canvas_slot = Cadre("Broyeur", if (Liste.Length = 0) then "Rien à broyer : range d'abord une arme dans l'équipement." else "Rend la moitié des matériaux.")
-        for (I := 0..LignesParPage - 1, Id := Liste[(Numero - 1) * LignesParPage + I]):
-            set Cases += Ligne(I, NomObjet(Id), "Dans le sac", "Broyer", true, clic{Menu := Self, Action := action_menu.Broyer, Id := Id})
+        if (Numero < 1) then set Numero = 1
+        var Cases:[]canvas_slot = Entete("Broyeur", if (Liste.Length = 0) then "Rien à broyer : retire d'abord l'arme de ta barre." else "Détruit l'arme et rend la moitié de ses matériaux. Page {Numero} sur {Pages}.", MakeColorFromSRGBValues(255, 120, 110))
+        for (I := 0..7, Id := Liste[(Numero - 1) * 8 + I], Colonne := Mod[I, 4], Etage := Quotient[I, 4]):
+            Rendu := for (T : ToutesTechnos, T.Id = Id, M : T.Cout, Moitie := Quotient[M.Nombre, 2], Moitie > 0) do ingredient{Id := M.Id, Nombre := Moitie}
+            set Cases += CarteRendu(Sac, Id, Rendu, -590.0 + 297.0 * Colonne, -318.0 + 318.0 * Etage)
         set Cases += Pied(if (Numero > 1) then true else false, if (Numero < Pages) then true else false, "Page précédente", "Page suivante")
         canvas{Slots := Cases}
 
+    CarteRendu(Sac:sauvegarde_joueur, Id:string, Rendu:[]ingredient, X:float, Y:float):[]canvas_slot =
+        Vert := MakeColorFromSRGBValues(110, 220, 120)
+        Gris := MakeColorFromSRGBValues(150, 158, 170)
+        B := button_quiet{DefaultText := TexteLibre("Broyer")}
+        B.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.Broyer, Id := Id}.Quand)
+        var Cases:[]canvas_slot = array:
+            Poser(Image(Icones.T_case, MakeColorFromSRGBValues(34, 40, 49)), X, Y, 289.0, 310.0, 1)
+            Poser(Image(Icones.T_bord, MakeColorFromSRGBValues(70, 78, 90)), X, Y, 289.0, 310.0, 2)
+            Poser(TexteAligne(Couper(NomForge(Sac, Id, NomObjet(Id)), 15, 2), 20.0, NamedColors.White, text_justification.Left), X + 112.0, Y + 12.0, 170.0, 54.0, 4)
+            Poser(TexteAligne(if (Combien(Sac, Id) > 1) then "Tu en as {Combien(Sac, Id)}" else "Dans le sac", 14.0, Gris, text_justification.Left), X + 112.0, Y + 66.0, 170.0, 22.0, 4)
+            Poser(TexteAligne(if (Rendu.Length > 0) then "Tu récupères :" else "Ne rend rien", 14.0, Gris, text_justification.Left), X + 12.0, Y + 112.0, 200.0, 20.0, 4)
+            Poser(B, X + 10.0, Y + 256.0, 269.0, 42.0, 5)
+        if (Vue := Jeu.ImagePour[Joueur, Id]):
+            set Cases += array{Poser(Image(Vue, NamedColors.White), X + 12.0, Y + 12.0, 94.0, 94.0, 3)}
+        for (I -> C : Rendu, I < 6, Colonne := Mod[I, 3], Etage := Quotient[I, 3]):
+            Ix := X + 9.0 + 89.0 * Colonne
+            Iy := Y + 134.0 + 36.0 * Etage
+            if (Vue := Jeu.ImagePour[Joueur, C.Id]):
+                set Cases += array{Poser(Image(Vue, NamedColors.White), Ix, Iy, 32.0, 32.0, 3)}
+            else:
+                set Cases += array{Poser(TexteAligne(if (L := NomObjet(C.Id).Slice[0, 2]) then L else "?", 14.0, Gris, text_justification.Center), Ix, Iy + 6.0, 32.0, 20.0, 3)}
+            set Cases += array{Poser(TexteAligne("+{C.Nombre}", 15.0, Vert, text_justification.Left), Ix + 34.0, Iy + 6.0, 55.0, 22.0, 4)}
+        Cases
+
     # ---------- Morceaux d'écran ----------
 
+    # Le haut des pages en lignes (défis, téléporteur) : le même habillage sombre que les pages en cartes.
     Cadre(Titre:string, SousTitre:string):[]canvas_slot =
-        Onglets() + array:
-            Poser(color_block{DefaultColor := MakeColorFromSRGBValues(23, 25, 28), DefaultOpacity := 0.94}, -620.0, -430.0, 1240.0, 860.0, 0)
-            Poser(color_block{DefaultColor := MakeColorFromSRGBValues(204, 58, 16), DefaultOpacity := 1.0}, -620.0, -430.0, 1240.0, 110.0, 1)
-            Poser(Texte(Titre, 40.0), -590.0, -418.0, 1180.0, 56.0, 2)
-            Poser(Texte(SousTitre, 24.0), -590.0, -364.0, 1180.0, 36.0, 2)
+        Entete(Titre, SousTitre, MakeColorFromSRGBValues(204, 58, 16))
 
-    # Les quatre pages, au-dessus du cadre.
+    # Les six pages, au-dessus du cadre.
     Onglets():[]canvas_slot =
         for (I -> O : array{(page_menu.Technologies, "Technos", action_menu.VersTechnologies), (page_menu.Fabrication, "Craft", action_menu.VersFabrication), (page_menu.Construction, "Bâtir", action_menu.VersConstruction), (page_menu.Equipement, "Équiper", action_menu.VersEquipement), (page_menu.Sac, "Sac", action_menu.VersSac), (page_menu.Defis, "Défis", action_menu.VersDefis)}):
             B := button_regular{DefaultText := TexteLibre(O(1))}
