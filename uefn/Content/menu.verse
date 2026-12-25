@@ -393,7 +393,7 @@ menu_joueur := class:
                 if (A := ArmePorteeDe[Id], A.Munition <> ""):
                     Stock := Combien(Sac, A.Munition)
                     set Detail = "{Detail}. {Stock} {NomObjet(A.Munition)}"
-                    set Boutons += array{("Charger", if (Porte?, Stock > 0) then true else false, clic{Menu := Self, Action := action_menu.Charger, Id := A.Munition})}
+                    set Boutons += array{("Balles", if (Porte?, Stock > 0) then true else false, clic{Menu := Self, Action := action_menu.Charger, Id := A.Munition})}
                 set Cases += CarteObjet(Sac, Id, NomForge(Sac, Id, NomObjet(Id)), Detail, Jeu.CoutForge(Sac, Id), Boutons, X, Y)
             else if (Jeu.Dans[Jets, Id]):
                 Choisie := if (Sac.ArmeDeJet = Id) then true else false
