@@ -149,6 +149,11 @@ jeu_zombie_device := class(creative_device):
     var MissionTexte:[player]text_block = map{}
     var GainsTexte:[player]text_block = map{}
     var XpBarre:[player]color_block = map{}
+    var NiveauTexte:[player]text_block = map{}
+    var XpTexte:[player]text_block = map{}
+    var PointsTexte:[player]text_block = map{}
+    var PointsFond:[player]color_block = map{}
+    var SpeciauxTexte:[player]text_block = map{}
     # Ce qu'on vient de gagner, affiché quelques secondes à droite de l'écran.
     var Gains:[player][]tuple(string, float) = map{}
     var XpRecent:[player]tuple(int, float) = map{}
@@ -262,6 +267,7 @@ jeu_zombie_device := class(creative_device):
             if (NumeroJour = 1):
                 Dire(TexteLibre("Jour 1 : le jour, ta base est sûre. Fouille autour et prépare la nuit"), 6.0)
             else:
+                Univers().RegarnirLesCoffres()
                 spawn { DireLeJour(NumeroJour) }
             set ResteDuJour = DureeJour
             if (NumeroJour >= 2):
@@ -297,7 +303,7 @@ jeu_zombie_device := class(creative_device):
     DireLeJour(Jour:int)<suspends>:void =
         Sleep(7.0)
         if (not Nuit?):
-            Dire(TexteLibre("Jour {Jour} : {Jour - 1} nuit{if (Jour > 2) then "s" else ""} de tenue{if (Jour > 2) then "s" else ""}. Fouille et prépare la suivante"), 6.0)
+            Dire(TexteLibre("Jour {Jour} : {Jour - 1} nuit{if (Jour > 2) then "s" else ""} de tenue{if (Jour > 2) then "s" else ""}\nLes coffres de la carte sont de nouveau pleins"), 7.0)
 
     ReprendreAuJour(Jour:int):void =
         set NumeroJour = Max(NumeroJour, Jour)
@@ -1164,25 +1170,42 @@ jeu_zombie_device := class(creative_device):
 
     QuandJoueurArrive(Joueur:player):void =
         if (not SacTexte[Joueur], Interface := GetPlayerUI[Joueur]):
-            Heure := text_block{DefaultTextColor := NamedColors.White, DefaultTextSize := 30.0, DefaultShadowOffset := option{(/UnrealEngine.com/Temporary/UI:)vector2{X := 1.5, Y := 1.5}}, DefaultShadowColor := NamedColors.Black, DefaultShadowOpacity := 0.85}
-            Sac := text_block{DefaultTextColor := NamedColors.White, DefaultTextSize := 20.0, DefaultShadowOffset := option{(/UnrealEngine.com/Temporary/UI:)vector2{X := 1.5, Y := 1.5}}, DefaultShadowColor := NamedColors.Black, DefaultShadowOpacity := 0.85}
-            Aide := text_block{DefaultTextColor := NamedColors.White, DefaultTextSize := 26.0, DefaultShadowOffset := option{(/UnrealEngine.com/Temporary/UI:)vector2{X := 1.5, Y := 1.5}}, DefaultShadowColor := NamedColors.Black, DefaultShadowOpacity := 0.85}
-            Boussole := text_block{DefaultTextColor := NamedColors.Gold, DefaultTextSize := 22.0, DefaultShadowOffset := option{(/UnrealEngine.com/Temporary/UI:)vector2{X := 1.5, Y := 1.5}}, DefaultShadowColor := NamedColors.Black, DefaultShadowOpacity := 0.85}
-            Objectif := text_block{DefaultTextColor := NamedColors.Gold, DefaultTextSize := 22.0, DefaultShadowOffset := option{(/UnrealEngine.com/Temporary/UI:)vector2{X := 1.5, Y := 1.5}}, DefaultShadowColor := NamedColors.Black, DefaultShadowOpacity := 0.85}
-            Gagne := text_block{DefaultTextColor := NamedColors.LightGreen, DefaultTextSize := 26.0, DefaultShadowOffset := option{(/UnrealEngine.com/Temporary/UI:)vector2{X := 1.5, Y := 1.5}}, DefaultShadowColor := NamedColors.Black, DefaultShadowOpacity := 0.85}
+            Heure := Libelle(NamedColors.White, 30.0)
+            Sac := Libelle(NamedColors.White, 18.0)
+            Aide := Libelle(NamedColors.White, 26.0)
+            Boussole := Libelle(NamedColors.Gold, 22.0)
+            Objectif := Libelle(NamedColors.Gold, 20.0)
+            Gagne := Libelle(NamedColors.LightGreen, 26.0)
             Annonce := text_block{DefaultTextColor := NamedColors.White, DefaultTextSize := 30.0, DefaultJustification := text_justification.Center, DefaultShadowOffset := option{(/UnrealEngine.com/Temporary/UI:)vector2{X := 2.0, Y := 2.0}}, DefaultShadowColor := NamedColors.Black, DefaultShadowOpacity := 0.9}
             if (set AnnonceTexte[Joueur] = Annonce) {}
-            Fond := color_block{DefaultColor := NamedColors.Black, DefaultOpacity := 0.55, DefaultDesiredSize := (/UnrealEngine.com/Temporary/UI:)vector2{X := 268.0, Y := 16.0}}
-            Barre := color_block{DefaultColor := NamedColors.Gold, DefaultOpacity := 1.0, DefaultDesiredSize := (/UnrealEngine.com/Temporary/UI:)vector2{X := 1.0, Y := 10.0}}
-            if (set XpBarre[Joueur] = Barre) {}
+            # Le bloc du niveau, à la façon de Palworld : niveau, barre d'expérience, points de technologie en bleu-vert, points spéciaux en violet.
+            Niveau := Libelle(NamedColors.White, 26.0)
+            Xp := Libelle(MakeColorFromSRGBValues(200, 205, 212), 16.0)
+            Points := Libelle(NamedColors.White, 20.0)
+            Speciaux := Libelle(MakeColorFromSRGBValues(200, 205, 212), 16.0)
+            Surligne := Pave(CouleurTechno(), 0.0, 322.0, 30.0)
+            Barre := Pave(NamedColors.Gold, 1.0, 1.0, 8.0)
+            if (set XpBarre[Joueur] = Barre, set NiveauTexte[Joueur] = Niveau, set XpTexte[Joueur] = Xp, set PointsTexte[Joueur] = Points, set PointsFond[Joueur] = Surligne, set SpeciauxTexte[Joueur] = Speciaux) {}
             if (set HeureTexte[Joueur] = Heure, set SacTexte[Joueur] = Sac, set AideTexte[Joueur] = Aide, set BoussoleTexte[Joueur] = Boussole, set MissionTexte[Joueur] = Objectif, set GainsTexte[Joueur] = Gagne) {}
             if (set Menus[Joueur] = menu_joueur{Jeu := Self, Joueur := Joueur}) {}
             Interface.AddWidget(canvas{Slots := array{
                 PlacerTexte(Heure, 0.5, 0.0, 14.0),
-                PlacerTexte(Objectif, 0.0, 0.0, 150.0),
-                PlacerBloc(Fond, 40.0, 246.0),
-                PlacerBloc(Barre, 43.0, 249.0),
-                PlacerTexte(Sac, 0.0, 0.0, 268.0),
+                # Niveau et points
+                PlacerBloc(Pave(NamedColors.Black, 0.5, 338.0, 124.0), 28.0, 138.0),
+                PlacerBloc(Pave(NamedColors.Gold, 1.0, 4.0, 124.0), 28.0, 138.0),
+                PlacerEcrit(Niveau, 44.0, 142.0),
+                PlacerEcrit(Xp, 190.0, 152.0),
+                PlacerBloc(Pave(NamedColors.Black, 0.7, 306.0, 12.0), 44.0, 180.0),
+                PlacerBloc(Barre, 46.0, 182.0),
+                PlacerBloc(Surligne, 36.0, 198.0),
+                PlacerBloc(Pave(CouleurTechno(), 1.0, 16.0, 16.0), 44.0, 205.0),
+                PlacerEcrit(Points, 68.0, 199.0),
+                PlacerEcrit(Speciaux, 44.0, 234.0),
+                # Objectif
+                PlacerBloc(Pave(NamedColors.Black, 0.5, 470.0, 86.0), 28.0, 272.0),
+                PlacerBloc(Pave(NamedColors.Gold, 1.0, 4.0, 86.0), 28.0, 272.0),
+                PlacerEcrit(Objectif, 44.0, 277.0),
+                PlacerEcrit(Sac, 44.0, 368.0),
                 PlacerTexte(Gagne, 0.985, 0.38, 0.0),
                 PlacerTexte(Boussole, 0.5, 0.0, 56.0),
                 PlacerTexte(Annonce, 0.5, 0.0, 118.0),
@@ -1191,6 +1214,22 @@ jeu_zombie_device := class(creative_device):
         Univers().InstallerLesSauves()
         Rafraichir(Joueur)
         spawn { Equiper(Joueur) }
+
+    Libelle(Couleur:color, Taille:float):text_block =
+        text_block{DefaultTextColor := Couleur, DefaultTextSize := Taille, DefaultShadowOffset := option{(/UnrealEngine.com/Temporary/UI:)vector2{X := 1.5, Y := 1.5}}, DefaultShadowColor := NamedColors.Black, DefaultShadowOpacity := 0.85}
+
+    Pave(Couleur:color, Opacite:type{_X:float where 0.0 <= _X, _X <= 1.0}, Largeur:float, Hauteur:float):color_block =
+        color_block{DefaultColor := Couleur, DefaultOpacity := Opacite, DefaultDesiredSize := (/UnrealEngine.com/Temporary/UI:)vector2{X := Largeur, Y := Hauteur}}
+
+    # Un texte posé à un endroit précis, compté depuis le coin en haut à gauche.
+    PlacerEcrit(Texte:text_block, Gauche:float, Haut:float):canvas_slot =
+        Coin := (/UnrealEngine.com/Temporary/UI:)vector2{X := 0.0, Y := 0.0}
+        canvas_slot{
+            Anchors := anchors{Minimum := Coin, Maximum := Coin},
+            Offsets := margin{Left := Gauche, Top := Haut},
+            Alignment := Coin,
+            SizeToContent := true,
+            Widget := Texte}
 
     PlacerBloc(Bloc:color_block, Gauche:float, Haut:float):canvas_slot =
         Coin := (/UnrealEngine.com/Temporary/UI:)vector2{X := 0.0, Y := 0.0}
@@ -1282,7 +1321,9 @@ jeu_zombie_device := class(creative_device):
 
     Rafraichir(Joueur:player):void =
         Sac := LireSauvegarde(Joueur)
-        var Ligne:string = "Niveau {NiveauDe(Sac.Xp)}, encore {XpManquante(Sac.Xp)} XP\nPoints de technologie : {PointsRestants(Sac)}{if (Sac.PointsSpeciaux > 0) then ", spéciaux : {SpeciauxRestants(Sac)}" else ""}\nNuits survécues : {Sac.NuitsSurvecues}\nMenu : 2 appuis rapides sur s'accroupir\n"
+        var Ligne:string = ""
+        if (Ouverts := Univers().CoffresDuJour[Joueur], Ouverts > 0):
+            set Ligne += "Coffres ouverts aujourd'hui : {Ouverts}\n"
         if (Sac.ArmeDeJet <> ""):
             Reste := if (A := ArmeDeJetDe[Sac.ArmeDeJet], A.Munition = A.Id) then ", {Combien(Sac, A.Id)}" else ""
             set Ligne += "Viser : lancer ({NomObjet(Sac.ArmeDeJet)}{Reste})\n"
@@ -1293,16 +1334,42 @@ jeu_zombie_device := class(creative_device):
         # Deux matériaux par ligne, pour ne pas descendre jusqu'à la barre de vie.
         var Rang:int = 0
         for (Id : Liste, Nombre := Sac.Objets[Id], Nombre > 0, Rang < 14):
-            set Ligne += if (Mod[Rang, 2] = 0) then "\n{NomObjet(Id)} {Nombre}" else "   {NomObjet(Id)} {Nombre}"
+            set Ligne += if (Mod[Rang, 2] = 0) then "{if (Ligne.Length > 0) then "\n" else ""}{NomObjet(Id)} {Nombre}" else "   {NomObjet(Id)} {Nombre}"
             set Rang += 1
         if (Texte := SacTexte[Joueur]):
             Texte.SetText(TexteLibre(Ligne))
-        # La barre d'expérience : pleine, on monte de niveau.
+        # Le bloc du niveau : la barre pleine, on monte de niveau.
+        Niveau := NiveauDe(Sac.Xp)
+        Entier := XpPourMonter(Niveau)
         if (Barre := XpBarre[Joueur]):
-            Niveau := NiveauDe(Sac.Xp)
-            Entier := XpPourMonter(Niveau)
             Fait := if (Niveau >= 80) then 1.0 else 1.0 - (XpManquante(Sac.Xp) * 1.0) / (Entier * 1.0)
-            Barre.SetDesiredSize((/UnrealEngine.com/Temporary/UI:)vector2{X := Max(1.0, 262.0 * Fait), Y := 10.0})
+            Barre.SetDesiredSize((/UnrealEngine.com/Temporary/UI:)vector2{X := Max(1.0, 302.0 * Fait), Y := 8.0})
+        if (Texte := NiveauTexte[Joueur]):
+            Texte.SetText(TexteLibre("NIVEAU {Niveau}"))
+        if (Texte := XpTexte[Joueur]):
+            Texte.SetText(TexteLibre(if (Niveau >= 80) then "niveau maximum" else "{Entier - XpManquante(Sac.Xp)} / {Entier} XP"))
+        # Les points de technologie : surlignés tant qu'il reste quelque chose à débloquer avec.
+        Points := PointsRestants(Sac)
+        Speciaux := SpeciauxRestants(Sac)
+        var Possibles:int = 0
+        if (Points > 0 or Speciaux > 0):
+            for (T : ToutesTechnos, T.Niveau >= 1, T.Niveau <= Niveau, T.Pret?, T.Points <= (if (T.Special?) then Speciaux else Points), not Connait[Sac, T.Id]):
+                set Possibles += 1
+        if (Texte := PointsTexte[Joueur]):
+            Texte.SetText(TexteLibre("Points de technologie   {Points}"))
+            Texte.SetTextColor(if (Possibles > 0) then NamedColors.White else MakeColorFromSRGBValues(170, 176, 184))
+        if (Fond := PointsFond[Joueur]):
+            Fond.SetOpacity(if (Possibles > 0) then 0.45 else 0.0)
+        if (Texte := SpeciauxTexte[Joueur]):
+            if (Possibles > 0):
+                Texte.SetText(TexteLibre("{Possibles} technologie{if (Possibles > 1) then "s" else ""} à débloquer : 2 appuis rapides sur s'accroupir"))
+                Texte.SetTextColor(MakeColorFromSRGBValues(120, 230, 235))
+            else if (Speciaux > 0):
+                Texte.SetText(TexteLibre("Points spéciaux   {Speciaux}"))
+                Texte.SetTextColor(MakeColorFromSRGBValues(200, 150, 255))
+            else:
+                Texte.SetText(TexteLibre("Menu : 2 appuis rapides sur s'accroupir"))
+                Texte.SetTextColor(MakeColorFromSRGBValues(170, 176, 184))
         Carnet().Verifier(Joueur)
         if (Texte := MissionTexte[Joueur]):
             Texte.SetText(TexteLibre(Carnet().Ligne(Joueur)))

@@ -52,7 +52,9 @@ Menu : Technos, Craft, Bâtir, Équiper, Sac. D'autres pages s'ouvrent depuis un
 
 - **Objectifs :** 70 objectifs à la suite, du premier bout de bois au dernier boss (`missions.verse`). Un seul à la fois, en haut à gauche, avec sa récompense ; la boussole dit « Objectif : 40 m, à gauche ».
 - **Butin :** on ramasse en marchant dessus (3 m, 8 m avec l'aimant). Chaque objet a une colonne de lumière de la couleur de sa rareté : blanc (courant), vert (se mange), bleu, violet (matière d'une région), or (butin de zombie spécial). Plus c'est rare, plus ça donne d'expérience (1, 1, 2, 4, 8).
-- **Gains :** chaque gain s'affiche à droite (« +5 Bois », « +15 XP ») ; la barre dorée sous l'objectif est la barre d'expérience.
+- **Gains :** chaque gain s'affiche à droite (« +5 Bois », « +15 XP »).
+- **Bloc du niveau**, en haut à gauche : niveau, barre d'expérience, points de technologie (pastille bleu-vert, surlignée quand quelque chose peut être débloqué) et points spéciaux (violet), à la façon de Palworld. L'objectif est dans un second bloc dessous.
+- **Écran des technologies**, lui aussi à la façon de Palworld : quatre niveaux par écran, le numéro du niveau à gauche, une carte par technologie avec son prix en points dans le coin, la technologie spéciale dans une colonne violette à droite, les points restants en bas à gauche (`PageTechnologies` et `Carte` dans `menu.verse`). Le bouton d'une carte dit « Payer » : le texte des boutons de Fortnite est gros et un mot plus long est coupé.
 - **Annonces :** un texte à nous en haut de l'écran (`Dire` dans `jeu.verse`). L'appareil de messages de Fortnite gardait une phrase jusqu'à deux minutes : il n'est plus utilisé.
 - **Sons :** huit lecteurs audio (objectif, niveau, déblocage, butin rare, pièces, nuit, matin, alerte), reliés à `JeuZombie`.
 - **Base sûre le jour :** tant qu'il fait jour, un zombie qui n'a pas été frappé ne s'en prend pas à un joueur qui est dans la base. C'est là qu'on lit le menu sans se faire mordre.
@@ -83,7 +85,7 @@ Menu : Technos, Craft, Bâtir, Équiper, Sac. D'autres pages s'ouvrent depuis un
 
 - Il fait froid à la montagne et l'air est toxique en zone contaminée : sans protection, on perd de la vie.
 - **Un boss se soigne plus vite qu'on ne le blesse** tant que son invention n'est pas construite dans la base ou dans le sac d'un joueur. Le plan de l'invention est caché dans sa zone.
-- Sur la carte : 63 coffres (un sur trois demande des crochets), 16 plans, 32 repaires, 25 disques durs, 12 rescapés.
+- Sur la carte : 63 coffres (un sur trois demande des crochets) **qui se remplissent tous chaque matin** ; le premier coffre qu'un joueur ouvre dans la journée donne deux tirages de plus et le double d'expérience. Un coffre plein porte une colonne dorée, posée à côté de lui et non en enfant : pour utiliser un objet, Fortnite demande de viser le milieu de tout ce qu'il contient, et une colonne en enfant mettait ce milieu en l'air. Aussi 16 plans, 32 repaires, 25 disques durs, 12 rescapés.
 
 ### Les zombies
 

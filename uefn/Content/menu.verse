@@ -6,6 +6,33 @@ using { /Verse.org/Colors }
 using { /Verse.org/Simulation }
 
 LignesParPage:int = 6
+NiveauxParEcran:int = 4
+
+# Le bleu-vert des points de technologie et le violet des points spéciaux, comme dans Palworld.
+CouleurTechno()<transacts>:color = MakeColorFromSRGBValues(0, 196, 204)
+CouleurSpeciale()<transacts>:color = MakeColorFromSRGBValues(150, 90, 230)
+
+# Coupe un texte aux espaces en lignes d'au plus Largeur lettres, et n'en garde que Lignes.
+Couper(Contenu:string, Largeur:int, Lignes:int)<transacts>:string =
+    var Resultat:string = ""
+    var Ligne:string = ""
+    var Mot:string = ""
+    var Faites:int = 0
+    for (I := 0..Contenu.Length, Faites < Lignes):
+        Lettre := if (C := Contenu[I]) then C else ' '
+        if (Lettre = ' '):
+            if (Ligne.Length > 0, Ligne.Length + 1 + Mot.Length > Largeur):
+                set Resultat += "{if (Faites > 0) then "\n" else ""}{Ligne}"
+                set Faites += 1
+                set Ligne = Mot
+            else if (Mot.Length > 0):
+                set Ligne = if (Ligne.Length > 0) then "{Ligne} {Mot}" else Mot
+            set Mot = ""
+        else:
+            set Mot += array{Lettre}
+    if (Faites < Lignes, Ligne.Length > 0):
+        set Resultat += "{if (Faites > 0) then "\n" else ""}{Ligne}"
+    Resultat
 
 page_menu := enum{Technologies, Fabrication, Construction, Equipement, Sac, Broyeur, Garage, Voyage, Marchand}
 
@@ -20,7 +47,8 @@ menu_joueur := class:
     Ouvrir(Laquelle:page_menu):void =
         Sac := LireSauvegarde(Joueur)
         set Page = Laquelle
-        set Numero = if (Laquelle = page_menu.Technologies) then Min(NiveauDe(Sac.Xp), NiveauMax) else 1
+        # Les technologies se lisent par écrans de quatre niveaux : on ouvre sur celui du joueur.
+        set Numero = if (Laquelle = page_menu.Technologies, P := Quotient[Min(NiveauDe(Sac.Xp), NiveauMax) - 1, NiveauxParEcran]) then P + 1 else 1
         Dessiner()
 
     Fermer():void =
@@ -46,27 +74,103 @@ menu_joueur := class:
 
     # ---------- Technologies ----------
 
+    # L'écran des technologies, à la façon de Palworld : une rangée par niveau, le niveau à gauche, une carte par
+    # technologie avec son prix en points dans le coin, la technologie spéciale dans une colonne violette à droite,
+    # et les points qu'il reste en bas à gauche.
     PageTechnologies():canvas =
         Sac := LireSauvegarde(Joueur)
         Niveau := NiveauDe(Sac.Xp)
         Points := PointsRestants(Sac)
-        var Cases:[]canvas_slot = Cadre("Technologies du niveau {Numero}", "Tu es niveau {Niveau}. Points à dépenser : {Points}, points spéciaux : {SpeciauxRestants(Sac)}")
-        Liste := for (T : ToutesTechnos, T.Niveau = Numero) do T
-        for (I -> T : Liste):
-            var Actif:logic = false
-            Bourse := if (T.Special?) then SpeciauxRestants(Sac) else Points
-            Genre := if (T.Special?) then " spécial" else ""
-            Bouton := 
-                if (Connait[Sac, T.Id]) then "Débloqué"
-                else if (not T.Pret?) then "Bientôt"
-                else if (T.Niveau > Niveau) then "Niveau {T.Niveau}"
-                else if (Bourse < T.Points) then "Coûte {T.Points}{Genre}"
-                else "Débloquer : {T.Points}{Genre}"
-            if (not Connait[Sac, T.Id], T.Pret?, T.Niveau <= Niveau, Bourse >= T.Points):
-                set Actif = true
-            set Cases += Ligne(I, T.Nom, "{if (GenreDe[T.Id]) then "Se pose dans la base, coûte" else if (Jeu.EstDesMurs[T.Id]) then "Sols, murs, fenêtres, escaliers. Chaque morceau coûte" else "Se fabrique avec"} {TexteCout(T.Cout)}", Bouton, Actif, clic{Menu := Self, Action := action_menu.Debloquer, Id := T.Id})
-        set Cases += Pied(if (Numero > 1) then true else false, if (Numero < NiveauMax) then true else false, "Niveau précédent", "Niveau suivant")
+        Speciaux := SpeciauxRestants(Sac)
+        Ecrans := if (E := Ceil[NiveauMax * 1.0 / (NiveauxParEcran * 1.0)]) then E else 1
+        if (Numero > Ecrans) then set Numero = Ecrans
+        if (Numero < 1) then set Numero = 1
+        Premier := (Numero - 1) * NiveauxParEcran + 1
+        Sombre := MakeColorFromSRGBValues(15, 19, 25)
+        var Cases:[]canvas_slot = Onglets() + array:
+            Poser(color_block{DefaultColor := Sombre, DefaultOpacity := 0.96}, -620.0, -430.0, 1240.0, 860.0, 0)
+            Poser(color_block{DefaultColor := MakeColorFromSRGBValues(24, 32, 42), DefaultOpacity := 1.0}, -620.0, -430.0, 1240.0, 96.0, 1)
+            Poser(color_block{DefaultColor := CouleurTechno(), DefaultOpacity := 1.0}, -620.0, -334.0, 1240.0, 4.0, 1)
+            Poser(Texte("Technologies", 40.0), -590.0, -420.0, 600.0, 56.0, 2)
+            Poser(TexteDe("Niveaux {Premier} à {Min(NiveauMax, Premier + NiveauxParEcran - 1)}. Tu es niveau {Niveau}.", 22.0, MakeColorFromSRGBValues(190, 198, 208)), -590.0, -368.0, 800.0, 32.0, 2)
+            Poser(TexteDe("Technologie spéciale", 18.0, CouleurSpeciale()), 424.0, -366.0, 190.0, 28.0, 2)
+        for (R := 0..NiveauxParEcran - 1, L := Premier + R, L <= NiveauMax):
+            Haut := -322.0 + 162.0 * R
+            Ouvert := if (L <= Niveau) then true else false
+            # Le niveau, à gauche.
+            set Cases += array:
+                Poser(color_block{DefaultColor := if (Ouvert?) then CouleurTechno() else MakeColorFromSRGBValues(44, 48, 56), DefaultOpacity := if (Ouvert?) then 0.9 else 1.0}, -612.0, Haut, 84.0, 152.0, 1)
+                Poser(TexteDe("Niv.", 16.0, if (Ouvert?) then NamedColors.Black else MakeColorFromSRGBValues(150, 156, 166)), -600.0, Haut + 28.0, 70.0, 24.0, 2)
+                Poser(TexteDe("{L}", 44.0, if (Ouvert?) then NamedColors.Black else MakeColorFromSRGBValues(150, 156, 166)), -602.0, Haut + 50.0, 80.0, 60.0, 2)
+            # La colonne violette de la technologie spéciale.
+            set Cases += array{Poser(color_block{DefaultColor := CouleurSpeciale(), DefaultOpacity := 0.35}, 414.0, Haut, 198.0, 152.0, 1)}
+            var Rang:int = 0
+            for (T : ToutesTechnos, T.Niveau = L):
+                if (T.Special?):
+                    set Cases += Carte(T, Sac, Niveau, Speciaux, 418.0, Haut + 4.0, 190.0, 144.0)
+                else if (Rang < 5):
+                    set Cases += Carte(T, Sac, Niveau, Points, -518.0 + 186.0 * Rang, Haut, 178.0, 152.0)
+                    set Rang += 1
+        # En bas à gauche : ce qu'il reste à dépenser.
+        set Cases += array:
+            Poser(color_block{DefaultColor := CouleurTechno(), DefaultOpacity := 1.0}, -606.0, 338.0, 22.0, 22.0, 2)
+            Poser(Texte("Points de technologie", 20.0), -574.0, 334.0, 250.0, 30.0, 2)
+            Poser(TexteDe("{Points}", 28.0, MakeColorFromSRGBValues(120, 230, 235)), -318.0, 328.0, 90.0, 38.0, 2)
+            Poser(color_block{DefaultColor := CouleurSpeciale(), DefaultOpacity := 1.0}, -606.0, 374.0, 22.0, 22.0, 2)
+            Poser(Texte("Points spéciaux", 20.0), -574.0, 370.0, 250.0, 30.0, 2)
+            Poser(TexteDe("{Speciaux}", 28.0, MakeColorFromSRGBValues(200, 150, 255)), -318.0, 364.0, 90.0, 38.0, 2)
+        A := button_quiet{DefaultText := TexteLibre("Niveaux avant")}
+        A.SetEnabled(if (Numero > 1) then true else false)
+        A.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.Precedent, Id := ""}.Quand)
+        S := button_quiet{DefaultText := TexteLibre("Niveaux après")}
+        S.SetEnabled(if (Numero < Ecrans) then true else false)
+        S.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.Suivant, Id := ""}.Quand)
+        F := button_loud{DefaultText := TexteLibre("Fermer")}
+        F.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.Fermer, Id := ""}.Quand)
+        set Cases += array:
+            Poser(A, -210.0, 335.0, 270.0, 66.0, 3)
+            Poser(S, 70.0, 335.0, 270.0, 66.0, 3)
+            Poser(F, 350.0, 335.0, 250.0, 66.0, 3)
         canvas{Slots := Cases}
+
+    # Une carte : le nom, le prix en points dans le coin, ce qu'il faudra pour la fabriquer, et le bouton ou l'état.
+    Carte(T:techno, Sac:sauvegarde_joueur, Niveau:int, Bourse:int, X:float, Y:float, Largeur:float, Hauteur:float):[]canvas_slot =
+        Connue := if (Connait[Sac, T.Id]) then true else false
+        Ouverte := if (T.Niveau <= Niveau, T.Pret?) then true else false
+        Payable := if (Ouverte?, not Connue?, Bourse >= T.Points) then true else false
+        Fond := 
+            if (Connue?) then MakeColorFromSRGBValues(16, 92, 104)
+            else if (Ouverte?) then MakeColorFromSRGBValues(52, 58, 68)
+            else MakeColorFromSRGBValues(30, 33, 39)
+        Encre := if (Connue? or Ouverte?) then NamedColors.White else MakeColorFromSRGBValues(128, 134, 144)
+        Pastille := if (T.Special?) then CouleurSpeciale() else CouleurTechno()
+        Besoin := "{if (GenreDe[T.Id]) then "Base : " else if (Jeu.EstDesMurs[T.Id]) then "Par morceau : " else ""}{TexteCout(T.Cout)}"
+        var Cases:[]canvas_slot = array:
+            Poser(color_block{DefaultColor := Fond, DefaultOpacity := 1.0}, X, Y, Largeur, Hauteur, 2)
+            Poser(TexteDe(Couper(T.Nom, 13, 3), 17.0, Encre), X + 10.0, Y + 6.0, Largeur - 52.0, 66.0, 3)
+            Poser(TexteDe(Couper(Besoin, 24, 2), 13.0, MakeColorFromSRGBValues(176, 184, 194)), X + 10.0, Y + 72.0, Largeur - 16.0, 36.0, 3)
+        # Le prix, dans le coin : une pastille de la couleur des points qu'il demande.
+        if (not Connue?):
+            set Cases += array:
+                Poser(color_block{DefaultColor := Pastille, DefaultOpacity := if (Ouverte?) then 1.0 else 0.45}, X + Largeur - 40.0, Y + 6.0, 34.0, 30.0, 3)
+                Poser(TexteDe("{T.Points}", 20.0, NamedColors.Black), X + Largeur - 30.0, Y + 8.0, 24.0, 26.0, 4)
+        if (Payable?):
+            # Un mot court : le texte des boutons est gros, "Débloquer" ne tient pas dans une carte.
+            B := button_quiet{DefaultText := TexteLibre("Payer")}
+            B.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.Debloquer, Id := T.Id}.Quand)
+            set Cases += array{Poser(B, X + 6.0, Y + Hauteur - 46.0, Largeur - 12.0, 42.0, 4)}
+        else:
+            Etat := 
+                if (Connue?) then "Débloqué"
+                else if (not T.Pret?) then "Bientôt"
+                else if (T.Niveau > Niveau) then "Au niveau {T.Niveau}"
+                else "Il manque {T.Points - Bourse} point{if (T.Points - Bourse > 1) then "s" else ""}"
+            Teinte := 
+                if (Connue?) then MakeColorFromSRGBValues(120, 230, 235)
+                else if (Ouverte?) then MakeColorFromSRGBValues(255, 150, 120)
+                else MakeColorFromSRGBValues(128, 134, 144)
+            set Cases += array{Poser(TexteDe(Etat, 16.0, Teinte), X + 10.0, Y + Hauteur - 34.0, Largeur - 16.0, 26.0, 3)}
+        Cases
 
     # ---------- Fabrication ----------
 
@@ -314,6 +418,9 @@ menu_joueur := class:
             Poser(A, -590.0, 335.0, 340.0, 66.0, 3)
             Poser(S, -230.0, 335.0, 340.0, 66.0, 3)
             Poser(F, 250.0, 335.0, 340.0, 66.0, 3)
+
+    TexteDe(Contenu:string, Taille:float, Couleur:color):text_block =
+        text_block{DefaultText := TexteLibre(Contenu), DefaultTextColor := Couleur, DefaultTextSize := Taille}
 
     Texte(Contenu:string, Taille:float):text_block =
         text_block{DefaultText := TexteLibre(Contenu), DefaultTextColor := NamedColors.White, DefaultTextSize := Taille}

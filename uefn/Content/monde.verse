@@ -188,6 +188,8 @@ monde := class:
     var MortsDuSiege:[player]logic = map{}
     var DerniereRegion:[player]string = map{}
     var CoffresOuverts:[int]logic = map{}
+    # Combien de coffres chaque joueur a ouverts depuis ce matin : le premier du jour rapporte plus.
+    var CoffresDuJour:[player]int = map{}
     var FonctionneDepuis:float = 0.0
     var Marques:[]entity = array{}
     # Les endroits de la carte rangés par carrés de 40 m, pour trouver vite ceux du coin.
@@ -369,17 +371,33 @@ monde := class:
         Objet := entity{}
         Interaction := basic_interactable_component{Entity := Objet}
         Ferme := if (Mod[Rang, 3] = 2) then true else false
-        set Interaction.CanInteractMessage = TexteLibre(if (Ferme?) then "Coffre fermé (il faut des crochets)" else "Ouvrir le coffre")
+        set Interaction.CanInteractMessage = TexteLibre(if (Ferme?) then "Coffre fermé (il faut des crochets)" else "Ouvrir le coffre (il se remplit chaque matin)")
         Objet.AddComponents(array{Modeles.SM_coffre_au_tresor{Entity := Objet}})
         Objet.AddComponents(array{Interaction})
+        # Une colonne dorée, pour le voir de loin tant qu'il est plein.
+        # Elle est posée à côté du coffre et non dedans : en enfant, elle déplaçait vers le haut le point à viser,
+        # et il fallait regarder en l'air pour voir « Ouvrir le coffre ».
+        Lueur := entity{}
+        Halo := ModeleLueur(Lueur, 4)
+        set Halo.Collidable = false
+        set Halo.Queryable = false
+        set Halo.CanAffectNavigation = false
+        Lueur.AddComponents(array{Halo})
         Jeu.AjouterAuMonde(Objet)
+        Jeu.AjouterAuMonde(Lueur)
         Objet.SetGlobalTransform(transform{Translation := PositionDe(C), Rotation := MakeRotationFromYawPitchRollDegrees(37.0 * Rang, 0.0, 0.0)})
-        Interaction.SucceededEvent.Subscribe(coffre_ouvert{Jeu := Jeu, Rang := Rang, Ferme := Ferme, Objet := Objet, Lieu := C}.Quand)
+        Lueur.SetGlobalTransform(transform{Translation := PositionDe(C)})
+        Interaction.SucceededEvent.Subscribe(coffre_ouvert{Jeu := Jeu, Rang := Rang, Ferme := Ferme, Objet := Objet, Lueur := Lueur, Lieu := C}.Quand)
 
-    RemplirCoffre(Rang:int, C:endroit)<suspends>:void =
-        Sleep(480.0)
-        if (set CoffresOuverts[Rang] = false) {}
-        PoserCoffre(Rang, C)
+    # Chaque matin, tous les coffres ouverts la veille sont de nouveau pleins. Rend leur nombre.
+    RegarnirLesCoffres():int =
+        var Remis:int = 0
+        for (I -> C : CoffresDuMonde, CoffresOuverts[I]?):
+            if (set CoffresOuverts[I] = false) {}
+            PoserCoffre(I, C)
+            set Remis += 1
+        set CoffresDuJour = map{}
+        Remis
 
     DonnerButin(Joueur:player, Region:string, Tirages:int):void =
         for (B : ButinsDesCoffres, B.Region = Region):
@@ -859,6 +877,7 @@ coffre_ouvert := class:
     Rang:int
     Ferme:logic
     Objet:entity
+    Lueur:entity
     Lieu:endroit
 
     Quand(Agent:agent):void =
@@ -868,11 +887,18 @@ coffre_ouvert := class:
                 Jeu.Dire(Joueur, TexteLibre("Fermé à clé. Les crochets se débloquent au niveau 18."), 3.0)
             else:
                 Objet.RemoveFromParent()
+                Lueur.RemoveFromParent()
                 if (set Jeu.Univers().CoffresOuverts[Rang] = true) {}
-                Jeu.Univers().DonnerButin(Joueur, RegionDe(PositionDe(Lieu)), if (Ferme?) then 5 else 3)
-                Jeu.GagnerXp(Joueur, 25)
+                # Le premier coffre de la journée rapporte deux tirages et le double d'expérience.
+                Deja := if (N := Jeu.Univers().CoffresDuJour[Joueur]) then N else 0
+                if (set Jeu.Univers().CoffresDuJour[Joueur] = Deja + 1) {}
+                Premier := if (Deja = 0) then true else false
+                Jeu.Univers().DonnerButin(Joueur, RegionDe(PositionDe(Lieu)), (if (Ferme?) then 5 else 3) + (if (Premier?) then 2 else 0))
+                Jeu.GagnerXp(Joueur, if (Premier?) then 50 else 25)
+                if (Premier?):
+                    Jeu.Toast(Joueur, "Premier coffre du jour : butin en plus !")
                 Jeu.Carnet().Compter(Joueur, "coffres")
-                spawn { Jeu.Univers().RemplirCoffre(Rang, Lieu) }
+                Jeu.Rafraichir(Joueur)
 
 plan_trouve := class:
     Jeu:jeu_zombie_device
