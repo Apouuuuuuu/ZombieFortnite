@@ -118,7 +118,7 @@ zombie_comportement := class(npc_behavior):
                             # Si le chemin est bloqué, on évite de recommencer sans pause.
                             Sleep(0.2)
                         Sleep(1.0)
-                    if (not Fuyard?, Distance(Position(Corps), Position(Cible(1))) <= Portee, Cible(1).IsActive[]):
+                    if (not Fuyard?, BloqueJusqua < GetSimulationElapsedTime(), Distance(Position(Corps), Position(Cible(1))) <= Portee, Cible(1).IsActive[]):
                         Trop := if (J := Jeu?) then J.Univers().TropFort(Cible(0), Danger) else 0
                         Cible(1).Damage(Degats * (1.0 + 0.06 * Trop))
                         if (J := Jeu?):

@@ -15,3 +15,8 @@ Renverse(Auto:fort_vehicle)<transacts><decides>:void =
 Redresser(Auto:fort_vehicle):void =
     Ou := Auto.GetTransform().Translation
     if (Auto.TeleportTo[Ou + vector3{X := 0.0, Y := 0.0, Z := 180.0}, IdentityRotation()]) {}
+
+# Où se trouve un appareil : avant, droite, haut (les anciens X, Y, Z).
+CoordonneesAppareil(Appareil:creative_object)<transacts>:tuple(float, float, float) =
+    T := Appareil.GetTransform().Translation
+    (T.X, T.Y, T.Z)

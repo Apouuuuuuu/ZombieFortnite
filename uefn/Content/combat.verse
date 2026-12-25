@@ -312,8 +312,6 @@ combat := class:
                 if (Combien(Sac, "coeur_de_givre") > 0):
                     for (Zombie : Jeu.Horde, Corps := Zombie.GetFortCharacter[], Distance(Corps.GetGlobalViewTransform().Translation, Ici) < 900.0):
                         Ralentir(Zombie, 1.0)
-                if (Combien(Sac, "aimant_de_recolte") > 0):
-                    Jeu.Univers().ToutRamasser(Joueur, Ici, 700.0)
                 if (Combien(Sac, "drone_de_combat") > 0, Mod[Tour, 2] = 0):
                     DroneTire(Joueur, E, Ici)
                 Eclairer(Joueur, E, Sac, Ici)

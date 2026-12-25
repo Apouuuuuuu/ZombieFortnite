@@ -189,6 +189,10 @@ horde_vivante := class:
         Hote := Jeu.Base().Hote?
         Connait[LireSauvegarde(Hote), "repaire_{Rang}"]
 
+    VidesPar(Sac:sauvegarde_joueur)<transacts>:int =
+        Faits := for (I -> R : RepairesDuMonde, Connait[Sac, "repaire_{I}"]) do 1
+        Faits.Length
+
     # Une zone libérée reste plus calme : deux fois moins de zombies le jour.
     Liberee(Ici:vector3)<transacts><decides>:void =
         Pres := for (I -> R : RepairesDuMonde, Distance(PositionDe(R), Ici) < 6500.0, Vide[I]) do 1

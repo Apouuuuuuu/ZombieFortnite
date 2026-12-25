@@ -52,7 +52,12 @@ techno := struct<computes>:
 
 NiveauMax:int = {NIVEAU_MAX}
 PointsDepart:int = {POINTS_DEPART}
-PointsParNiveau:int = {points_niveau(2)}
+# Points de technologie gagnés en tout à chaque niveau (rang 0 : niveau 1). Chaque âge donne plus que le précédent.
+PointsCumules:[]int = array{{{", ".join(str(points_gagnes(n)) for n in range(1, 81))}}}
+PointsGagnes(Niveau:int)<transacts>:int = if (P := PointsCumules[Niveau - 1]) then P else 0
+
+# Le niveau où commence chaque âge.
+Ages:[int]string = map{{{", ".join(f'{a[0]} => "{a[1]}"' for a in AGES)}}}
 
 ToutesTechnos:[]techno = array:
 {chr(10).join(ligne(t) for t in T)}

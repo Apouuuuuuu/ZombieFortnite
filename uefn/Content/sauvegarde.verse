@@ -12,7 +12,7 @@ piece_sauvee := struct<persistable>:
 
 # Une fois le jeu publié, on ne peut plus supprimer un champ : on en ajoute seulement.
 sauvegarde_joueur := class<final><persistable>:
-    Version:int = 6
+    Version:int = 7
     # Anciens compteurs du premier test, repris dans Objets.
     ClesUsb:int = 0
     CartesMeres:int = 0
@@ -36,6 +36,9 @@ sauvegarde_joueur := class<final><persistable>:
     PointsSpeciaux:int = 0
     # Ce que la horde a appris de cette base.
     Adaptations:[]string = array{}
+    # Le carnet de survie : numéro de l'objectif en cours, et ce qui a déjà été compté pour lui.
+    Mission:int = 0
+    MissionCompte:int = 0
 
 var Sauvegardes:weak_map(player, sauvegarde_joueur) = map{}
 
@@ -71,6 +74,8 @@ Reprendre<constructor>(S:sauvegarde_joueur)<transacts> := sauvegarde_joueur:
     PointsTrouves := S.PointsTrouves
     PointsSpeciaux := S.PointsSpeciaux
     Adaptations := S.Adaptations
+    Mission := S.Mission
+    MissionCompte := S.MissionCompte
 
 Copie(S:sauvegarde_joueur, ?Objets:[string]int)<transacts>:sauvegarde_joueur =
     sauvegarde_joueur{Objets := Objets, Reprendre<constructor>(S)}
@@ -106,6 +111,9 @@ AvecBoucle(S:sauvegarde_joueur, Liste:[]string)<transacts>:sauvegarde_joueur =
 
 AvecPoints(S:sauvegarde_joueur, Technologie:int, Speciaux:int)<transacts>:sauvegarde_joueur =
     sauvegarde_joueur{PointsTrouves := S.PointsTrouves + Technologie, PointsSpeciaux := S.PointsSpeciaux + Speciaux, Reprendre<constructor>(S)}
+
+AvecMission(S:sauvegarde_joueur, Numero:int, Compte:int)<transacts>:sauvegarde_joueur =
+    sauvegarde_joueur{Mission := Numero, MissionCompte := Compte, Reprendre<constructor>(S)}
 
 AvecAdaptations(S:sauvegarde_joueur, Liste:[]string)<transacts>:sauvegarde_joueur =
     sauvegarde_joueur{Adaptations := Liste, Reprendre<constructor>(S)}
@@ -156,7 +164,7 @@ XpManquante(Xp:int)<transacts>:int =
 
 # Les points gagnés avec les niveaux, moins ceux déjà dépensés.
 PointsRestants(S:sauvegarde_joueur)<transacts>:int =
-    var Points:int = PointsDepart + (NiveauDe(S.Xp) - 1) * PointsParNiveau + S.PointsTrouves
+    var Points:int = PointsGagnes(NiveauDe(S.Xp)) + S.PointsTrouves
     for (T : ToutesTechnos, not T.Special?, Connait[S, T.Id]):
         set Points -= T.Points
     Points

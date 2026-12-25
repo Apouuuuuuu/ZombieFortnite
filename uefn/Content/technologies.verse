@@ -16,7 +16,12 @@ techno := struct<computes>:
 
 NiveauMax:int = 80
 PointsDepart:int = 6
-PointsParNiveau:int = 6
+# Points de technologie gagnés en tout à chaque niveau (rang 0 : niveau 1). Chaque âge donne plus que le précédent.
+PointsCumules:[]int = array{6, 12, 18, 24, 30, 36, 42, 48, 54, 62, 70, 78, 86, 94, 102, 110, 118, 126, 134, 142, 150, 158, 168, 178, 188, 198, 208, 219, 230, 241, 252, 263, 274, 285, 296, 307, 318, 329, 340, 351, 362, 373, 384, 395, 406, 417, 432, 447, 462, 477, 492, 507, 522, 537, 552, 567, 582, 597, 612, 631, 650, 669, 688, 707, 726, 745, 764, 783, 802, 827, 852, 877, 902, 927, 952, 977, 1002, 1027, 1052, 1077}
+PointsGagnes(Niveau:int)<transacts>:int = if (P := PointsCumules[Niveau - 1]) then P else 0
+
+# Le niveau où commence chaque âge.
+Ages:[int]string = map{1 => "Âge de pierre", 10 => "Âge du fer", 23 => "Âge de la poudre", 28 => "Âge de l'électricité", 35 => "Âge de l'acier", 47 => "Âge du pétrole", 60 => "Âge militaire", 70 => "Âge du futur"}
 
 ToutesTechnos:[]techno = array:
     techno{Niveau := 1, Points := 1, Id := "etabli", Nom := "Établi", Station := "", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 5}}}

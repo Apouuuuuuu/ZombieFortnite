@@ -191,13 +191,8 @@ monde := class:
     var FonctionneDepuis:float = 0.0
     var Marques:[]entity = array{}
     # Les endroits de la carte rangés par carrés de 40 m, pour trouver vite ceux du coin.
-    var Carres:[int][]int = map{}
 
     Commencer():void =
-        for (I -> L : LieuxDeLaCarte):
-            N := CarreDe(PositionDe(L))
-            Avant := if (A := Carres[N]) then A else array{}
-            if (set Carres[N] = Avant + array{I}) {}
         for (I -> C : CoffresDuMonde):
             PoserCoffre(I, C)
         for (P : PlansDuMonde):
@@ -213,11 +208,13 @@ monde := class:
         if (I := Floor[(Ici.Forward / 100.0 + 600.0) / 40.0], J := Floor[(-Ici.Left / 100.0 + 600.0) / 40.0]) then I * 100 + J else 0
 
     # Les endroits à moins de 60 m environ.
-    LieuxPresDe(Ici:vector3)<transacts>:[]int =
+    # Chacun vient avec un numéro à lui : celui de son carré, puis son rang dedans.
+    # Le second nombre est l'endroit replié : Deplier le rend lisible.
+    LieuxPresDe(Ici:vector3)<transacts>:[]tuple(int, int) =
         Centre := CarreDe(Ici)
-        var Liste:[]int = array{}
-        for (I := -1..1, J := -1..1, L := Carres[Centre + I * 100 + J]):
-            set Liste += L
+        var Liste:[]tuple(int, int) = array{}
+        for (I := -1..1, J := -1..1, Cle := Centre + I * 100 + J, L := LieuxParCarre[Cle]):
+            set Liste += for (K -> E : L) do (Cle * 1000 + K, E)
         Liste
 
     # De combien la région dépasse le joueur. Avec 5 niveaux de retard, on tient encore.
@@ -339,7 +336,7 @@ monde := class:
             var Reste:[]objet_pose = array{}
             for (O : ParTerre):
                 if (O.Objet.GetParent[]):
-                    if (O.Lieu >= 0, LoinDeTous(O.Ici) > 22000.0):
+                    if (LoinDeTous(O.Ici) > (if (O.Lieu >= 0) then 11000.0 else 16000.0)):
                         O.Objet.RemoveFromParent()
                         Jeu.Liberer(O.Lieu)
                     else:
@@ -363,7 +360,7 @@ monde := class:
 
     # L'aimant de récolte.
     ToutRamasser(Joueur:player, Ici:vector3, Rayon:float):void =
-        for (O : ParTerre, Distance(O.Ici, Ici) < Rayon, O.Objet.GetParent[]):
+        for (O : ParTerre, Abs(O.Ici.Left - Ici.Left) < Rayon, Abs(O.Ici.Forward - Ici.Forward) < Rayon, Distance(O.Ici, Ici) < Rayon, O.Objet.GetParent[]):
             objet_au_sol{Jeu := Jeu, Id := O.Id, Objet := O.Objet, Lieu := O.Lieu}.QuandRamasse(Joueur)
 
     # ---------- Coffres ----------
@@ -571,6 +568,10 @@ monde := class:
 
     # ---------- Survivants ----------
 
+    # Où attendent ceux qu'on n'a pas encore ramenés.
+    RescapesLibres()<transacts>:[]vector3 =
+        for (I -> R : Rescapes, not Sauve[R.Id], S := Jeu.Survivants[I]) do PositionAppareil(S)
+
     Places()<transacts>:int = Jeu.Base().Nombre("lits_superposes") * 2 + Jeu.Base().Nombre("bon_lit")
 
     AMetier(Metier:string)<transacts><decides>:void =
@@ -717,6 +718,11 @@ monde := class:
             for (N : NidsDeBoss, B : LesBoss, B.Id = N.Id, B.Region = Region):
                 if (Perso.TeleportTo[vector3{Left := -N.Y + 900.0, Up := N.Z + 250.0, Forward := N.X}, NouvelleRotation(0)]) {}
 
+# Où se trouve un appareil, dans les axes du jeu.
+PositionAppareil(Appareil:creative_object)<transacts>:vector3 =
+    C := CoordonneesAppareil(Appareil)
+    vector3{Left := -C(1), Up := C(2), Forward := C(0)}
+
 # ---------- Marchands ----------
 
 # Ils viennent à pied jusqu'à la base, déballent leur étal pour la journée et repartent avant la nuit.
@@ -776,7 +782,7 @@ commerce := class:
             Remplir(Qui)
             set Present = option{Qui}
             Chariot := Deballer(Qui)
-            Jeu.Annonces.Show(TexteLibre("{Qui.Nom} est installé devant la base jusqu'au soir"), ?DisplayTime := 5.0)
+            Jeu.Annonces.Show(TexteLibre("{Qui.Nom} a ouvert son étal devant la base, jusqu'au soir"), ?DisplayTime := 5.0)
             loop:
                 Sleep(1.0)
                 if (Jeu.Nuit? or Jeu.ResteDuJour < Duree * 0.1) then break
@@ -825,6 +831,7 @@ commerce := class:
                 if (Combien(Sac, "piece") >= V.Prix, Place2 >= V.Quoi.Lot):
                     if (set Reste[Id] = R - 1) {}
                     Jeu.Donner(Joueur, "piece", -V.Prix)
+                    Jeu.Carnet().Compter(Joueur, "commerce")
                     Jeu.Donner(Joueur, Id, V.Quoi.Lot)
 
     Vendre(Joueur:player, Id:string):void =
@@ -832,6 +839,7 @@ commerce := class:
             for (A : Articles, A.Id = Id, Combien(LireSauvegarde(Joueur), Id) >= A.Lot):
                 Jeu.Donner(Joueur, Id, -A.Lot)
                 Jeu.Donner(Joueur, "piece", A.Vente)
+                Jeu.Carnet().Compter(Joueur, "commerce")
 
 # ---------- Liens entre le monde et le jeu ----------
 
@@ -852,6 +860,7 @@ coffre_ouvert := class:
                 if (set Jeu.Univers().CoffresOuverts[Rang] = true) {}
                 Jeu.Univers().DonnerButin(Joueur, RegionDe(PositionDe(Lieu)), if (Ferme?) then 5 else 3)
                 Jeu.GagnerXp(Joueur, 25)
+                Jeu.Carnet().Compter(Joueur, "coffres")
                 spawn { Jeu.Univers().RemplirCoffre(Rang, Lieu) }
 
 plan_trouve := class:

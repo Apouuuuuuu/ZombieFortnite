@@ -14,7 +14,7 @@ for z, x, y in J["lieux"]:
     par[region(x, y)].append((z, round(x * 100), round(y * 100), round(h(x, y) * 100)))
 dedans = {k: [] for k in R}
 for x, y, z in INT: dedans[region(x / 100, y / 100)].append((x, y, z))
-MAX = {"banlieue": 230}; L, coffres = [], []
+MAX = {}; L, coffres = [], []
 def espacer(P, n, ecart):
     P = P[:]; random.shuffle(P); out = []
     for p in P:
@@ -22,15 +22,32 @@ def espacer(P, n, ecart):
         if all((p[-3] - q[-3]) ** 2 + (p[-2] - q[-2]) ** 2 > ecart ** 2 for q in out): out.append(p)
     return out
 for k in R:
-    q = par[k][:]; random.shuffle(q); autres = [p for p in q if p[0] != "foret"]; bois = [p for p in q if p[0] == "foret"]; n = MAX.get(k, 130)
-    L += autres[:int(n * .62)] + bois[:max(int(n * .38), n - len(autres))]
+    q = par[k][:]; random.shuffle(q); autres = [p for p in q if p[0] != "foret"]; bois = [p for p in q if p[0] == "foret"]; n = MAX.get(k, int(os.environ.get('MAXI', 9999)))
+    L += autres[:n] + bois[:n]
     D = dedans[k][:]; random.shuffle(D); coff = espacer(D, 5, 1500); coffres += coff + espacer([(p[1], p[2], p[3]) for p in autres], 7 - len(coff), 3000)
-    L += [("militaire" if k == "militaire" else "toxique" if k == "contamine" else "maison",) + tuple(p) for p in D if p not in coff][:55]
+    L += [("militaire" if k == "militaire" else "toxique" if k == "contamine" else "maison",) + tuple(p) for p in D if p not in coff][:110]
 # plans : (identifiant, région, x, y en m) ; on prend le point intérieur le plus proche
 PLANS = [("baliste_geante", -60, -138), ("grappin", -14, 200), ("hydroglisseur", -385, 44), ("aimant_geant", -270, 300), ("foreuse_chauffante", 60, -365), ("canon_a_impulsion", 300, -272), ("purificateur_d_air", 335, 215), ("arc_du_braconnier", -80, 140), ("batte_du_champion", 100, 140), ("hache_du_bourreau", -80, 200), ("bouclier_du_policier", -20, 200), ("fusil_des_glaces", 145, -315), ("moto_du_fantome", -250, -185), ("katana_rouge", -320, 200), ("mitrailleuse_du_bunker", 340, -290), ("tromblon_du_pirate", -235, -50)]
 def proche(x, y): return min(INT, key=lambda p: (p[0] / 100 - x) ** 2 + (p[1] / 100 - y) ** 2) if INT else (round(x * 100), round(y * 100), round(h(x, y) * 100))
 plans = [(i,) + tuple(proche(x, y)) for i, x, y in PLANS]
 NIDS = [("boss_livreur", -128, -104), ("boss_chorale", 0, 318), ("boss_noye", -365, -40), ("boss_ferrailleur", -345, 262), ("boss_avalanche", 22, -330), ("boss_general", 395, -310), ("boss_premier", 372, 305)]
+# Points de sol libres, relevés dans l'éditeur (tools/sol_libre.json) : on complète chaque carré de 40 m
+# jusqu'à PAR_CARRE endroits, pour qu'il y ait toujours quelque chose à ramasser près du joueur.
+PAR_CARRE = int(os.environ.get('PAR_CARRE', 13)); f = os.path.join(ici, "sol_libre.json"); SOL = json.load(open(f)) if os.path.exists(f) else []
+carre = lambda x, y: (int((x / 100 + 600) // 40), int((y / 100 + 600) // 40)); compte = {}
+for p in L: compte[carre(p[1], p[2])] = compte.get(carre(p[1], p[2]), 0) + 1
+DEFAUT = dict(banlieue="jardin", campagne="jardin", foret="foret", centre="voiture", port="voiture", marais="marais", montagne="glace", militaire="militaire", contamine="toxique")
+BOIS = [(p[1], p[2]) for p in L if p[0] == "foret"]; random.shuffle(SOL); ajout = 0
+def genre(x, y, z):
+    k = region(x / 100, y / 100)
+    if k in ("banlieue", "campagne") and abs(dist_route(x, y)) < 9: return "voiture"
+    if k == "montagne" and z < 900: return "roche"
+    return DEFAUT[k]
+DIST = np.load(SRC + "/monde.npz")["dist"]; dist_route = lambda x, y: float(DIST[int(round(x / 100 + 480)), int(round(y / 100 + 430))])
+for x, y, z in SOL:
+    c = carre(x, y)
+    if compte.get(c, 0) >= PAR_CARRE or (abs(x) < 3000 and abs(y) < 3000): continue
+    compte[c] = compte.get(c, 0) + 1; L.append((genre(x, y, z), x, y, z)); ajout += 1
 # repaires à vider (région) et disques durs à lire
 NB = dict(banlieue=2, centre=3, marais=4, port=4, montagne=5, militaire=5, contamine=5, campagne=2, foret=2); repaires = []
 for k in R:
@@ -39,13 +56,24 @@ for k in R:
     assert sum(r[0] == k for r in repaires) == NB[k], (k, len(q))
 pris = {p[1:4] for p in plans} | {tuple(c) for c in coffres}; disques = []
 for k in R: disques += espacer([p for p in dedans[k] if tuple(p) not in pris], 2 if k in ("campagne", "foret") else 3, 4000)
+ZONES = sorted({p[0] for p in L}); assert len(ZONES) <= 10, ZONES
 P = 20; col = len(range(-430, 431, P)); lig = len(range(-480, 481, P)); G = [round(h(x, y) * 10) for x in range(-480, 481, P) for y in range(-430, 431, P)]
 o = ["# Généré par tools/carte_data.py. Ne pas modifier à la main.", "", "using { /Verse.org/SpatialMath }", "", "endroit := struct<computes>:", "    Zone:string", "    X:float", "    Y:float", "    Z:float", "", "cache_de_plan := struct<computes>:", "    Id:string", "    X:float", "    Y:float", "    Z:float", "", "nid_de_boss := struct<computes>:", "    Id:string", "    X:float", "    Y:float", "    Z:float", "",
-     "# L'axe Y de l'éditeur est l'opposé de Left.", "PositionDe(E:endroit)<transacts>:vector3 = vector3{Left := -E.Y, Up := E.Z, Forward := E.X}", "", "# Hauteur du sol tous les 20 m, en décimètres.", f"PasHauteur:float = {P}.0", f"LignesHauteur:int = {lig}", f"ColonnesHauteur:int = {col}", "Hauteurs:[]int = array{" + ", ".join(map(str, G)) + "}", "", "LieuxDeLaCarte:[]endroit = array:"]
-o += [f'    endroit{{Zone := "{k}", X := {x}.0, Y := {y}.0, Z := {z}.0}}' for k, x, y, z in L]
+     "# L'axe Y de l'éditeur est l'opposé de Left.", "PositionDe(E:endroit)<transacts>:vector3 = vector3{Left := -E.Y, Up := E.Z, Forward := E.X}", "", "# Hauteur du sol tous les 20 m, en décimètres.", f"PasHauteur:float = {P}.0", f"LignesHauteur:int = {lig}", f"ColonnesHauteur:int = {col}", "Hauteurs:[]int = array{" + ", ".join(map(str, G)) + "}", "", "# Les endroits où un objet peut apparaître, rangés par carrés de 40 m (clé : colonne * 100 + ligne).",
+     "# Chacun tient dans un seul nombre : des milliers de petites fiches figent le jeu une minute au lancement.",
+     "# De gauche à droite : X et Y en décimètres (+5000), Z en décimètres (+100), puis le numéro de la zone.",
+     "ZonesDesLieux:[]string = array{" + ", ".join(f'"{z}"' for z in ZONES) + "}", "",
+     "Deplier(V:int)<transacts>:endroit =",
+     "    if (Zi := Mod[V, 10], R1 := Quotient[V, 10], Z := Mod[R1, 1000], R2 := Quotient[R1, 1000], Y := Mod[R2, 10000], X := Quotient[R2, 10000], Zone := ZonesDesLieux[Zi]):",
+     "        endroit{Zone := Zone, X := (X - 5000) * 10.0, Y := (Y - 5000) * 10.0, Z := (Z - 100) * 10.0}",
+     "    else:", '        endroit{Zone := "", X := 0.0, Y := 0.0, Z := 0.0}', "", "LieuxParCarre:[int][]int = map:"]
+GR = {}
+plie = lambda k, x, y, z: (((round(x / 10) + 5000) * 10000 + round(y / 10) + 5000) * 1000 + round(z / 10) + 100) * 10 + ZONES.index(k)
+for p in L: GR.setdefault(carre(p[1], p[2])[0] * 100 + carre(p[1], p[2])[1], []).append(plie(*p))
+o += [f"    {c} => array{{" + ", ".join(map(str, GR[c])) + "}" for c in sorted(GR)]
 o += ["", "CoffresDuMonde:[]endroit = array:"] + [f'    endroit{{Zone := "coffre", X := {x}.0, Y := {y}.0, Z := {z}.0}}' for x, y, z in coffres]
 o += ["", "PlansDuMonde:[]cache_de_plan = array:"] + [f'    cache_de_plan{{Id := "{i}", X := {x}.0, Y := {y}.0, Z := {z}.0}}' for i, x, y, z in plans]
 o += ["", "NidsDeBoss:[]nid_de_boss = array:"] + [f'    nid_de_boss{{Id := "{i}", X := {x * 100}.0, Y := {y * 100}.0, Z := {round(h(x, y) * 100)}.0}}' for i, x, y in NIDS]
 o += ["", "# Zone : la région.", "RepairesDuMonde:[]endroit = array:"] + [f'    endroit{{Zone := "{k}", X := {x}.0, Y := {y}.0, Z := {z}.0}}' for k, x, y, z in repaires]
 o += ["", "DisquesDuMonde:[]endroit = array:"] + [f'    endroit{{Zone := "disque", X := {x}.0, Y := {y}.0, Z := {z}.0}}' for x, y, z in disques]
-open(os.path.join(ici, "..", "uefn", "Content", "carte.verse"), "w", encoding="utf-8").write("\n".join(o) + "\n"); print(len(L), "endroits,", len(coffres), "coffres", {k: (len(par[k]), len(dedans[k])) for k in R})
+open(os.path.join(ici, "..", "uefn", "Content", "carte.verse"), "w", encoding="utf-8").write("\n".join(o) + "\n"); print(ajout, "points de sol ajoutés ;", len(L), "endroits,", len(coffres), "coffres", {k: (len(par[k]), len(dedans[k])) for k in R})
