@@ -258,14 +258,14 @@ menu_joueur := class:
                 Poser(TexteAligne(if (L := T.Nom.Slice[0, 1]) then L else "?", 52.0, Gris, text_justification.Center), X + 12.0, Y + 24.0, 94.0, 70.0, 4)
         # Ce que ça coûte : jusqu'à six matériaux, trois par rangée.
         for (I -> C : T.Cout, I < 6, Colonne := Mod[I, 3], Rang := Quotient[I, 3]):
-            Ix := X + 12.0 + 91.0 * Colonne
+            Ix := X + 9.0 + 89.0 * Colonne
             Iy := Y + 116.0 + 46.0 * Rang
             Ai := Combien(Sac, C.Id)
             if (Vue := Jeu.ImageDe[C.Id]):
                 set Cases += array{Poser(Image(Vue, NamedColors.White), Ix, Iy, 38.0, 38.0, 3)}
             else:
                 set Cases += array{Poser(TexteAligne(if (L := NomObjet(C.Id).Slice[0, 2]) then L else "?", 16.0, Gris, text_justification.Center), Ix, Iy + 8.0, 38.0, 22.0, 3)}
-            set Cases += array{Poser(TexteAligne("{if (Ai > 99) then "99+" else "{Ai}"}/{C.Nombre}", 16.0, if (Ai >= C.Nombre) then Vert else Rouge, text_justification.Left), Ix + 40.0, Iy + 8.0, 52.0, 24.0, 4)}
+            set Cases += array{Poser(TexteAligne("{if (Ai > 99) then "99+" else "{Ai}"}/{C.Nombre}", 16.0, if (Ai >= C.Nombre) then Vert else Rouge, text_justification.Left), Ix + 39.0, Iy + 8.0, 52.0, 24.0, 4)}
         Cases
 
     # ---------- Construction ----------
