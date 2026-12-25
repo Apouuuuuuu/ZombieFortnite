@@ -42,27 +42,28 @@ La différence avec Palworld : il n'y a pas de créatures. Les machines travaill
 
 ### Commandes
 
-- **S'accroupir deux fois** : ouvrir le menu. Deux panneaux près du départ l'ouvrent aussi.
+- **I** : ouvrir et fermer le menu (la touche d'inventaire de l'île, « Personnalisée 14 » dans les options de Fortnite). **S'accroupir deux fois** l'ouvre aussi (manette). **Échap** ferme. Tab reste l'inventaire de Fortnite : une île n'a pas le droit de prendre cette touche.
 - **Viser** : lancer l'arme de jet choisie, sauf avec un arc, une arbalète ou une arme à feu en main.
-- **Pendant la construction** : tirer pose, s'accroupir tourne, viser arrête.
+- **Construire** : la touche de construction de l'île ouvre une barre de pièces en bas de l'écran. Molette ou « objet suivant » : changer de pièce ; recharger : changer de matière ; tirer (maintenu) : poser ; s'accroupir : tourner ; viser : arrêter.
+- **Utiliser** ce qu'on a en main (repas, soin, appareil) : la touche « utiliser » de l'île.
 
-Menu : Technos, Craft, Bâtir, Équiper, Sac. D'autres pages s'ouvrent depuis un objet de la base ou un étal : Broyeur, Garage, Voyage, Marchand.
+Menu : Inventaire, Technos, Fabriquer, Construire, Carte. D'autres pages s'ouvrent depuis un objet de la base ou un étal : Broyeur, Garage, Voyage, Marchand.
 
 ### Ce que le joueur voit et entend
 
 - **Objectifs :** 70 objectifs à la suite, du premier bout de bois au dernier boss (`missions.verse`). Un seul à la fois, en haut à gauche, avec sa récompense ; la boussole dit « Objectif : 40 m, à gauche ».
-- **Butin :** on ramasse en marchant dessus (3 m, 8 m avec l'aimant). Chaque objet a une colonne de lumière de la couleur de sa rareté : blanc (courant), vert (se mange), bleu, violet (matière d'une région), or (butin de zombie spécial). Plus c'est rare, plus ça donne d'expérience (1, 1, 2, 4, 8).
+- **Butin :** plus rien ne traîne par terre. Tout vient de trois endroits : **casser** le décor à la pioche comme dans Fortnite (arbres : bois et fibre ; rochers : pierre et charbon ; métal et voitures : ferraille, puis cuir, tissu, ressorts...), **fouiller** les 339 coffres, caisses, glacières, caisses à outils et valises (`BoucleCoffres`, `Fouiller` dans `monde.verse`), et **tuer** des zombies (leur butin va droit dans le sac).
 - **Gains :** chaque gain s'affiche à droite (« +5 Bois », « +15 XP »).
 - **Bloc du niveau**, en haut à gauche : niveau, barre d'expérience, points de technologie (pastille bleu-vert, surlignée quand quelque chose peut être débloqué) et points spéciaux (violet), à la façon de Palworld. L'objectif est dans un second bloc dessous.
 - **Écran des technologies**, lui aussi à la façon de Palworld : quatre niveaux par écran, le numéro du niveau à gauche, une carte par technologie avec son prix en points dans le coin, la technologie spéciale dans une colonne violette à droite, les points restants en bas à gauche (`PageTechnologies` et `Carte` dans `menu.verse`). Le bouton d'une carte dit « Payer » : le texte des boutons de Fortnite est gros et un mot plus long est coupé.
-- **Inventaire** (onglet Sac, ou la touche d'inventaire de Fortnite, qui l'ouvre et le referme), à la façon de Palworld. À gauche la **barre Fortnite** : ce qu'on a sous la main (4 cases, 5 avec l'Étui supplémentaire). À côté le **sac** : une grille de 6 × 4 cases avec l'image de l'objet, sa quantité (en or avec « MAX » quand le sac est plein pour lui) et un contour de la couleur de sa rareté. Le bouton « + » d'une case met l'objet dans la barre, « X » dans la barre le renvoie au sac. Une arme arrive dans la barre comme l'objet Fortnite qui lui est prêté ; tout le reste (matériau, repas...) devient un objet à nous (`ObjetDeBarre` dans `armes.verse`, avec notre image et notre nom), qui ne fait rien en main. Code : `PageSac`, `CaseDeBarre`, `CaseObjet` dans `menu.verse`, `Basculer` et `Porter` dans `armes.verse`.
+- **Inventaire** (`PageSac` dans `menu.verse`), à la façon de Palworld : à gauche la barre Fortnite, au milieu le sac en grille de 6 × 5 cases cliquables, à droite la fiche de l'objet choisi avec ses boutons (mettre dans la barre, ranger, utiliser, améliorer +1, forger). Il n'y a plus de page Équiper. Une arme arrive dans la barre comme l'objet Fortnite qui lui est prêté ; le reste devient un objet à nous (`ObjetDeBarre` dans `armes.verse`).
 - **Fabriquer** : des cartes, quatre par rangée et huit par page. L'image de l'objet, son nom, son état (« Prêt », « Il manque des matériaux », « Il faut : Établi »), ce qu'il coûte en petites images (ce qu'on a sur ce qu'il faut, vert ou rouge), et les boutons Créer, Max et Auto. Ce qu'on peut fabriquer tout de suite vient en premier, avec un contour vert (`PageFabrication`, `CarteRecette`, `Faisable` dans `menu.verse`). Les boucliers et les tenues montrent le picto du bouclier et celui de la vie (`Picto` dans `jeu.verse`) : ils n'ont rien à montrer, le bouclier est la barre bleue de Fortnite et une tenue donne de la vie. Les outils, sacs, équipements et véhicules que Fortnite n'a pas ont une image à nous : les planches 6 à 10 (72 images, texte dans `tools/icones/prompt-equipement.txt`) sont toutes découpées et importées. Un objet sans image montre une lettre.
-- **Bâtir** : des cartes, cinq par rangée et dix par page (`PageConstruction`, `CartePiece`, `CarteDemonter`). L'image est une **photo de notre modèle 3D** : `tools/icones/rendre.py` reconstruit chaque modèle avec `tools/modeles.py`, le cadre de trois quarts et le rend sur fond transparent (160 images `T_m_<modele>`), puis écrit `icones_pieces.verse` (`IconePiece`, quelle image pour quelle pièce, d'après `tools/icones/pieces.json`). À relancer après avoir changé un modèle.
-- **Équiper** : des cartes comme pour fabriquer (`PageEquipement`, `CarteObjet`) : l'image, où est l'objet (barre ou sac), le prix de la prochaine amélioration de forge en petites images, et les boutons (Porter ou Ranger, « +1 », Balles pour recharger).
-- **Marchand et garage** : en cartes aussi (`PageMarchand`, `PageGarage`, avec `CarteAvecPrix` et `Entete`) : l'image, le prix en pièces ou l'essence par sortie, un bouton. **Broyeur** : en cartes (`PageBroyeur`, `CarteRendu`) : l'image de l'arme et ce qu'elle rend en petites images. **Défis et téléporteur** : le même en-tête sombre que les autres pages (`Cadre` appelle `Entete`) ; le téléporteur reste en lignes (`Ligne`).
+- **Construire** : des cartes, cinq par rangée et dix par page (`PageConstruction`, `CartePiece`, `CarteDemonter`). L'image est une photo de l'objet Fortnite posé (`tools/editeur/photos.py`, puis `tools/icones/photos.py` qui écrit `icones_pieces.verse`).
+- **Carte** : la carte vue du ciel (`PageCarte`), dessinée d'après le relevé du niveau (`tools/carte_image.py`), avec les régions et leur niveau conseillé (vert, orange ou rouge selon le joueur), la base, les repaires vidés et les joueurs qui bougent. À redessiner et réimporter après un gros changement du décor. La carte de Fortnite (minicarte et touche carte) marche aussi.
+- **Marchand et garage** : en cartes aussi (`PageMarchand`, `PageGarage`, avec `CarteAvecPrix` et `Entete`) : l'image, le prix en pièces ou l'essence par sortie, un bouton. **Broyeur** : en cartes (`PageBroyeur`, `CarteRendu`). **Téléporteur** : en lignes (`Ligne`).
 - **À plusieurs**, Fortnite affiche la liste de l'équipe en haut à gauche, là où est notre bloc du niveau : toute la colonne de gauche descend de 70 par équipier (`PoserEcran`, `TailleEquipe`, `BoucleEquipe` dans `jeu.verse`). La taille vient de l'équipe Fortnite, pas de `GetPlayers` : un joueur de test de l'île n'est pas un `player`.
 - **La pioche** : il n'y a plus de haches ni de pioches à fabriquer. On mine et on frappe avec la pioche de Fortnite (celle du casier du joueur), et on l'améliore sur deux lignes : **Pioche de récolte I, II, III** (10, 20 puis 35 bois ou pierres ramassés d'un coup, et plus de ferraille ; identifiants `pioche_en_pierre`, `_fer`, `_acier`) et **Pioche de combat I, II, III** (+20, +45, +90 dégâts par coup de pioche ; identifiants `hache_en_pierre`, `_fer`, `_acier`). Mêmes niveaux et recettes qu'avant (1, 11-12, 39-40). `QuantiteRamassee` et `BonusDePioche` dans `jeu.verse`, appliqué dans `QuandTouche` (`armes.verse`) quand le joueur frappe au contact sans rien de nous en main. Leur carte montre la pioche du joueur (`ImagePioche`).
-- **Sous l'objectif :** les défis du jour en trois pastilles (vertes quand c'est fait), puis les six derniers objets ramassés en petites cases. L'objectif tient en deux lignes avec une barre d'avancement.
+- **Sous l'objectif :** les six derniers objets reçus en petites cases. L'objectif tient en deux lignes avec une barre d'avancement.
 - **Noms et images : la règle de Théo, « si ça existe dans Fortnite, on le prend de Fortnite ».** Chaque arme portée est un objet Fortnite prêté : elle porte un nom qui dit ce qu'on voit en main (le « Couteau en silex » était une épée : c'est l'« Épée en silex ») et montre l'image de Fortnite. Les armes à lancer, repas et soins qui n'existaient pas dans Fortnite ont été remplacés par un objet qui existe (la Fronde par des Briques à lancer, le Ragoût par un Poulet rôti...) : même recette, même effet, autre nom et image de Fortnite. Tout est dans `tools/noms_fortnite.py` : `NOMS` (nom d'origine -> nom affiché) et `IMAGES` (l'objet Fortnite dont on prend l'image). **Les identifiants ne changent pas** (`couteau_en_silex`, `fronde`) : le code, les recettes de `data.py` et les sauvegardes gardent les noms d'origine, `verse_data.py` et `site_data.py` posent le nom affiché à la fin. En jeu, `ImageDe` (`jeu.verse`) rend notre image si l'objet en a une (`IconeDe` : les 72 matériaux et 8 pictos, faits par Théo), sinon celle de l'objet Fortnite (`ObjetFortnite`), sinon la case montre une lettre. `tools/icones/fortnite.json` liste ce qui prend l'image de Fortnite.
 - **Annonces :** un texte à nous en haut de l'écran (`Dire` dans `jeu.verse`). L'appareil de messages de Fortnite gardait une phrase jusqu'à deux minutes : il n'est plus utilisé.
 - **Sons :** huit lecteurs audio (objectif, niveau, déblocage, butin rare, pièces, nuit, matin, alerte), reliés à `JeuZombie`.
@@ -79,6 +80,11 @@ Menu : Technos, Craft, Bâtir, Équiper, Sac. D'autres pages s'ouvrent depuis un
 ### La carte
 
 960 m sur 860 m, soit environ un sixième de la carte Battle Royale. La base est au centre, en (0, 0).
+
+- **Le décor** : environ 39 000 objets, tous de Fortnite (plus aucun modèle à nous, sauf le terrain). Les quartiers et le remplissage, puis 696 petites scènes de 53 sortes (accident, piscine, camp, marché, chantier, cimetière, poste militaire...) et 4 400 objets semés, sans rien poser sur les routes, dans les bâtiments ni devant les coffres.
+- **Refaire les scènes** : `releve()` de `tools/editeur/poser_scenes.py` dans l'éditeur (écrit `boites.json`), `tools/scenes.py boites.json /tmp/monde` (les listes sont dans `scenes_liste.py`), puis `vider()` et `poser()` par morceaux.
+- **`tools/remplacer.py`** a remplacé nos derniers modèles (maïs, conteneurs, grues, hangars, bunkers, barge du port).
+- **Le chargement dynamique est activé** (Paramètres du monde) : Fortnite ne charge que les 200 m autour du joueur, par cases de 64 m. Sans lui, le lancement chargeait les 30 000 objets d'un coup et Fortnite se fermait au bout de 45 s (« Application Hang Detected »). Le terrain, la réserve de murs et les coffres restent toujours chargés (« Is Spatially Loaded » décoché).
 
 | Zone | Niveau des zombies | Humeur | Boss | Invention nécessaire |
 |---|---|---|---|---|
@@ -118,20 +124,11 @@ Menu : Technos, Craft, Bâtir, Équiper, Sac. D'autres pages s'ouvrent depuis un
 
 ### La forge : améliorer ses armes
 
-- **Améliorations :** dans la base avec un établi, menu page Équiper, le bouton « +1 » d'une arme. De +1 à +5, chaque rang ajoute 10 % de dégâts. Le prix : une part de la recette de l'arme (la moitié par rang) et des pièces.
+- **Améliorations :** dans la base avec un établi, menu Inventaire, choisir une arme puis « +1 ». De +1 à +5, chaque rang ajoute 10 % de dégâts. Le prix : une part de la recette de l'arme (la moitié par rang) et des pièces.
 - **Qualité :** à la fabrication et à chaque passage à la forge, l'arme a une chance de sortir Rare (+15 %), Épique (+30 %) ou Légendaire (+50 %). Elle garde la meilleure qualité obtenue. À +5, le bouton devient « Forge » : on repaie pour retenter. Les chances : 23 % en tout avec un établi, 35 % avec l'établi renforcé, 46 % avec l'atelier d'armes.
 - Le nom de l'arme le montre : « Batte +3 (Épique) ». Les armes de jet se forgent aussi.
-- Les éléments (feu, acide, électricité, froid) existaient déjà : ce sont les effets du laboratoire, page Équiper.
+- Les éléments (feu, acide, électricité, froid) existaient déjà : ce sont les effets du laboratoire, dans l'inventaire.
 - Code : `Ameliorer`, `Forger`, `CoutAmelioration` dans `jeu.verse`, `ForceDe` dans `sauvegarde.verse`, appliqué dans `QuandTouche` et `Vol` (`armes.verse`).
-
-### Les défis du jour
-
-- Trois défis par **jour réel**, les mêmes pour tout le monde, tirés de huit sortes (tuer, coffres, ramasser, fabriquer, tenir une nuit, expérience, améliorer une arme, gagner des pièces). Le but grandit avec le niveau (avant 10, avant 30, après).
-- Ils changent à minuit en temps universel (1 h du matin à Paris en hiver). L'heure vient de `GetSecondsSinceEpoch`.
-- Chaque défi : 40 + 12 × niveau d'expérience et 20 + 2 × niveau pièces. Les trois : **+1 point de technologie** et une prime de pièces (25 × la série, jusqu'à 7).
-- **Série :** les trois défis plusieurs jours de suite. Au 7e jour (puis 14e...), +1 point spécial. Un jour manqué remet la série à zéro.
-- Menu, onglet Défis ; l'écran de jeu rappelle « Défis du jour : 1/3 ».
-- Code : `defis.verse`. Les compteurs passent par `Carnet().Compter` et `Ramasse`, `Fabriquer`, `GagnerXp`, `Donner` et `Ameliorer`.
 
 ### En équipe
 
@@ -141,7 +138,9 @@ Menu : Technos, Craft, Bâtir, Équiper, Sac. D'autres pages s'ouvrent depuis un
 
 ### La base
 
-- Grille de cases de 4 m, étages de 3,2 m, 350 pièces au maximum. Murs en bois, pierre, métal, acier et blindé.
+- Grille Fortnite : cases de 5,12 m, étages de 3,84 m, 350 pièces au maximum. Murs, portes et escaliers **dès le niveau 1** (technologie « Construction en bois »), puis pierre, métal, acier et blindé.
+- **Façon Fortnite** (`constructeur` dans `base.verse`) : on vise, l'aperçu bleu se colle à la bonne case (rouge avec la raison quand c'est impossible), on clique, c'est posé. L'aperçu se traverse, comme dans Fortnite.
+- **Tout est fait d'objets Fortnite** (`tools/formes.py`) : 181 formes. Les murs, sols et escaliers viennent d'une réserve de 782 pièces rangée sous la carte (dossier `Reserve`) ; le reste est créé à la volée. Fortnite refuse plus de 200 objets créés pendant une partie : on s'arrête à 190.
 - Les machines produisent toutes seules, chaque minute, directement dans le sac de chacun (les coffres de la base en augmentent la contenance). Une ligne à droite de l'écran dit ce que la base vient de rapporter.
 - Fabriquer en nombre : le bouton « Max » fait tout ce que les matériaux permettent, « Auto » demande à la station de refaire l'objet chaque minute (quatre recettes à la fois).
 - **Courant :** les générateurs produisent, les machines et tourelles consomment. S'il en manque, tout ce qui est électrique s'arrête.
@@ -173,7 +172,8 @@ En équipe, tout le monde joue dans la base du premier joueur arrivé (l'hôte).
 | `base.verse` | Construction, pièges, portes, sauvegarde de la base |
 | `menu.verse` | Toutes les pages du menu |
 | `missions.verse` | Les 70 objectifs, leur avancement et la boussole |
-| `defis.verse` | Les défis du jour : tirage, compteurs, récompenses, série |
+| `objets.verse` | Les objets Fortnite posés pendant la partie : `magasin` (réserve de murs, objets créés, poignées « appuie pour... ») |
+| `formes.verse` | Généré : quel objet Fortnite pour quelle pièce, sa taille et son décalage |
 | `sauvegarde.verse` | Ce qui est gardé pour chaque joueur, niveaux et points |
 | `editeur.verse` | Le seul fichier qui utilise les anciens axes X, Y, Z |
 | `technologies.verse`, `donnees.verse`, `carte.verse` | **Générés, ne pas modifier à la main** |

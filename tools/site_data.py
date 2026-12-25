@@ -46,11 +46,18 @@ for l, p, ty, n, st, rec, role in speciales:
     ing = parse(rec, 99, n); ajoute(n, TYP(ty), ty, l, special=p, station=st, craft=ing, brut=total(ing), role=role)
 for ty, n, st, rec, role, ou in plans:
     ing = parse(rec, 99, n); ajoute(n, TYP(ty), ty, 0, plan=ou, station=st, craft=ing, brut=total(ing), role=role)
+# Les pièces de chaque matière, avec leur prix et leur vie, lues dans le code du jeu.
+PLUS = {"bois": ("bois", "bois"), "pierre": ("pierre", "pierres"), "ciment": ("ciment", "ciments"), "lingot_de_fer": ("lingot de fer", "lingots de fer"), "lingot_d_acier": ("lingot d'acier", "lingots d'acier"), "lingot_militaire": ("lingot militaire", "lingots militaires")}
+CODE = "".join(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "uefn", "Content", x), encoding="utf-8").read() for x in ("base.verse", "donnees.verse"))
+GENRES = collections.defaultdict(list)
+for n, te, vie, cout in re.findall(r'genre_piece\{Id := "[^"]+", Nom := "([^"]+)", Techno := "construction_en_(\w+)".*?Vie := ([\d.]+).*?Cout := array\{(.*?)\}\}\n', CODE):
+    GENRES[te].append((n, float(vie), ", ".join(f"{q} {PLUS[i][int(q) > 1]}" for i, q in re.findall(r'Id := "(\w+)", Nombre := (\d+)', cout))))
 for t, m, lv, pv, pt in TIERS:
+    g = GENRES[{"Bois": "bois", "Pierre": "pierre", "Métal": "metal", "Acier": "acier", "Blindé": "blinde"}[t]]; assert g, t
     ajoute(f"Construction en {t.lower()}" if t != "Blindé" else "Construction blindée", "Construction", "Construction", lv, points=pt, station="À la main",
-           role="Débloque toutes les pièces dans ce matériau", pieces=[[p, q * (1 if m == "lingots militaires" else 2 if m not in ("bois", "pierres") else 3)] for p, q in PIECES], mat=m, pv=pv)
-    out[-1]["desc"] = {"Bois": "Les premiers murs, sols et toits. Vite montés, vite cassés.", "Pierre": "Trois fois plus solide que le bois, et ça ne brûle pas.",
-        "Métal": "Les zombies normaux mettent toute la nuit à percer un mur.", "Acier": "Fait pour les nuits du Port et de la Montagne.", "Blindé": "Le plus solide du jeu. Même un géant a du mal."}[t] + " On améliore un mur déjà posé sans le démonter."
+           role="Débloque toutes les pièces dans cette matière", pieces=[[n, c] for n, _, c in g], pv=int(g[0][1]))
+    out[-1]["desc"] = {"Bois": "Les premiers murs, sols et escaliers, dès le début du jeu. Vite posés, vite cassés.", "Pierre": "Trois fois plus solide que le bois, et ça ne brûle pas.",
+        "Métal": "Les zombies normaux mettent toute la nuit à percer un mur.", "Acier": "Fait pour les nuits du Port et de la Montagne.", "Blindé": "Le plus solide du jeu. Même un géant a du mal."}[t]
 for l, n, q, st, rec, u in rows(AMMO):
     ing = parse(rec, 99, n); ajoute(n, "Munition", "Munition", l, points=points_munition(int(l)) if n in MUNITIONS_A_PART else None, station=st, craft=ing, brut=total(ing), donne=int(q), role="Pour : " + u)
 for r in rows(OUTFIT):

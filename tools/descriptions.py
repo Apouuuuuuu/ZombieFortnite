@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
 # Nom | ce que c'est et à quoi ça sert
 DESC = """
-bois|La base de tout. Il sert aux premiers outils, aux murs de départ et aux planches.
-pierre|Se casse à la pioche. Il en faut beaucoup pour la forge et le ciment.
-fibre|Se ramasse à la main dans les buissons. Elle sert aux cordes, aux flèches et aux premières tenues.
+bois|La base de tout : tape un arbre avec ta pioche. Il sert aux premiers outils, aux murs de départ et aux planches.
+pierre|Tape un rocher avec ta pioche. Il en faut beaucoup pour la forge et le ciment.
+fibre|Tombe en plus du bois quand tu tapes un arbre. Elle sert aux cordes, aux flèches et aux premières tenues.
 tissu|Vieux vêtements et rideaux. Il sert aux bandages, aux tenues et aux sacs.
 cuir|Plus solide que le tissu. Il sert aux tenues résistantes et aux sacs plus grands.
-ferraille|Tout ce qui est en métal et abîmé. On la fond en lingots de fer à la forge.
+ferraille|Tape une voiture ou un objet en métal avec ta pioche. On la fond en lingots de fer à la forge.
 charbon|Il sert à l'acier, à la poudre et au générateur à charbon.
 cuivre|Il devient du fil de cuivre, donc tout ce qui est électrique.
 soufre|Poudre jaune des mines. Avec du charbon, il donne la poudre des munitions.
@@ -265,7 +265,7 @@ Grappin|Monte sur les toits du Centre-ville, là où se cache le boss.
 Jumelles|Pour repérer de loin les zombies et les coffres, et les marquer pour l'équipe.
 Grand planeur|Vole bien plus loin et plus vite que le premier.
 Camp mobile|Un établi et un coffre à poser n'importe où pour les longues expéditions.
-Aimant de récolte|Attire tout ce qui est par terre dans un rayon de 5 mètres.
+Aimant de récolte|Deux objets de plus dans chaque caisse fouillée, et un petit bonus à chaque coup de pioche.
 Détecteur de métaux|Bipe quand un coffre enterré est proche.
 Bouclier renforcé|Assez de bouclier pour tenir face à un démolisseur. Il revient tout seul si on n'est pas touché pendant 10 secondes.
 Bouclier militaire|Fait pour les tirs et les explosions de la Zone militaire. Il revient tout seul si on n'est pas touché pendant 10 secondes.

@@ -607,8 +607,8 @@ jeu_zombie_device := class(creative_device):
         Carnet().Ramasse(Joueur, Id, Gain)
         Donner(Joueur, Id, Gain)
         GagnerXp(Joueur, 1)
-        # Un coup sur trois donne un petit quelque chose en plus.
-        if (GetRandomInt(1, 3) = 1):
+        # Un coup sur trois donne un petit quelque chose en plus ; à chaque coup avec l'aimant de récolte.
+        if (GetRandomInt(1, if (Combien(Sac, "aimant_de_recolte") > 0) then 1 else 3) = 1):
             N := NiveauDe(Sac.Xp)
             Liste := case (Id):
                 "bois" => array{"fibre", "fibre", "fibre", "graine", "fibre"}

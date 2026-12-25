@@ -46,7 +46,7 @@ Couper(Contenu:string, Largeur:int, Lignes:int)<transacts>:string =
         set Resultat += "{if (Faites > 0) then "\n" else ""}{Ligne}"
     Resultat
 
-page_menu := enum{Technologies, Fabrication, Construction, Sac, Broyeur, Garage, Voyage, Marchand}
+page_menu := enum{Technologies, Fabrication, Construction, Sac, Broyeur, Garage, Voyage, Marchand, Carte}
 
 menu_joueur := class:
     Jeu:jeu_zombie_device
@@ -97,8 +97,11 @@ menu_joueur := class:
                 page_menu.Garage => PageGarage()
                 page_menu.Voyage => PageVoyage()
                 page_menu.Marchand => PageMarchand()
+                page_menu.Carte => PageCarte()
             set Affiche = option{Nouveau}
             Interface.AddWidget(Nouveau, player_ui_slot{ZOrder := 10, InputMode := ui_input_mode.All})
+            if (Page = page_menu.Carte):
+                spawn { SuivreCarte(Nouveau) }
 
     # ---------- Technologies ----------
 
@@ -589,6 +592,87 @@ menu_joueur := class:
     TexteAligne(Contenu:string, Taille:float, Couleur:color, Cote:text_justification):text_block =
         text_block{DefaultText := TexteLibre(Contenu), DefaultTextColor := Couleur, DefaultTextSize := Taille, DefaultJustification := Cote, DefaultShadowOffset := option{(/UnrealEngine.com/Temporary/UI:)vector2{X := 1.5, Y := 1.5}}, DefaultShadowColor := NamedColors.Black, DefaultShadowOpacity := 0.9}
 
+    # ---------- Carte ----------
+
+    # La carte du monde vue du ciel (tools/carte_image.py) : les régions et leur niveau conseillé, la base, les joueurs.
+    # Le nord est en haut, comme sur la minicarte ; l'image couvre 860 m de large et 960 m de haut.
+    CarteX:float = -612.0
+    CarteY:float = -422.0
+    CarteLarge:float = 756.0
+    CarteHaute:float = 844.0
+
+    # Où tombe un point du monde sur l'image, en pixels depuis le centre de l'écran.
+    SurLaCarte(Ici:vector3)<transacts>:tuple(float, float) =
+        (CarteX + Clamp((-Ici.Left / 100.0 + 430.0) / 860.0, 0.0, 1.0) * CarteLarge, CarteY + Clamp((480.0 - Ici.Forward / 100.0) / 960.0, 0.0, 1.0) * CarteHaute)
+
+    # Vert : à ta portée. Orange : difficile. Rouge : bien trop fort pour toi.
+    CouleurDanger(Danger:int, Niveau:int)<transacts>:color =
+        if (Danger <= Niveau + 2) then MakeColorFromSRGBValues(120, 230, 120) else if (Danger <= Niveau + 12) then MakeColorFromSRGBValues(255, 180, 70) else MakeColorFromSRGBValues(255, 95, 85)
+
+    PageCarte():canvas =
+        Sac := LireSauvegarde(Joueur)
+        Niveau := NiveauDe(Sac.Xp)
+        Gris := MakeColorFromSRGBValues(190, 198, 208)
+        var Cases:[]canvas_slot = Onglets() + array:
+            Poser(color_block{DefaultColor := MakeColorFromSRGBValues(15, 19, 25), DefaultOpacity := 0.96}, -620.0, -430.0, 1240.0, 860.0, 0)
+            Poser(Image(Icones.T_carte_monde, NamedColors.White), CarteX, CarteY, CarteLarge, CarteHaute, 1)
+            Poser(Texte("Carte", 40.0), 170.0, -420.0, 440.0, 56.0, 2)
+            Poser(TexteDe("Tu es niveau {Niveau}. Les couleurs disent si une région est à ta portée.", 18.0, Gris), 170.0, -364.0, 440.0, 30.0, 2)
+        for (I -> R : Regions):
+            Teinte := CouleurDanger(R.Danger, Niveau)
+            Force := if (R.Danger = 0) then "Départ" else "Niveau {R.Danger}"
+            Ou := SurLaCarte(vector3{Left := -100.0 * R.Y, Up := 0.0, Forward := 100.0 * R.X})
+            Haut := -318.0 + 50.0 * I
+            set Cases += array:
+                Poser(color_block{DefaultColor := NamedColors.Black, DefaultOpacity := 0.55}, Ou(0) - 92.0, Ou(1) - 27.0, 184.0, 54.0, 2)
+                Poser(TexteAligne(R.Nom, 18.0, NamedColors.White, text_justification.Center), Ou(0) - 92.0, Ou(1) - 25.0, 184.0, 26.0, 3)
+                Poser(TexteAligne(Force, 15.0, Teinte, text_justification.Center), Ou(0) - 92.0, Ou(1) + 1.0, 184.0, 22.0, 3)
+                Poser(color_block{DefaultColor := MakeColorFromSRGBValues(30, 37, 46), DefaultOpacity := 1.0}, 170.0, Haut, 440.0, 44.0, 1)
+                Poser(color_block{DefaultColor := Teinte, DefaultOpacity := 1.0}, 170.0, Haut, 6.0, 44.0, 2)
+                Poser(TexteDe(R.Nom, 20.0, NamedColors.White), 190.0, Haut + 9.0, 260.0, 30.0, 2)
+                Poser(TexteAligne(Force, 18.0, Teinte, text_justification.Right), 440.0, Haut + 10.0, 156.0, 28.0, 2)
+        # La légende, puis Fermer.
+        F := button_loud{DefaultText := TexteLibre("Fermer")}
+        set F.TriggeringInputAction = option{Back}
+        F.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.Fermer, Id := ""}.Quand)
+        set Cases += array:
+            Poser(Image(Icones.T_pastille, NamedColors.Gold), 176.0, 146.0, 22.0, 22.0, 2)
+            Poser(TexteDe("Toi", 18.0, Gris), 208.0, 144.0, 180.0, 28.0, 2)
+            Poser(Image(Icones.T_pastille, MakeColorFromSRGBValues(90, 180, 255)), 176.0, 180.0, 22.0, 22.0, 2)
+            Poser(TexteDe("Ton équipe", 18.0, Gris), 208.0, 178.0, 180.0, 28.0, 2)
+            Poser(Image(Icones.T_vie, MakeColorFromSRGBValues(120, 230, 120)), 394.0, 145.0, 24.0, 24.0, 2)
+            Poser(TexteDe("Ta base", 18.0, Gris), 428.0, 144.0, 180.0, 28.0, 2)
+            Poser(Image(Icones.T_point_special, NamedColors.White), 394.0, 179.0, 24.0, 24.0, 2)
+            Poser(TexteDe("Repaire vidé", 18.0, Gris), 428.0, 178.0, 180.0, 28.0, 2)
+            Poser(TexteDe("À trouver sur place : {Regions.Length} régions, {RepairesDuMonde.Length} repaires de zombies,\ndes coffres remplis chaque matin et des radios.", 16.0, Gris), 170.0, 226.0, 440.0, 60.0, 2)
+            Poser(F, 250.0, 335.0, 340.0, 66.0, 3)
+        Maison := SurLaCarte(vector3{Left := 0.0, Up := 0.0, Forward := 0.0})
+        set Cases += array{Poser(Image(Icones.T_vie, MakeColorFromSRGBValues(120, 230, 120)), Maison(0) - 14.0, Maison(1) - 58.0, 28.0, 28.0, 4)}
+        for (I -> E : RepairesDuMonde, Connait[Sac, "repaire_{I}"]):
+            La := SurLaCarte(PositionDe(E))
+            set Cases += array{Poser(Image(Icones.T_point_special, NamedColors.White), La(0) - 9.0, La(1) - 9.0, 18.0, 18.0, 4)}
+        canvas{Slots := Cases}
+
+    # Les pastilles des joueurs bougent tant que la page est ouverte.
+    SuivreCarte(Toile:canvas)<suspends>:void =
+        var Posees:[]widget = array{}
+        loop:
+            if (Vue := Affiche?, Vue = Toile) {} else:
+                break
+            for (P : Posees):
+                Toile.RemoveWidget(P)
+            set Posees = array{}
+            for (J : Jeu.Joueurs(), Corps := J.GetFortCharacter[], Corps.IsActive[]):
+                La := SurLaCarte(PositionCorps(Corps))
+                Moi := if (J = Joueur) then true else false
+                Rond := if (Moi?) then 24.0 else 20.0
+                Fond := Image(Icones.T_pastille, NamedColors.Black)
+                Pastille := Image(Icones.T_pastille, if (Moi?) then NamedColors.Gold else MakeColorFromSRGBValues(90, 180, 255))
+                Toile.AddWidget(Poser(Fond, La(0) - Rond / 2.0 - 3.0, La(1) - Rond / 2.0 - 3.0, Rond + 6.0, Rond + 6.0, 5))
+                Toile.AddWidget(Poser(Pastille, La(0) - Rond / 2.0, La(1) - Rond / 2.0, Rond, Rond, 6))
+                set Posees += array{Fond, Pastille}
+            Sleep(0.5)
+
     # ---------- Garage et voyages ----------
 
     PageGarage():canvas =
@@ -708,17 +792,17 @@ menu_joueur := class:
     Cadre(Titre:string, SousTitre:string):[]canvas_slot =
         Entete(Titre, SousTitre, MakeColorFromSRGBValues(204, 58, 16))
 
-    # Les quatre pages, au-dessus du cadre.
+    # Les cinq pages, au-dessus du cadre.
     Onglets():[]canvas_slot =
         Cache := button_quiet{DefaultText := TexteLibre("")}
         # La touche I, qui a ouvert le menu, le referme : un bouton minuscule, caché derrière le fond.
         set Cache.TriggeringInputAction = option{Inspect}
         Cache.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.Fermer, Id := ""}.Quand)
-        array{Poser(Cache, 0.0, 0.0, 2.0, 2.0, 0)} + for (I -> O : array{(page_menu.Sac, "Inventaire", action_menu.VersSac), (page_menu.Technologies, "Technos", action_menu.VersTechnologies), (page_menu.Fabrication, "Fabriquer", action_menu.VersFabrication), (page_menu.Construction, "Construire", action_menu.VersConstruction)}):
+        array{Poser(Cache, 0.0, 0.0, 2.0, 2.0, 0)} + for (I -> O : array{(page_menu.Sac, "Inventaire", action_menu.VersSac), (page_menu.Technologies, "Technos", action_menu.VersTechnologies), (page_menu.Fabrication, "Fabriquer", action_menu.VersFabrication), (page_menu.Construction, "Construire", action_menu.VersConstruction), (page_menu.Carte, "Carte", action_menu.VersCarte)}):
             B := button_regular{DefaultText := TexteLibre(O(1))}
             B.SetEnabled(if (O(0) = Page) then false else true)
             B.OnClick().Subscribe(clic{Menu := Self, Action := O(2), Id := ""}.Quand)
-            Poser(B, -620.0 + 310.0 * I, -500.0, 304.0, 62.0, 3)
+            Poser(B, -620.0 + 249.0 * I, -500.0, 244.0, 62.0, 3)
 
     Ligne(Rang:int, Titre:string, Detail:string, Bouton:string, Actif:logic, Clic:clic):[]canvas_slot =
         Haut := -300.0 + 96.0 * Rang
@@ -791,7 +875,7 @@ menu_joueur := class:
             ZOrder := Couche,
             Widget := Quoi}
 
-action_menu := enum{Acheter, Vendre, Debloquer, Fabriquer, FabriquerMax, Boucle, Sortir, Voyager, VersSac, Construire, Porter, Choisir, Servir, Broyer, Precedent, Suivant, Fermer, VersTechnologies, VersFabrication, VersConstruction, Ameliorer}
+action_menu := enum{Acheter, Vendre, Debloquer, Fabriquer, FabriquerMax, Boucle, Sortir, Voyager, VersSac, Construire, Porter, Choisir, Servir, Broyer, Precedent, Suivant, Fermer, VersTechnologies, VersFabrication, VersConstruction, VersCarte, Ameliorer}
 
 clic := class:
     Menu:menu_joueur
@@ -831,6 +915,7 @@ clic := class:
             action_menu.VersTechnologies => Menu.Ouvrir(page_menu.Technologies)
             action_menu.VersFabrication => Menu.Ouvrir(page_menu.Fabrication)
             action_menu.VersConstruction => Menu.Ouvrir(page_menu.Construction)
+            action_menu.VersCarte => Menu.Ouvrir(page_menu.Carte)
             action_menu.Ameliorer => Menu.Jeu.Ameliorer(Menu.Joueur, Id)
             action_menu.Precedent => set Menu.Numero -= 1
             action_menu.Suivant => set Menu.Numero += 1
@@ -844,6 +929,7 @@ clic := class:
             action_menu.VersTechnologies => false
             action_menu.VersFabrication => false
             action_menu.VersConstruction => false
+            action_menu.VersCarte => false
             _ => true
         if (Redessine?, Menu.Affiche?):
             Menu.Dessiner()

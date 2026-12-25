@@ -169,7 +169,7 @@ function fiche(focus){
   ${o.auto?`<h3>Tout seul</h3><p>${E(o.auto)}.</p>`:''}
   ${o.craft?`<h3>Fabrication</h3>${arbre(o.craft,0)}`:''}
   ${o.tenue?o.tenue.map(([p,i])=>`<h3>${p}</h3>${arbre(i,1)}`).join(''):''}
-  ${o.pieces?`<h3>Les pièces débloquées</h3><p class="dim">En ${lien(O.find(x=>x.plur===o.mat),o.mat)}. Un mur a ${o.pv} points de vie.</p><table><tbody>${o.pieces.map(p=>`<tr><td>${E(p[0])}</td><td class="n">${p[1]} ${E(o.mat)}</td></tr>`).join('')}</tbody></table>`:''}
+  ${o.pieces?`<h3>Les pièces débloquées</h3><p class="dim">Un mur a ${o.pv} points de vie.</p><table><tbody>${o.pieces.map(p=>`<tr><td>${E(p[0])}</td><td class="n">${E(p[1])}</td></tr>`).join('')}</tbody></table>`:''}
   ${fait.length?`<h3>On y fabrique (${fait.length})</h3><div class="puc">${fait.map(x=>`<button data-o="${x.id}">${E(x.nom)}</button>`).join('')}</div>`:''}
   ${u.length?`<h3>Sert à fabriquer (${u.length})</h3><div class="puc">${u.map(x=>`<button data-o="${x.id}">${E(x.nom)}</button>`).join('')}</div>`:''}
   <h3>Ta modif</h3><label for="rem" class="dim">Ce que tu veux changer sur cet objet</label><textarea id="rem" placeholder="Exemple : trop cher, mets 3 planches et niveau 5">${E(txt)}</textarea>

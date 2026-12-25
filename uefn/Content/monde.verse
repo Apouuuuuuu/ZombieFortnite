@@ -423,7 +423,9 @@ monde := class:
             "valise" => "maison"
             "munitions" => if (Region = "militaire") then "militaire" else "voiture"
             _ => Naturel
-        for (T := 1..Fois):
+        # L'aimant de récolte sort deux objets de plus de chaque caisse.
+        Aimant := if (Combien(Sac, "aimant_de_recolte") > 0) then 2 else 0
+        for (T := 1..Fois + Aimant):
             Id := Jeu.ObjetPour(Zone, Region)
             Jeu.Donner(Joueur, Id, Jeu.QuantiteRamassee(Sac, Id) * GetRandomInt(2, 4))
         if (C.Zone = "munitions"):
