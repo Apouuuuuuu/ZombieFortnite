@@ -251,9 +251,9 @@ Mêlée|74|5|Gantelets thermiques|Établi de pointe|30 lingots militaires, 4 noy
 Mêlée|75|6|Hache à plasma|Établi de pointe|45 lingots irradiés, 2 puces IA|Coupe zombies et arbres
 Mêlée|76|6|Lame à énergie|Établi de pointe|50 lingots irradiés, 30 batteries haute capacité, 3 puces IA|La meilleure arme de mêlée
 Mêlée|79|7|Double lame à énergie|Établi de pointe|60 lingots irradiés, 4 lentilles, 4 puces IA|Touche tout autour
-Silencieuse|2|1|Fronde|À la main|5 bois, 5 fibres, 1 cuir|La première arme à distance
+Silencieuse|2|1|Fronde|À la main|8 pierres, 2 fibres|La première arme à distance
 Silencieuse|3|1|Arc|Établi|30 bois, 15 fibres, 5 pierres|N'attire personne
-Silencieuse|6|2|Sarbacane|Établi|10 bois, 5 fibres|Endort la cible
+Silencieuse|6|2|Sarbacane|Établi|6 bois, 4 os, 3 fibres|Endort la cible
 Silencieuse|14|2|Arbalète|Établi renforcé|50 bois, 40 pierres, 10 lingots de fer, 2 clous|Puissante, recharge lente
 Silencieuse|14|2|Arc long|Établi|40 bois, 20 fibres, 5 os|Tire plus loin que l'arc
 Silencieuse|15|2|Arc triple|Établi|40 bois, 20 fibres, 5 lingots de fer|Trois flèches à la fois
@@ -310,13 +310,13 @@ Lourde|72|5|Canon tesla|Établi de pointe|60 lingots militaires, 15 batteries ha
 Lourde|77|7|Lance-drones|Établi de pointe|60 lingots irradiés, 3 moteurs électriques, 5 puces IA|Envoie quatre petits drones
 Lourde|79|7|Canon à plasma|Établi de pointe|1 canon lourd, 70 lingots irradiés, 5 noyaux thermiques, 5 puces IA|Boule qui explose
 Lourde|80|8|Canon à gravité|Établi de pointe|100 lingots irradiés, 10 noyaux thermiques, 10 puces IA|L'arme ultime
-À lancer|5|1|Hachette de lancer|Établi|3 bois, 4 pierres, 1 corde|Se récupère après le lancer
-À lancer|6|1|Javelot|Établi|8 bois, 2 os|Gros dégâts de loin
-À lancer|7|1|Bolas|Établi|3 pierres, 3 cordes|Fait tomber un zombie
-À lancer|17|1|Couteaux de lancer|Établi renforcé|3 lingots de fer, 1 cuir|Rapides et silencieux
-À lancer|18|1|Leurre sonore|Établi renforcé|5 lingots de fer, 2 ressorts, 1 engrenage|Attire les zombies ailleurs
-À lancer|19|1|Cocktail incendiaire|Établi|1 verre, 1 tissu, 1 huile|Enflamme une zone
-À lancer|24|2|Bombe à clous|Atelier d'armes|15 clous, 2 poudres, 1 tuyau|Blesse tout autour
+À lancer|5|1|Hachette de lancer|Établi|6 pierres, 3 bois|Se récupère après le lancer
+À lancer|6|1|Javelot|Établi|6 bois, 3 fibres, 2 os|Gros dégâts de loin
+À lancer|7|1|Bolas|Établi|4 pierres, 2 fibres, 1 corde|Aveugle et immobilise un zombie
+À lancer|17|1|Couteaux de lancer|Établi renforcé|3 ferrailles, 1 conserve|Rapides et silencieux
+À lancer|18|1|Leurre sonore|Établi renforcé|4 lingots de fer, 2 ressorts, 1 engrenage|Attire les zombies ailleurs
+À lancer|19|1|Cocktail incendiaire|Établi|1 verre, 1 huile, 1 spore lumineuse|Enflamme une zone
+À lancer|24|2|Bombe à clous|Atelier d'armes|3 poudres, 1 corde, 1 tuyau|Blesse tout autour
 À lancer|25|1|Fumigène|Établi renforcé|2 charbons, 1 soufre, 1 tissu|Cache le joueur
 À lancer|25|2|Grenade|Atelier d'armes|10 pierres, 1 poudre|Explosion simple
 À lancer|32|2|Grenade électrique|Atelier d'armes|10 pierres, 2 poudres, 2 nerfs électriques|Paralyse une zone
@@ -441,22 +441,22 @@ Soin|13|1|Antidote|Table de soins|2 légumes, 1 acide|Annule l'infection
 Soin|17|1|Petite potion de bouclier|Table de soins|3 légumes, 2 eaux|Rend 25 points de bouclier
 Soin|22|2|Trousse de soin|Table de soins|5 tissus, 2 légumes, 2 huiles|Gros soin
 Soin|36|2|Potion de bouclier|Table de soins|5 légumes, 2 huiles, 1 verre|Rend 50 points de bouclier
-Soin|52|2|Stimulant|Table de soins électrique|2 nerfs électriques, 2 légumes, 1 verre|Vitesse et force pendant 1 minute
-Soin|54|3|Seringue de combat|Table de soins électrique|3 spores lumineuses, 2 légumes, 1 solvant|Soigne d'un coup, même en courant
-Soin|61|3|Grande potion de bouclier|Table de soins électrique|8 légumes, 2 spores lumineuses, 1 solvant|Remplit tout le bouclier
+Soin|52|2|Stimulant|Table de soins électrique|2 viandes, 2 légumes, 1 nerf électrique|Vitesse et force pendant 1 minute
+Soin|54|3|Seringue de combat|Table de soins électrique|3 spores lumineuses, 1 solvant, 1 plastique|Soigne d'un coup, même en courant
+Soin|61|3|Grande potion de bouclier|Table de soins électrique|6 eaux, 2 spores lumineuses, 1 solvant|Remplit tout le bouclier
 Soin|69|4|Défibrillateur|Table de soins électrique|10 lingots militaires, 2 batteries haute capacité, 1 ordinateur|Relève un coéquipier sans revenir à la base
-Soin|74|3|Pilule antitoxique|Table de soins électrique|2 cristaux toxiques, 1 filtre, 2 légumes|Respirer sans masque un moment
+Soin|74|3|Pilule antitoxique|Table de soins électrique|6 fibres, 2 cristaux toxiques, 1 filtre|Respirer sans masque un moment
 Repas|3|1|Légumes grillés|Feu de camp|2 légumes|Rend un peu de vie
 Repas|3|1|Viande grillée|Feu de camp|1 viande|Rend de la vie et de l'endurance
 Repas|6|1|Soupe|Feu de camp|3 légumes, 1 eau|Bonus de vie
-Repas|20|1|Ragoût|Marmite|3 légumes, 1 conserve, 1 eau|Bonus de vie et d'endurance
+Repas|20|1|Ragoût|Marmite|3 viandes, 1 légume, 1 eau|Bonus de vie et d'endurance
 Repas|23|1|Pain|Marmite|4 graines, 1 eau|Se garde longtemps
-Repas|24|1|Barre énergétique|Marmite|3 graines, 1 conserve|Bonus de vitesse
-Repas|46|2|Festin|Cuisinière électrique|8 légumes, 5 conserves, 2 eaux|Bonus pour toute l'équipe
+Repas|24|1|Barre énergétique|Marmite|4 graines, 1 eau|Bonus de vitesse
+Repas|46|2|Festin|Cuisinière électrique|8 graines, 5 légumes, 4 viandes|Bonus pour toute l'équipe
 Repas|53|2|Pizza|Cuisinière électrique|4 graines, 3 légumes, 2 viandes|Dégâts augmentés pendant 10 minutes
-Repas|56|2|Chocolat chaud|Cuisinière électrique|4 graines, 2 eaux, 1 conserve|Tient chaud en Montagne
-Repas|64|2|Ration militaire|Cuisinière électrique|3 conserves, 2 viandes, 1 plastique|Tous les bonus, mais seulement pour soi
-Repas|79|3|Banquet du survivant|Cuisinière électrique|10 légumes, 6 viandes, 6 conserves, 4 eaux|Vie et bouclier doublés pour une nuit
+Repas|56|2|Chocolat chaud|Cuisinière électrique|3 viandes, 2 eaux, 1 charbon|Tient chaud en Montagne
+Repas|64|2|Ration militaire|Cuisinière électrique|6 graines, 3 spores lumineuses, 2 eaux|Tous les bonus, mais seulement pour soi
+Repas|79|3|Banquet du survivant|Cuisinière électrique|8 eaux, 6 spores lumineuses, 3 solvants, 2 verres|Vie et bouclier doublés pour une nuit
 """
 
 VEH = """
@@ -495,7 +495,7 @@ Module|78|5|Bouclier de véhicule|Garage|30 lingots irradiés, 2 puces IA|100 po
 # Niveau | points spéciaux | type | nom | station | fabrication | rôle
 SPECIAL = """
 5|1|À lancer|Boomerang|Établi|10 bois, 4 os|Touche à l'aller et au retour
-10|1|Exploration|Cor de guerre|Établi|10 os, 5 cuirs, 2 cordes|Fait fuir les zombies autour
+10|1|Exploration|Cor de guerre|Établi|8 ferrailles, 4 cuirs, 2 cordes|Fait fuir les zombies autour
 15|2|Exploration|Bottes à ressort|Établi renforcé|10 cuirs, 6 ressorts, 5 lingots de fer|Sauter deux fois plus haut
 20|2|Exploration|Canon à joueurs|Atelier d'armes|2 canons, 40 lingots de fer, 10 poudres|S'envoler à l'autre bout du quartier
 25|3|Exploration|Étui supplémentaire|Établi renforcé|20 cuirs, 10 tissus, 5 lingots de fer|Une arme de plus sur soi

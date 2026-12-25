@@ -185,35 +185,88 @@ menu_joueur := class:
 
     # ---------- Fabrication ----------
 
+    # Des cartes, quatre par rangée : l'image de l'objet, ce qu'il coûte en petites images (ce qu'on a sur ce qu'il faut,
+    # en vert ou en rouge), et les boutons. Ce qu'on peut fabriquer tout de suite vient en premier.
     PageFabrication():canvas =
         Sac := LireSauvegarde(Joueur)
-        Liste := Jeu.RecettesConnues(Sac)
-        Pages := if (P := Ceil[Liste.Length * 1.0 / (LignesParPage * 1.0)]) then Max(1, P) else 1
+        Toutes := Jeu.RecettesConnues(Sac)
+        Pretes := for (T : Toutes, Faisable[Sac, T]) do T
+        Autres := for (T : Toutes, not Faisable[Sac, T]) do T
+        Liste := Pretes + Autres
+        ParPage := 8
+        Pages := if (P := Ceil[Liste.Length * 1.0 / 8.0]) then Max(1, P) else 1
         if (Numero > Pages) then set Numero = Pages
-        var Cases:[]canvas_slot = Cadre("Fabriquer", if (Liste.Length = 0) then "Débloque d'abord une technologie." else "Page {Numero} sur {Pages}")
-        for (I := 0..LignesParPage - 1, T := Liste[(Numero - 1) * LignesParPage + I]):
-            Possible := if (Payer[Sac.Objets, T.Cout]) then true else false
-            StationLa := if (T.Station = "" or Jeu.Base().StationPrete[Joueur, T.Station]) then true else false
-            DejaFait := if (Jeu.UnSeul[T.Id], Combien(Sac, T.Id) > 0) then true else false
-            Bouton := 
-                if (DejaFait?) then "Déjà fait"
-                else if (not StationLa?) then (if (Jeu.Base().Nombre(T.Station) > 0) then "Trop loin" else "Pas prêt")
-                else if (not Possible?) then "Il manque"
-                else "Fabriquer"
-            Detail := if (StationLa?) then TexteAvoir(Sac, T.Cout) else "Il faut près de toi, dans la base : {NomObjet(T.Station)}"
-            Actif := if (Possible?, StationLa?, not DejaFait?) then true else false
-            Titre := if (T.Quantite > 1) then "{T.Nom} (x{T.Quantite})" else T.Nom
-            Clic := clic{Menu := Self, Action := action_menu.Fabriquer, Id := T.Id}
-            if (Jeu.UnSeul[T.Id]):
-                set Cases += Ligne(I, Titre, Detail, Bouton, Actif, Clic)
-            else:
-                # Ce qui se refait : un, beaucoup, ou en boucle avec une chaîne.
-                var Boutons:[](tuple(string, logic, clic)) = array{(Bouton, Actif, Clic), ("Max", Actif, clic{Menu := Self, Action := action_menu.FabriquerMax, Id := T.Id})}
-                if (Boucles[T.Station], Jeu.Base().Nombre(T.Station) > 0):
-                    set Boutons += array{(if (Jeu.Dans[Sac.EnBoucle, T.Id]) then "Arrêt" else "Auto", true, clic{Menu := Self, Action := action_menu.Boucle, Id := T.Id})}
-                set Cases += LigneLarge(I, "{Titre}, {Combien(Sac, T.Id)} en stock", Detail, Boutons)
+        if (Numero < 1) then set Numero = 1
+        var Cases:[]canvas_slot = Onglets() + array:
+            Poser(color_block{DefaultColor := MakeColorFromSRGBValues(15, 19, 25), DefaultOpacity := 0.96}, -620.0, -430.0, 1240.0, 860.0, 0)
+            Poser(color_block{DefaultColor := MakeColorFromSRGBValues(24, 32, 42), DefaultOpacity := 1.0}, -620.0, -430.0, 1240.0, 96.0, 1)
+            Poser(color_block{DefaultColor := MakeColorFromSRGBValues(110, 220, 120), DefaultOpacity := 1.0}, -620.0, -334.0, 1240.0, 4.0, 1)
+            Poser(Texte("Fabriquer", 40.0), -590.0, -420.0, 500.0, 56.0, 2)
+            Poser(TexteDe(if (Liste.Length = 0) then "Débloque d'abord une technologie." else "{Pretes.Length} à fabriquer tout de suite, sur {Liste.Length} recettes. Page {Numero} sur {Pages}.", 20.0, MakeColorFromSRGBValues(190, 198, 208)), -590.0, -368.0, 1000.0, 30.0, 2)
+        for (I := 0..ParPage - 1, T := Liste[(Numero - 1) * ParPage + I], Colonne := Mod[I, 4], Rang := Quotient[I, 4]):
+            set Cases += CarteRecette(Sac, T, -590.0 + 297.0 * Colonne, -318.0 + 318.0 * Rang)
         set Cases += Pied(if (Numero > 1) then true else false, if (Numero < Pages) then true else false, "Page précédente", "Page suivante")
         canvas{Slots := Cases}
+
+    # On a les matériaux, la station est là, et ce n'est pas un objet unique déjà fait.
+    Faisable(Sac:sauvegarde_joueur, T:techno)<transacts><decides>:void =
+        Payer[Sac.Objets, T.Cout]
+        T.Station = "" or Jeu.Base().StationPrete[Joueur, T.Station]
+        not (Jeu.UnSeul[T.Id], Combien(Sac, T.Id) > 0)
+
+    CarteRecette(Sac:sauvegarde_joueur, T:techno, X:float, Y:float):[]canvas_slot =
+        Vert := MakeColorFromSRGBValues(110, 220, 120)
+        Rouge := MakeColorFromSRGBValues(255, 120, 110)
+        Gris := MakeColorFromSRGBValues(150, 158, 170)
+        Pret := if (Faisable[Sac, T]) then true else false
+        StationLa := if (T.Station = "" or Jeu.Base().StationPrete[Joueur, T.Station]) then true else false
+        DejaFait := if (Jeu.UnSeul[T.Id], Combien(Sac, T.Id) > 0) then true else false
+        Etat := 
+            if (DejaFait?) then "Déjà fabriqué"
+            else if (not StationLa?) then (if (Jeu.Base().Nombre(T.Station) > 0) then "Trop loin : {NomObjet(T.Station)}" else "Il faut : {NomObjet(T.Station)}")
+            else if (Pret?) then "Prêt"
+            else "Il manque des matériaux"
+        Creer := button_quiet{DefaultText := TexteLibre("Créer")}
+        Creer.SetEnabled(Pret)
+        Creer.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.Fabriquer, Id := T.Id}.Quand)
+        var Cases:[]canvas_slot = array:
+            Poser(Image(Icones.T_case, MakeColorFromSRGBValues(34, 40, 49)), X, Y, 289.0, 310.0, 1)
+            Poser(Image(Icones.T_bord, if (Pret?) then Vert else MakeColorFromSRGBValues(70, 78, 90)), X, Y, 289.0, 310.0, 2)
+            Poser(TexteAligne(Couper("{T.Nom}{if (T.Quantite > 1) then " x{T.Quantite}" else ""}", 15, 2), 20.0, NamedColors.White, text_justification.Left), X + 112.0, Y + 12.0, 170.0, 54.0, 4)
+            Poser(TexteAligne(Couper(Etat, 22, 2), 15.0, if (Pret?) then Vert else if (DejaFait?) then Gris else MakeColorFromSRGBValues(255, 190, 110), text_justification.Left), X + 112.0, Y + 66.0, 170.0, 40.0, 4)
+            Poser(Creer, X + 10.0, Y + 212.0, if (Jeu.UnSeul[T.Id]) then 269.0 else 150.0, 44.0, 5)
+        if (not Jeu.UnSeul[T.Id]):
+            Tout := button_quiet{DefaultText := TexteLibre("Max")}
+            Tout.SetEnabled(Pret)
+            Tout.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.FabriquerMax, Id := T.Id}.Quand)
+            set Cases += array:
+                Poser(Tout, X + 166.0, Y + 212.0, 113.0, 44.0, 5)
+                Poser(TexteAligne("x{Combien(Sac, T.Id)}", 18.0, NamedColors.White, text_justification.Right), X + 12.0, Y + 82.0, 94.0, 24.0, 5)
+        # Une chaîne peut refaire l'objet toute seule, chaque minute.
+        if (not Jeu.UnSeul[T.Id], Boucles[T.Station], Jeu.Base().Nombre(T.Station) > 0):
+            EnBoucle := if (Jeu.Dans[Sac.EnBoucle, T.Id]) then true else false
+            Auto := button_quiet{DefaultText := TexteLibre(if (EnBoucle?) then "Arrêt" else "Auto")}
+            Auto.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.Boucle, Id := T.Id}.Quand)
+            set Cases += array:
+                Poser(Auto, X + 10.0, Y + 260.0, 150.0, 42.0, 5)
+                Poser(TexteAligne(if (EnBoucle?) then "se refait seul" else "chaque minute", 14.0, if (EnBoucle?) then Vert else Gris, text_justification.Left), X + 168.0, Y + 271.0, 112.0, 20.0, 4)
+        if (Vue := Jeu.ImageDe[T.Id]):
+            set Cases += array{Poser(Image(Vue, NamedColors.White), X + 12.0, Y + 12.0, 94.0, 94.0, 3)}
+        else:
+            set Cases += array:
+                Poser(color_block{DefaultColor := Gris, DefaultOpacity := 0.22}, X + 12.0, Y + 12.0, 94.0, 94.0, 3)
+                Poser(TexteAligne(if (L := T.Nom.Slice[0, 1]) then L else "?", 52.0, Gris, text_justification.Center), X + 12.0, Y + 24.0, 94.0, 70.0, 4)
+        # Ce que ça coûte : jusqu'à six matériaux, trois par rangée.
+        for (I -> C : T.Cout, I < 6, Colonne := Mod[I, 3], Rang := Quotient[I, 3]):
+            Ix := X + 12.0 + 91.0 * Colonne
+            Iy := Y + 116.0 + 46.0 * Rang
+            Ai := Combien(Sac, C.Id)
+            if (Vue := Jeu.ImageDe[C.Id]):
+                set Cases += array{Poser(Image(Vue, NamedColors.White), Ix, Iy, 38.0, 38.0, 3)}
+            else:
+                set Cases += array{Poser(TexteAligne(if (L := NomObjet(C.Id).Slice[0, 2]) then L else "?", 16.0, Gris, text_justification.Center), Ix, Iy + 8.0, 38.0, 22.0, 3)}
+            set Cases += array{Poser(TexteAligne("{if (Ai > 99) then "99+" else "{Ai}"}/{C.Nombre}", 16.0, if (Ai >= C.Nombre) then Vert else Rouge, text_justification.Left), Ix + 40.0, Iy + 8.0, 52.0, 24.0, 4)}
+        Cases
 
     # ---------- Construction ----------
 
