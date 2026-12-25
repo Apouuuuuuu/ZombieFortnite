@@ -156,9 +156,14 @@ carnet := class:
         Sac := LireSauvegarde(Joueur)
         if (M := LesMissions[Sac.Mission]):
             Fait := Min(M.Nombre, Avancement(Joueur, Sac, M))
-            "OBJECTIF {Sac.Mission + 1}/{LesMissions.Length}\n{M.Texte}{if (M.Nombre > 1) then " ({Fait}/{M.Nombre})" else ""}\nRécompense : {M.Xp} XP, {M.Pieces} pièces"
+            "OBJECTIF {Sac.Mission + 1}/{LesMissions.Length}     +{M.Xp} XP, {M.Pieces} pièces\n{M.Texte}{if (M.Nombre > 1) then " ({Fait}/{M.Nombre})" else ""}"
         else:
             "Tous les objectifs sont accomplis. Bravo !"
+
+    # La part faite de l'objectif en cours, de 0 à 1, pour la barre.
+    Part(Joueur:player)<transacts>:float =
+        Sac := LireSauvegarde(Joueur)
+        if (M := LesMissions[Sac.Mission], M.Nombre > 0) then (Min(M.Nombre, Avancement(Joueur, Sac, M)) * 1.0) / (M.Nombre * 1.0) else 1.0
 
     # Où la boussole doit pointer pour l'objectif en cours.
     Cible(Joueur:player, Ici:vector3)<transacts>:?vector3 =

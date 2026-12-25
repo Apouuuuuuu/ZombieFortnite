@@ -2,6 +2,7 @@
 
 using { /Fortnite.com/UI }
 using { /UnrealEngine.com/Temporary/UI }
+using { /Verse.org/Assets }
 using { /Verse.org/Colors }
 using { /Verse.org/Simulation }
 
@@ -9,6 +10,15 @@ LignesParPage:int = 6
 NiveauxParEcran:int = 4
 
 # Le bleu-vert des points de technologie et le violet des points spéciaux, comme dans Palworld.
+# La couleur d'une rareté : gris, vert, bleu, violet, or.
+CouleurRarete(Rarete:int)<transacts>:color =
+    case (Rarete):
+        1 => MakeColorFromSRGBValues(96, 200, 110)
+        2 => MakeColorFromSRGBValues(80, 160, 255)
+        3 => MakeColorFromSRGBValues(175, 110, 255)
+        4 => MakeColorFromSRGBValues(255, 190, 60)
+        _ => MakeColorFromSRGBValues(132, 140, 152)
+
 CouleurTechno()<transacts>:color = MakeColorFromSRGBValues(0, 196, 204)
 CouleurSpeciale()<transacts>:color = MakeColorFromSRGBValues(150, 90, 230)
 
@@ -315,17 +325,59 @@ menu_joueur := class:
 
     # ---------- Sac : tout ce qu'on a, en trois colonnes ----------
 
+    # Une grille de cases, à la façon de Palworld : l'image de l'objet, sa quantité dans le coin, un contour de la couleur de sa rareté.
     PageSac():canvas =
         Sac := LireSauvegarde(Joueur)
         Liste := for (Id : Bruts + Composants, Combien(Sac, Id) > 0) do Id
-        ParPage := 36
-        Pages := if (P := Ceil[Liste.Length * 1.0 / 36.0]) then Max(1, P) else 1
+        ParPage := 32
+        Pages := if (P := Ceil[Liste.Length * 1.0 / 32.0]) then Max(1, P) else 1
         if (Numero > Pages) then set Numero = Pages
-        var Cases:[]canvas_slot = Cadre("Sac", if (Liste.Length = 0) then "Vide pour le moment." else "{Jeu.Capacite(Sac)} de chaque matériau au maximum. {Combien(Sac, "piece")} pièces. Page {Numero} sur {Pages}.")
-        for (I := 0..ParPage - 1, Id := Liste[(Numero - 1) * ParPage + I], Colonne := Mod[I, 3], Rang := Quotient[I, 3]):
-            set Cases += array{Poser(Texte("{Combien(Sac, Id)}  {NomObjet(Id)}", 24.0), -590.0 + 400.0 * Colonne, -290.0 + 48.0 * Rang, 390.0, 40.0, 2)}
+        if (Numero < 1) then set Numero = 1
+        Contenance := Jeu.Capacite(Sac)
+        var Cases:[]canvas_slot = Onglets() + array:
+            Poser(color_block{DefaultColor := MakeColorFromSRGBValues(15, 19, 25), DefaultOpacity := 0.96}, -620.0, -430.0, 1240.0, 860.0, 0)
+            Poser(color_block{DefaultColor := MakeColorFromSRGBValues(24, 32, 42), DefaultOpacity := 1.0}, -620.0, -430.0, 1240.0, 96.0, 1)
+            Poser(color_block{DefaultColor := NamedColors.Gold, DefaultOpacity := 1.0}, -620.0, -334.0, 1240.0, 4.0, 1)
+            Poser(Texte("Sac", 40.0), -590.0, -420.0, 300.0, 56.0, 2)
+            Poser(TexteDe("{Liste.Length} sorte{if (Liste.Length > 1) then "s" else ""} d'objets, {Contenance} de chaque au maximum.{if (Pages > 1) then " Page {Numero} sur {Pages}." else ""}", 20.0, MakeColorFromSRGBValues(190, 198, 208)), -590.0, -368.0, 800.0, 30.0, 2)
+            Poser(Image(if (T := IconeDe["piece"]) then T else Icones.T_pastille, if (IconeDe["piece"]) then NamedColors.White else NamedColors.Gold), 330.0, -412.0, 52.0, 52.0, 2)
+            Poser(TexteDe("{Combien(Sac, "piece")}", 36.0, NamedColors.Gold), 392.0, -412.0, 210.0, 50.0, 2)
+        for (I := 0..ParPage - 1, Colonne := Mod[I, 8], Rang := Quotient[I, 8]):
+            X := -590.0 + 147.5 * Colonne
+            Y := -318.0 + 160.0 * Rang
+            if (Id := Liste[(Numero - 1) * ParPage + I]):
+                set Cases += CaseObjet(Id, Combien(Sac, Id), Contenance, X, Y)
+            else:
+                set Cases += array{Poser(Image(Icones.T_case, MakeColorFromSRGBValues(24, 29, 36)), X, Y, 139.0, 152.0, 1)}
         set Cases += Pied(if (Numero > 1) then true else false, if (Numero < Pages) then true else false, "Page précédente", "Page suivante")
         canvas{Slots := Cases}
+
+    # Une case du sac. Sans image pour l'objet, sa première lettre dans un carré de couleur.
+    CaseObjet(Id:string, Nombre:int, Contenance:int, X:float, Y:float):[]canvas_slot =
+        Teinte := CouleurRarete(RareteDe(Id))
+        Plein := if (Nombre >= Contenance, Jeu.Dans[Bruts, Id] or Jeu.Dans[Composants, Id]) then true else false
+        var Cases:[]canvas_slot = array:
+            Poser(Image(Icones.T_case, MakeColorFromSRGBValues(34, 40, 49)), X, Y, 139.0, 152.0, 1)
+            Poser(Image(Icones.T_bord, Teinte), X, Y, 139.0, 152.0, 2)
+            Poser(TexteAligne(Couper(NomObjet(Id), 15, 2), 14.0, MakeColorFromSRGBValues(214, 220, 228), text_justification.Center), X + 6.0, Y + 108.0, 127.0, 40.0, 4)
+            Poser(TexteAligne("{Nombre}", 24.0, if (Plein?) then NamedColors.Gold else NamedColors.White, text_justification.Right), X + 6.0, Y + 74.0, 123.0, 32.0, 5)
+        # Plein : le nombre passe en or, avec « max » dans le coin.
+        if (Plein?):
+            set Cases += array{Poser(TexteAligne("MAX", 13.0, NamedColors.Gold, text_justification.Left), X + 10.0, Y + 8.0, 60.0, 20.0, 5)}
+        if (T := IconeDe[Id]):
+            set Cases += array{Poser(Image(T, NamedColors.White), X + 24.0, Y + 8.0, 92.0, 92.0, 3)}
+        else:
+            Nom := NomObjet(Id)
+            set Cases += array:
+                Poser(color_block{DefaultColor := Teinte, DefaultOpacity := 0.22}, X + 30.0, Y + 14.0, 80.0, 80.0, 3)
+                Poser(TexteAligne(if (L := Nom.Slice[0, 1]) then L else "?", 44.0, Teinte, text_justification.Center), X + 30.0, Y + 22.0, 80.0, 60.0, 4)
+        Cases
+
+    Image(Laquelle:texture, Teinte:color):texture_block =
+        texture_block{DefaultImage := Laquelle, DefaultTint := Teinte}
+
+    TexteAligne(Contenu:string, Taille:float, Couleur:color, Cote:text_justification):text_block =
+        text_block{DefaultText := TexteLibre(Contenu), DefaultTextColor := Couleur, DefaultTextSize := Taille, DefaultJustification := Cote, DefaultShadowOffset := option{(/UnrealEngine.com/Temporary/UI:)vector2{X := 1.5, Y := 1.5}}, DefaultShadowColor := NamedColors.Black, DefaultShadowOpacity := 0.9}
 
     # ---------- Garage et voyages ----------
 

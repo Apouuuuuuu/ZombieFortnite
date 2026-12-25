@@ -152,6 +152,14 @@ jeu_zombie_device := class(creative_device):
     var HeureTexte:[player]text_block = map{}
     var SacTexte:[player]text_block = map{}
     var MissionTexte:[player]text_block = map{}
+    var MissionBarre:[player]color_block = map{}
+    # Les derniers objets ramassés, en cases : le fond, l'image, la quantité, et le nom pour ceux qui n'ont pas d'image.
+    var RecentFonds:[player][]texture_block = map{}
+    var RecentImages:[player][]texture_block = map{}
+    var RecentNombres:[player][]text_block = map{}
+    var RecentNoms:[player][]text_block = map{}
+    # Les trois pastilles des défis du jour.
+    var DefiPastilles:[player][]texture_block = map{}
     var GainsTexte:[player]text_block = map{}
     var XpBarre:[player]color_block = map{}
     var NiveauTexte:[player]text_block = map{}
@@ -1265,7 +1273,7 @@ jeu_zombie_device := class(creative_device):
     QuandJoueurArrive(Joueur:player):void =
         if (not SacTexte[Joueur], Interface := GetPlayerUI[Joueur]):
             Heure := Libelle(NamedColors.White, 30.0)
-            Sac := Libelle(NamedColors.White, 18.0)
+            Sac := Libelle(MakeColorFromSRGBValues(214, 220, 228), 16.0)
             Aide := Libelle(NamedColors.White, 26.0)
             Boussole := Libelle(NamedColors.Gold, 22.0)
             Objectif := Libelle(NamedColors.Gold, 20.0)
@@ -1282,7 +1290,24 @@ jeu_zombie_device := class(creative_device):
             if (set XpBarre[Joueur] = Barre, set NiveauTexte[Joueur] = Niveau, set XpTexte[Joueur] = Xp, set PointsTexte[Joueur] = Points, set PointsFond[Joueur] = Surligne, set SpeciauxTexte[Joueur] = Speciaux) {}
             if (set HeureTexte[Joueur] = Heure, set SacTexte[Joueur] = Sac, set AideTexte[Joueur] = Aide, set BoussoleTexte[Joueur] = Boussole, set MissionTexte[Joueur] = Objectif, set GainsTexte[Joueur] = Gagne) {}
             if (set Menus[Joueur] = menu_joueur{Jeu := Self, Joueur := Joueur}) {}
-            Interface.AddWidget(canvas{Slots := array{
+            Avance := Pave(NamedColors.Gold, 1.0, 1.0, 5.0)
+            TitreDefis := Libelle(MakeColorFromSRGBValues(214, 220, 228), 16.0)
+            TitreDefis.SetText(TexteLibre("Défis du jour"))
+            if (set MissionBarre[Joueur] = Avance) {}
+            # Six cases pour les derniers objets ramassés, et trois pastilles pour les défis du jour.
+            Fonds := for (I := 0..5) do texture_block{DefaultImage := Icones.T_case, DefaultTint := MakeColorFromSRGBValues(20, 24, 30)}
+            Images := for (I := 0..5) do texture_block{DefaultImage := Icones.T_vide}
+            Nombres := for (I := 0..5) do Libelle(NamedColors.White, 16.0)
+            Noms := for (I := 0..5) do Libelle(MakeColorFromSRGBValues(214, 220, 228), 11.0)
+            Pastilles := for (I := 0..2) do texture_block{DefaultImage := Icones.T_pastille, DefaultTint := MakeColorFromSRGBValues(90, 96, 106)}
+            if (set RecentFonds[Joueur] = Fonds, set RecentImages[Joueur] = Images, set RecentNombres[Joueur] = Nombres, set RecentNoms[Joueur] = Noms, set DefiPastilles[Joueur] = Pastilles) {}
+            var Cases:[]canvas_slot = array{}
+            for (I -> F : Fonds, Im := Images[I], Nb := Nombres[I], Nm := Noms[I]):
+                Gauche := 28.0 + 70.0 * I
+                set Cases += array{PlacerImage(F, Gauche, 396.0, 64.0, 64.0), PlacerImage(Im, Gauche + 9.0, 399.0, 46.0, 46.0), PlacerEcrit(Nm, Gauche + 5.0, 404.0), PlacerEcrit(Nb, Gauche + 6.0, 438.0)}
+            for (I -> P : Pastilles):
+                set Cases += array{PlacerImage(P, 176.0 + 24.0 * I, 361.0, 18.0, 18.0)}
+            Interface.AddWidget(canvas{Slots := Cases + array{
                 PlacerTexte(Heure, 0.5, 0.0, 14.0),
                 # Niveau et points
                 PlacerBloc(Pave(NamedColors.Black, 0.5, 338.0, 124.0), 28.0, 138.0),
@@ -1295,11 +1320,16 @@ jeu_zombie_device := class(creative_device):
                 PlacerBloc(Pave(CouleurTechno(), 1.0, 16.0, 16.0), 44.0, 205.0),
                 PlacerEcrit(Points, 68.0, 199.0),
                 PlacerEcrit(Speciaux, 44.0, 234.0),
-                # Objectif
-                PlacerBloc(Pave(NamedColors.Black, 0.5, 470.0, 86.0), 28.0, 272.0),
-                PlacerBloc(Pave(NamedColors.Gold, 1.0, 4.0, 86.0), 28.0, 272.0),
-                PlacerEcrit(Objectif, 44.0, 277.0),
-                PlacerEcrit(Sac, 44.0, 368.0),
+                # Objectif : deux lignes et une barre d'avancement
+                PlacerBloc(Pave(NamedColors.Black, 0.5, 470.0, 72.0), 28.0, 272.0),
+                PlacerBloc(Pave(NamedColors.Gold, 1.0, 4.0, 72.0), 28.0, 272.0),
+                PlacerEcrit(Objectif, 44.0, 276.0),
+                PlacerBloc(Pave(NamedColors.Black, 0.7, 446.0, 5.0), 44.0, 334.0),
+                PlacerBloc(Avance, 44.0, 334.0),
+                # Défis du jour : trois pastilles
+                PlacerBloc(Pave(NamedColors.Black, 0.5, 230.0, 30.0), 28.0, 355.0),
+                PlacerEcrit(TitreDefis, 44.0, 359.0),
+                PlacerEcrit(Sac, 32.0, 468.0),
                 PlacerTexte(Gagne, 0.985, 0.38, 0.0),
                 PlacerTexte(Boussole, 0.5, 0.0, 56.0),
                 PlacerTexte(Annonce, 0.5, 0.0, 118.0),
@@ -1324,6 +1354,16 @@ jeu_zombie_device := class(creative_device):
             Alignment := Coin,
             SizeToContent := true,
             Widget := Texte}
+
+    # Une image à la taille voulue.
+    PlacerImage(Image:texture_block, Gauche:float, Haut:float, Largeur:float, Hauteur:float):canvas_slot =
+        Coin := (/UnrealEngine.com/Temporary/UI:)vector2{X := 0.0, Y := 0.0}
+        canvas_slot{
+            Anchors := anchors{Minimum := Coin, Maximum := Coin},
+            Offsets := margin{Left := Gauche, Top := Haut, Right := Largeur, Bottom := Hauteur},
+            Alignment := Coin,
+            SizeToContent := false,
+            Widget := Image}
 
     PlacerBloc(Bloc:color_block, Gauche:float, Haut:float):canvas_slot =
         Coin := (/UnrealEngine.com/Temporary/UI:)vector2{X := 0.0, Y := 0.0}
@@ -1417,7 +1457,7 @@ jeu_zombie_device := class(creative_device):
 
     Rafraichir(Joueur:player):void =
         Sac := LireSauvegarde(Joueur)
-        var Ligne:string = "{Defis().Resume(Joueur)}\n"
+        var Ligne:string = ""
         if (Ouverts := Univers().CoffresDuJour[Joueur], Ouverts > 0):
             set Ligne += "Coffres ouverts aujourd'hui : {Ouverts}\n"
         if (Sac.ArmeDeJet <> ""):
@@ -1425,15 +1465,34 @@ jeu_zombie_device := class(creative_device):
             set Ligne += "Viser : lancer ({NomObjet(Sac.ArmeDeJet)}{Reste})\n"
         if (Combat().Produit > 0 or Combat().Demande > 0):
             set Ligne += "Courant : {Combat().Demande} sur {Combat().Produit}{if (Combat().Allume?) then "" else " (coupé)"}\n"
-        # Au retour, on montre ce qu'il a de plus courant.
-        Liste := if (L := Recents[Joueur], L.Length > 0) then L else (for (Id : Bruts, Combien(Sac, Id) > 0) do Id)
-        # Deux matériaux par ligne, pour ne pas descendre jusqu'à la barre de vie.
-        var Rang:int = 0
-        for (Id : Liste, Nombre := Sac.Objets[Id], Nombre > 0, Rang < 14):
-            set Ligne += if (Mod[Rang, 2] = 0) then "{if (Ligne.Length > 0) then "\n" else ""}{NomObjet(Id)} {Nombre}" else "   {NomObjet(Id)} {Nombre}"
-            set Rang += 1
         if (Texte := SacTexte[Joueur]):
             Texte.SetText(TexteLibre(Ligne))
+        # Les six derniers objets ramassés, le plus récent à gauche. Au retour, ce qu'il a de plus courant.
+        Connus := if (L := Recents[Joueur], L.Length > 0) then L else (for (Id : Bruts, Combien(Sac, Id) > 0) do Id)
+        var Montres:[]string = array{}
+        for (N := 1..Connus.Length, Id := Connus[Connus.Length - N], Combien(Sac, Id) > 0, Montres.Length < 6):
+            set Montres += array{Id}
+        for (I := 0..5, Fond := RecentFonds[Joueur][I], Image := RecentImages[Joueur][I], Nombre := RecentNombres[Joueur][I], Nom := RecentNoms[Joueur][I]):
+            if (Id := Montres[I]):
+                Fond.SetVisibility(widget_visibility.Visible)
+                Nombre.SetText(TexteLibre("{Combien(Sac, Id)}"))
+                if (T := IconeDe[Id]):
+                    Image.SetImage(T)
+                    Image.SetVisibility(widget_visibility.Visible)
+                    Nom.SetText(TexteLibre(""))
+                else:
+                    Image.SetVisibility(widget_visibility.Hidden)
+                    NomEntier := NomObjet(Id)
+                    Nom.SetText(TexteLibre(if (Court := NomEntier.Slice[0, 8], NomEntier.Length > 8) then Court else NomEntier))
+            else:
+                Fond.SetVisibility(widget_visibility.Hidden)
+                Image.SetVisibility(widget_visibility.Hidden)
+                Nombre.SetText(TexteLibre(""))
+                Nom.SetText(TexteLibre(""))
+        # Les défis du jour : une pastille verte par défi réussi.
+        Payes := Defis().Compteurs(Sac)(1)
+        for (I -> Pastille : (DefiPastilles[Joueur] or array{})):
+            Pastille.SetTint(if (P := Payes[I], P > 0) then MakeColorFromSRGBValues(110, 220, 120) else MakeColorFromSRGBValues(90, 96, 106))
         # Le bloc du niveau : la barre pleine, on monte de niveau.
         Niveau := NiveauDe(Sac.Xp)
         Entier := XpPourMonter(Niveau)
@@ -1469,6 +1528,8 @@ jeu_zombie_device := class(creative_device):
         Carnet().Verifier(Joueur)
         if (Texte := MissionTexte[Joueur]):
             Texte.SetText(TexteLibre(Carnet().Ligne(Joueur)))
+        if (Barre := MissionBarre[Joueur]):
+            Barre.SetDesiredSize((/UnrealEngine.com/Temporary/UI:)vector2{X := Max(1.0, 446.0 * Carnet().Part(Joueur)), Y := 5.0})
 
     # ---------- Outils ----------
 
