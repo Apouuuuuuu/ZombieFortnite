@@ -225,6 +225,11 @@ Les personnages sont dans `Personnages/NPC_*`. Pour changer la définition d'un 
 - **Un repaire** (trois vagues, récompense, point spécial), **le premier boss** (annonce, soin sans la Baliste, renforts, victoire, récompense, noyau) et **un siège perdu** (la 3e nuit, zombies sur la base, pillage d'un tiers des matériaux) : vus avec un essai qui tue les zombies à la place du joueur.
 - Images par seconde sur le PC de Théo, éditeur ouvert à côté : 73 en moyenne, processeur graphique à 5 à 7 ms par image.
 - Les 249 modèles 3D ont été regardés un par un sur des planches ; l'atelier d'armes et le chauffage électrique ont été refaits.
+- **Coffres du jour** (25 décembre) : un coffre ouvert à la main, le bonus du premier coffre, le coffre de nouveau plein après le remplissage (déclenché par l'essai, pas par un vrai lever du jour).
+- **Forge** : une batte passée de +1 à +5 par l'essai, les prix payés, une qualité Rare tirée au 4e passage, la page Équiper avec ses boutons « +1 » et « Forge ». Les dégâts en plus n'ont pas été mesurés sur un zombie.
+- **Défis du jour** : le bon jour réel, trois défis différents, les compteurs, les récompenses, le point de technologie des trois défis, la série à 1, la page Défis. Le changement de jour à minuit n'a pas été attendu.
+- **Gestes de coup des zombies** : vus sur trois zombies collés au joueur (bras tendu vers lui, buste penché). Regardés sur des images fixes seulement : à juger en mouvement.
+- **Pas essayé** (il faut deux joueurs) : la réanimation, la part des alliés sur les coffres et l'expérience.
 
 ### Écrit, mais jamais vu en jeu
 
