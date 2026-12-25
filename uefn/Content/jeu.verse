@@ -789,7 +789,13 @@ jeu_zombie_device := class(creative_device):
     # L'image d'un objet : la nôtre si on en a une ; pour une arme, à défaut, celle de l'objet Fortnite qui lui est prêté.
     var ImagesFortnite:[string]texture = map{}
     ImageDe(Id:string)<transacts><decides>:texture =
-        if (T := IconeDe[Id]) then T else if (T := ImagesFortnite[Id]) then T else ImageFortnite[Id]
+        if (T := IconeDe[Id]) then T else if (T := ImagesFortnite[Id]) then T else if (T := ImageFortnite[Id]) then T else Picto[Id]
+
+    # Les boucliers et les tenues n'ont pas d'image à eux : le bouclier est la barre bleue de Fortnite, qui se remplit
+    # toute seule, et une tenue donne de la vie en plus. Ils montrent le picto du bouclier et celui de la vie.
+    Picto(Id:string)<transacts><decides>:texture =
+        Nom := NomObjet(Id)
+        if (Nom.Slice[0, 8] = "Bouclier") then IconeDe["bouclier"] else if (Nom.Slice[0, 5] = "Tenue") then IconeDe["vie"] else IconeDe["aucun"]
 
     # Ce qui existe déjà dans Fortnite garde l'image de Fortnite : les armes portées (ItemDe), et ce que liste
     # tools/noms_fortnite.py (ImageFortniteDe, généré) : armes à lancer, repas, soins, munitions.

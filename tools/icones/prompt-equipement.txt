@@ -1,46 +1,36 @@
 Je continue les icônes de ma map Fortnite (mode créatif, UEFN), un jeu de survie contre des zombies. Même style exactement que les planches précédentes : objets réalistes stylisés, peints, vue de trois quarts, même éclairage, sans contour épais. Icônes originales, aucun logo, aucun personnage.
 
-Tu vas me générer 7 planches, une par message. Génère la planche 6 maintenant, puis à chaque fois que j'écris « suivante », génère la planche d'après.
+Tu vas me générer 5 planches, une par message. Génère la planche 6 maintenant, puis à chaque fois que j'écris « suivante », génère la planche d'après.
 
-Règles pour chaque planche : image carrée 1024x1024, fond transparent. Une grille de 4 colonnes et 4 lignes : 16 cases égales, une seule icône bien centrée par case, avec de la marge autour, aucune icône ne déborde sur la case voisine. Aucun texte, aucun chiffre, aucun cadre, aucune ligne de grille. Les objets sont donnés de gauche à droite puis de haut en bas. Ce sont des outils, des tenues (la tenue seule, pliée ou sur un mannequin sans visage), des sacs, des équipements et des véhicules de survivants : chaque objet seul, sans personnage.
+Règles pour chaque planche : image carrée 1024x1024, fond transparent. Une grille de 4 colonnes et 4 lignes : 16 cases égales, une seule icône bien centrée par case, avec de la marge autour, aucune icône ne déborde sur la case voisine. Aucun texte, aucun chiffre, aucun cadre, aucune ligne de grille. Les objets sont donnés de gauche à droite puis de haut en bas. Ce sont des outils, des sacs, des équipements et des véhicules de survivants : chaque objet seul, sans personnage.
 
 PLANCHE 6
-Ligne 1 : Hache en pierre ; Pioche en pierre ; Gourde ; Tenue récupération.
-Ligne 2 : Bouclier de cuir ; Parachute ; Planche de surf ; Flèche enflammée.
-Ligne 3 : Flèche acide ; Tenue chasseur ; Petit sac ; Charrette.
-Ligne 4 : Pioche en fer ; Hache en fer ; Antidote ; Caddie.
+Ligne 1 : Hache en pierre ; Pioche en pierre ; Gourde ; Parachute.
+Ligne 2 : Planche de surf ; Flèche enflammée ; Flèche acide ; Petit sac.
+Ligne 3 : Charrette ; Pioche en fer ; Hache en fer ; Antidote.
+Ligne 4 : Caddie ; Boussole ; Bottes à ressort ; Crochets de serrurier.
 
 PLANCHE 7
-Ligne 1 : Tenue motard ; Boussole ; Bottes à ressort ; Bouclier de fer.
-Ligne 2 : Tenue pompier ; Crochets de serrurier ; Cape de camouflage ; Jumelles.
-Ligne 3 : Tenue cotte de mailles ; Sac moyen ; Moto ; Quad.
-Ligne 4 : Étui supplémentaire ; Tenue renforcée ; Fiole de feu (effet d'arme) ; Pots de peinture.
+Ligne 1 : Cape de camouflage ; Jumelles ; Sac moyen ; Moto.
+Ligne 2 : Quad ; Étui supplémentaire ; Fiole de feu (effet d'arme) ; Pots de peinture.
+Ligne 3 : Coffre supplémentaire ; Voiture ; Viseur d'arme ; Fiole d'électricité (effet d'arme).
+Ligne 4 : Lampe frontale ; Barque à moteur ; Projecteurs de toit ; Side-car.
 
 PLANCHE 8
-Ligne 1 : Bouclier renforcé ; Coffre supplémentaire ; Voiture ; Viseur d'arme.
-Ligne 2 : Fiole d'électricité (effet d'arme) ; Lampe frontale ; Barque à moteur ; Projecteurs de toit.
-Ligne 3 : Tenue isolante ; Side-car ; Grand chargeur ; Fiole d'acide (effet d'arme).
-Ligne 4 : Talkie-walkie ; Flèche explosive ; Hache en acier ; Bouclier d'acier.
+Ligne 1 : Grand chargeur ; Fiole d'acide (effet d'arme) ; Talkie-walkie ; Flèche explosive.
+Ligne 2 : Hache en acier ; Pioche en acier ; Buggy ; Treuil de véhicule.
+Ligne 3 : Pick-up ; Silencieux d'arme ; Plaque de blindage pour véhicule ; Lunettes de nuit.
+Ligne 4 : Bottes de ruée ; Fourgon ; Marteau-piqueur ; Tourelle embarquée.
 
 PLANCHE 9
-Ligne 1 : Pioche en acier ; Buggy ; Treuil de véhicule ; Tenue lourde.
-Ligne 2 : Pick-up ; Silencieux d'arme ; Plaque de blindage pour véhicule ; Lunettes de nuit.
-Ligne 3 : Bottes de ruée ; Tenue grand froid ; Fourgon ; Marteau-piqueur.
-Ligne 4 : Tourelle embarquée ; Grand sac ; Lunette de précision ; Bouclier magnétique.
+Ligne 1 : Grand sac ; Lunette de précision ; Fiole de givre (effet d'arme) ; Camion.
+Ligne 2 : Cœur de givre (cristal bleu dans un boîtier) ; Turbo de moteur ; Camp mobile (tente pliée et établi portable) ; Véhicule à chenilles.
+Ligne 3 : Pneus cloutés ; Drone éclaireur ; Découpeuse à plasma ; Lance-flammes de capot.
+Ligne 4 : Aimant de récolte ; Détecteur de métaux ; Sac géant ; Véhicule blindé.
 
 PLANCHE 10
-Ligne 1 : Fiole de givre (effet d'arme) ; Camion ; Cœur de givre (cristal bleu dans un boîtier) ; Turbo de moteur.
-Ligne 2 : Camp mobile (tente pliée et établi portable) ; Véhicule à chenilles ; Pneus cloutés ; Drone éclaireur.
-Ligne 3 : Tenue composite ; Découpeuse à plasma ; Lance-flammes de capot ; Aimant de récolte.
-Ligne 4 : Détecteur de métaux ; Tenue tactique ; Sac géant ; Bouclier militaire.
-
-PLANCHE 11
-Ligne 1 : Véhicule blindé ; Moto blindée ; Scanner ; Défibrillateur.
-Ligne 2 : Autogire ; Drone de combat ; Tenue filtrante ; Sac militaire.
-Ligne 3 : Char d'assaut ; Lance-roquettes de toit ; Extracteur portatif ; Forteresse roulante.
-Ligne 4 : Bouclier ultime ; Tenue vivante ; Bouclier de véhicule ; Tenue motorisée.
-
-PLANCHE 12
-Ligne 1 : Moto à énergie ; Hydroglisseur ; Sac du livreur ; Bouclier du policier.
-Ligne 2 : Moto du fantôme.
+Ligne 1 : Moto blindée ; Scanner ; Défibrillateur ; Autogire.
+Ligne 2 : Drone de combat ; Sac militaire ; Char d'assaut ; Lance-roquettes de toit.
+Ligne 3 : Extracteur portatif ; Forteresse roulante ; Moto à énergie ; Hydroglisseur.
+Ligne 4 : Sac du livreur ; Moto du fantôme.
 (Les cases restantes restent vides.)
