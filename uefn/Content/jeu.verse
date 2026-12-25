@@ -949,9 +949,6 @@ jeu_zombie_device := class(creative_device):
         set ImagesFortnite[Id] = T
         T
 
-    ToucheSac(R:tuple(player, logic)):void =
-        ToucheInventaire(R(0))
-
     # La touche d'inventaire de Fortnite ouvre le sac, et le referme.
     ToucheInventaire(Agent:agent):void =
         if (Joueur := player[Agent], Maintenant := GetSimulationElapsedTime(), Maintenant - (DernierMenu[Joueur] or -100.0) > 0.4):
@@ -1488,10 +1485,6 @@ jeu_zombie_device := class(creative_device):
         Univers().InstallerLesSauves()
         for (Chacun : Joueurs()):
             Rafraichir(Chacun)
-        # Tab et I ouvrent notre inventaire à la place de celui de Fortnite (dossier Commandes du projet).
-        if (Entree := GetPlayerInput[Joueur]):
-            Entree.AddInputMapping(Commandes.IMC_Survie)
-            Entree.GetInputEvents(Commandes.IA_Inventaire).TriggerActivationEvent.Subscribe(ToucheSac)
         spawn { Equiper(Joueur) }
         if (ArmesDeTest?):
             spawn { KitDeTest(Joueur) }
@@ -1777,13 +1770,13 @@ jeu_zombie_device := class(creative_device):
             Fond.SetOpacity(if (Possibles > 0) then 0.45 else 0.0)
         if (Texte := SpeciauxTexte[Joueur]):
             if (Possibles > 0):
-                Texte.SetText(TexteLibre("{Possibles} technologie{if (Possibles > 1) then "s" else ""} à débloquer : ouvre l'inventaire"))
+                Texte.SetText(TexteLibre("{Possibles} technologie{if (Possibles > 1) then "s" else ""} à débloquer : touche I"))
                 Texte.SetTextColor(MakeColorFromSRGBValues(120, 230, 235))
             else if (Speciaux > 0):
                 Texte.SetText(TexteLibre("Points spéciaux   {Speciaux}"))
                 Texte.SetTextColor(MakeColorFromSRGBValues(200, 150, 255))
             else:
-                Texte.SetText(TexteLibre("Inventaire et menus : la touche d'inventaire"))
+                Texte.SetText(TexteLibre("Inventaire et menus : touche I"))
                 Texte.SetTextColor(MakeColorFromSRGBValues(170, 176, 184))
         Carnet().Verifier(Joueur)
         if (Texte := MissionTexte[Joueur]):

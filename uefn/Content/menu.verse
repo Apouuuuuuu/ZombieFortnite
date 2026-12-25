@@ -4,6 +4,8 @@ using { /Fortnite.com/UI }
 using { /UnrealEngine.com/Temporary/UI }
 using { /Verse.org/Assets }
 using { /Verse.org/Colors }
+using { /Verse.org/Input }
+using { /Verse.org/Input/UI }
 using { /Verse.org/Simulation }
 
 LignesParPage:int = 6
@@ -61,13 +63,30 @@ menu_joueur := class:
         set Numero = if (Laquelle = page_menu.Technologies, P := Quotient[Min(NiveauDe(Sac.Xp), NiveauMax) - 1, NiveauxParEcran]) then P + 1 else 1
         Dessiner()
 
+    # Les touches de menu de Fortnite (Échap, I) ne sont branchées que pendant qu'un menu est ouvert.
+    var Branche:logic = false
+    Brancher(Oui:logic):void =
+        if (Entree := GetPlayerInput[Joueur]):
+            if (Oui?, not Branche?):
+                Entree.AddInputMapping(MenuNavigationMapping)
+                Entree.AddInputMapping(InventoryMenuMapping)
+            else if (not Oui?, Branche?):
+                Entree.RemoveInputMapping(MenuNavigationMapping)
+                Entree.RemoveInputMapping(InventoryMenuMapping)
+        set Branche = Oui
+
     Fermer():void =
+        Enlever()
+        Brancher(false)
+
+    Enlever():void =
         if (Ancien := Affiche?, Interface := GetPlayerUI[Joueur]):
             Interface.RemoveWidget(Ancien)
         set Affiche = false
 
     Dessiner():void =
-        Fermer()
+        Enlever()
+        Brancher(true)
         if (Interface := GetPlayerUI[Joueur]):
             Nouveau := case (Page):
                 page_menu.Technologies => PageTechnologies()
@@ -135,9 +154,9 @@ menu_joueur := class:
         S.SetEnabled(if (Numero < Ecrans) then true else false)
         S.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.Suivant, Id := ""}.Quand)
         F := button_loud{DefaultText := TexteLibre("Fermer")}
+        # Échap ferme le menu.
+        set F.TriggeringInputAction = option{Back}
         F.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.Fermer, Id := ""}.Quand)
-        # La touche qui a ouvert le menu le referme.
-        set F.TriggeringInputAction = option{Commandes.IA_Inventaire}
         set Cases += array:
             Poser(A, -210.0, 335.0, 270.0, 66.0, 3)
             Poser(S, 70.0, 335.0, 270.0, 66.0, 3)
@@ -691,7 +710,11 @@ menu_joueur := class:
 
     # Les quatre pages, au-dessus du cadre.
     Onglets():[]canvas_slot =
-        for (I -> O : array{(page_menu.Sac, "Inventaire", action_menu.VersSac), (page_menu.Technologies, "Technos", action_menu.VersTechnologies), (page_menu.Fabrication, "Fabriquer", action_menu.VersFabrication), (page_menu.Construction, "Construire", action_menu.VersConstruction)}):
+        Cache := button_quiet{DefaultText := TexteLibre("")}
+        # La touche I, qui a ouvert le menu, le referme : un bouton minuscule, caché derrière le fond.
+        set Cache.TriggeringInputAction = option{Inspect}
+        Cache.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.Fermer, Id := ""}.Quand)
+        array{Poser(Cache, 0.0, 0.0, 2.0, 2.0, 0)} + for (I -> O : array{(page_menu.Sac, "Inventaire", action_menu.VersSac), (page_menu.Technologies, "Technos", action_menu.VersTechnologies), (page_menu.Fabrication, "Fabriquer", action_menu.VersFabrication), (page_menu.Construction, "Construire", action_menu.VersConstruction)}):
             B := button_regular{DefaultText := TexteLibre(O(1))}
             B.SetEnabled(if (O(0) = Page) then false else true)
             B.OnClick().Subscribe(clic{Menu := Self, Action := O(2), Id := ""}.Quand)
@@ -743,9 +766,9 @@ menu_joueur := class:
         S.SetEnabled(Apres)
         S.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.Suivant, Id := ""}.Quand)
         F := button_loud{DefaultText := TexteLibre("Fermer")}
+        # Échap ferme le menu.
+        set F.TriggeringInputAction = option{Back}
         F.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.Fermer, Id := ""}.Quand)
-        # La touche qui a ouvert le menu le referme.
-        set F.TriggeringInputAction = option{Commandes.IA_Inventaire}
         array:
             Poser(A, -590.0, 335.0, 340.0, 66.0, 3)
             Poser(S, -230.0, 335.0, 340.0, 66.0, 3)
