@@ -383,7 +383,7 @@ menu_joueur := class:
             Poser(TexteAligne(Couper(NomForge(Sac, Id, NomObjet(Id)), 20, 2), 16.0, NamedColors.White, text_justification.Left), -488.0, Y + 12.0, 172.0, 46.0, 4)
             # Un bouton plus étroit que 96 ne montre plus son texte.
             Poser(Retirer, -420.0, Y + 62.0, 100.0, 42.0, 6)
-        if (T := IconeDe[Id]):
+        if (T := Jeu.ImageDe[Id]):
             set Cases += array{Poser(Image(T, NamedColors.White), -580.0, Y + 14.0, 86.0, 86.0, 3)}
         else:
             Nom := NomObjet(Id)
@@ -413,7 +413,7 @@ menu_joueur := class:
             set Cases += array{Poser(TexteAligne("{Nombre}", 22.0, if (Plein?) then NamedColors.Gold else NamedColors.White, text_justification.Right), X + 6.0, Y + 54.0, 125.0, 30.0, 5)}
         if (Plein?):
             set Cases += array{Poser(TexteAligne("MAX", 13.0, NamedColors.Gold, text_justification.Right), X + 60.0, Y + 8.0, 69.0, 20.0, 5)}
-        if (T := IconeDe[Id]):
+        if (T := Jeu.ImageDe[Id]):
             set Cases += array{Poser(Image(T, NamedColors.White), X + 30.0, Y + 6.0, 78.0, 78.0, 3)}
         else:
             Nom := NomObjet(Id)

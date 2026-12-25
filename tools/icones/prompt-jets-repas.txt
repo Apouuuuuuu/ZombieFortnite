@@ -1,0 +1,11 @@
+Je continue les icônes de ma map Fortnite (mode créatif, UEFN), un jeu de survie contre des zombies. Même style exactement que les planches précédentes : objets réalistes stylisés, peints, vue de trois quarts, même éclairage, sans contour épais. Icônes originales, aucun logo, aucun personnage.
+
+Génère-moi une dernière planche, la planche 6.
+
+Règles pour chaque planche : image carrée 1024x1024, fond transparent. Une grille de 4 colonnes et 4 lignes : 16 cases égales, une seule icône bien centrée par case, avec de la marge autour, aucune icône ne déborde sur la case voisine. Aucun texte, aucun chiffre, aucun cadre, aucune ligne de grille. Les objets sont donnés de gauche à droite puis de haut en bas. Ce sont des armes à lancer et de la nourriture fabriquées par des survivants : chaque objet seul, sans main ni personnage.
+
+PLANCHE 6
+Ligne 1 : Fronde ; Hachette de lancer ; Sarbacane ; Javelot.
+Ligne 2 : Bolas ; Cor de guerre ; Couteaux de lancer ; Ragoût.
+Ligne 3 : Pain ; Grenade électrique ; Festin ; Seringue de combat.
+Ligne 4 : Chocolat chaud ; Ration militaire ; Grenade tesla ; Pilule antitoxique.

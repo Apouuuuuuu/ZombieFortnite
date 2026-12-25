@@ -54,6 +54,9 @@ def decouper(chemin, noms, sortie):
     return faits
 
 def verse(noms, chemin):
+    # Ce qui existe tel quel dans Fortnite garde l'image de Fortnite (fortnite.json) : pas d'image à nous pour lui.
+    deja = set(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fortnite.json'))))
+    noms = [n for n in noms if n not in deja]
     lignes = ['# Généré par tools/icones/decouper.py : l\'image de chaque objet, quand il en a une. Ne pas modifier à la main.', '',
               'using { /Verse.org/Assets }', '', 'IconeDe(Id:string)<transacts><decides>:texture =', '    Aucune:[]texture = array{}', '    case (Id):']
     lignes += ['        "%s" => Icones.T_%s' % (n, n) for n in noms] + ['        _ => Aucune[0]', '']
