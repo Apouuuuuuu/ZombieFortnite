@@ -73,7 +73,6 @@ zombie_comportement := class(npc_behavior):
             Entite := GetEntity[]
             Actions := Entite.GetComponent[npc_actions_component]
         then:
-            var Avant:vector3 = Position(Corps)
             loop:
                 Attente := BloqueJusqua - GetSimulationElapsedTime()
                 if (Attente > 0.0):
@@ -82,84 +81,157 @@ zombie_comportement := class(npc_behavior):
                 set Actions.MovementSpeedMultiplier = if (RalentiJusqua > GetSimulationElapsedTime()) then 0.5 else Vitesse
                 if (But := Etape?):
                     if (Distance(Position(Corps), But) > 260.0):
-                        race:
-                            Actions.NavigateTo(MakeNavigationTarget(But), ?MovementType := movement_types.Running, ?ReachRadius := 60.0, ?AllowPartialPath := true)
-                            Sleep(4.0)
+                        Bute := Marcher(Corps, Actions, MakeNavigationTarget(But), 60.0, 6.0)
+                        if (Bute?):
+                            SeDegager(Corps, Actions, But)
                     Sleep(0.4)
                 else if (FuiteJusqua > GetSimulationElapsedTime()):
                     Ici := Position(Corps)
                     Loin := Ici + (Ici - FuiteDepuis).MakeUnitVector() * 2500.0
-                    race:
-                        Actions.NavigateTo(MakeNavigationTarget(vector3{Left := Loin.Left, Up := Ici.Up, Forward := Loin.Forward}), ?MovementType := movement_types.Running, ?AllowPartialPath := true)
-                        Sleep(2.0)
+                    Marcher(Corps, Actions, MakeNavigationTarget(vector3{Left := Loin.Left, Up := Ici.Up, Forward := Loin.Forward}), 100.0, 2.0)
                     Sleep(0.1)
                 else if (Bruit := Appat?, AppatJusqua > GetSimulationElapsedTime(), Distance(Position(Corps), Bruit) > 260.0, not JoueurColle[Corps]):
-                    set Avant = Position(Corps)
-                    race:
-                        Actions.NavigateTo(MakeNavigationTarget(Bruit), ?MovementType := movement_types.Running, ?ReachRadius := 150.0, ?AllowPartialPath := true)
-                        BloqueEvent.Await()
-                        Sleep(1.2)
-                    if (Distance(Position(Corps), Avant) < 70.0, BloqueJusqua < GetSimulationElapsedTime(), J := Jeu?, P := J.Base().PieceProche[Position(Corps)]):
-                        J.Base().Abimer(P, Casse)
-                        Sleep(1.2)
+                    Bute := Marcher(Corps, Actions, MakeNavigationTarget(Bruit), 150.0, 4.0)
+                    if (Bute?, BloqueJusqua < GetSimulationElapsedTime()):
+                        Tape := TaperDevant(Corps)
+                        if (not Tape?):
+                            SeDegager(Corps, Actions, Bruit)
                     Sleep(0.1)
                 else if (Cible := PlusProche[Corps]):
                     if (Fuyard?):
                         Fuir(Position(Cible(1)), 3.0)
-                    set Avant = Position(Corps)
                     Fache := if (FacheJusqua > GetSimulationElapsedTime()) then true else false
                     # Les agressifs courent plus vite et crient pour appeler les autres.
                     if (RalentiJusqua < GetSimulationElapsedTime()):
-                        set Actions.MovementSpeedMultiplier = Min(2.0, Vitesse * (0.8 + 0.22 * Min(2.6, Rage)) * (if (Fache?) then 1.15 else 1.0))
+                        set Actions.MovementSpeedMultiplier = Min(2.0, Vitesse * (0.85 + 0.22 * Min(2.6, Rage)) * (if (Fache?) then 1.15 else 1.0))
                     if (Rage >= 1.4, GetSimulationElapsedTime() - DernierCri > 25.0, J := Jeu?):
                         set DernierCri = GetSimulationElapsedTime()
                         J.Univers().Appeler(Position(Corps), 1500.0 + 600.0 * Rage, 10.0)
-                    # Les mous hésitent.
-                    if (Rage < 0.7, not Fache?, GetRandomInt(1, 5) = 1):
-                        Actions.StopNavigation()
-                        Sleep(1.8)
-                    race:
-                        BloqueEvent.Await()
-                        block:
-                            Actions.NavigateTo(MakeNavigationTarget(Cible(0)), ?MovementType := movement_types.Running, ?ReachRadius := 90.0, ?AllowPartialPath := true)
-                            # Si le chemin est bloqué, on évite de recommencer sans pause.
-                            Sleep(0.2)
-                        Sleep(1.0)
-                    if (not Fuyard?, BloqueJusqua < GetSimulationElapsedTime(), Distance(Position(Corps), Position(Cible(1))) <= Portee, Cible(1).IsActive[]):
+                    # Il suit le joueur sans s'arrêter : le but bouge avec lui, le chemin n'est pas refait à chaque seconde.
+                    var Coince:logic = false
+                    if (Distance(Position(Corps), Position(Cible(1))) > Portee):
+                        set Coince = Marcher(Corps, Actions, MakeNavigationTarget(Cible(0)), 90.0, 6.0, ?Proie := option{Cible(1)})
+                    Ecart := Distance(Position(Corps), Position(Cible(1)))
+                    if (Fuyard? or BloqueJusqua > GetSimulationElapsedTime()):
+                        Sleep(0.05)
+                    else if (Ecart <= Portee, Cible(1).IsActive[]):
+                        set Echecs = 0
                         Trop := if (J := Jeu?) then J.Univers().TropFort(Cible(0), Danger) else 0
                         # Le geste d'abord : le bras part, puis le coup porte.
                         if (J := Jeu?, J.AnimsCoup.Length > 0):
                             Geste(Corps)
                             Sleep(0.25)
-                        # En nommant l'auteur du coup, le jeu montre au joueur d'où il vient.
-                        Cible(1).Damage(damage_args{Instigator := option{Corps}, Source := option{Corps}, Amount := Degats * (1.0 + 0.06 * Trop)})
-                        if (J := Jeu?):
-                            J.Mordu(Cible(0))
-                            J.Univers().ToucheParZombie(Cible(0), Cible(1), Effet)
-                        # Un mou frappe toutes les 1,7 s, un enragé presque deux fois par seconde.
-                        Sleep(Max(0.6, 1.9 - 0.5 * Rage))
-                    # Il n'avance plus : il frappe le mur ou la barricade devant lui.
-                    else if (Distance(Position(Corps), Avant) < 70.0, BloqueJusqua < GetSimulationElapsedTime(), J := Jeu?, P := J.Base().PieceProche[Position(Corps)]):
-                        Geste(Corps)
-                        J.Base().Abimer(P, Casse)
-                        Sleep(1.2)
-                    # Rien ne le bloque et il n'avance plus : le joueur est sur un rebord ou un socle. Il l'atteint quand même, de justesse.
-                    else if (not Fuyard?, Distance(Position(Corps), Avant) < 70.0, BloqueJusqua < GetSimulationElapsedTime(), Distance(Position(Corps), Position(Cible(1))) <= Portee + 130.0, Cible(1).IsActive[], not Tranquille[Cible(1), 9999.0]):
-                        Cible(1).Damage(damage_args{Instigator := option{Corps}, Source := option{Corps}, Amount := Degats})
-                        if (J := Jeu?):
-                            J.Mordu(Cible(0))
-                        Sleep(Max(0.8, 2.1 - 0.5 * Rage))
+                        # Le temps du geste, le joueur a pu reculer : le coup passe à côté.
+                        if (Distance(Position(Corps), Position(Cible(1))) <= Portee + 60.0):
+                            # En nommant l'auteur du coup, le jeu montre au joueur d'où il vient.
+                            Cible(1).Damage(damage_args{Instigator := option{Corps}, Source := option{Corps}, Amount := Degats * (1.0 + 0.06 * Trop)})
+                            if (J := Jeu?):
+                                J.Mordu(Cible(0))
+                                J.Univers().ToucheParZombie(Cible(0), Cible(1), Effet)
+                        # Un mou frappe toutes les 1,6 s, un enragé presque deux fois par seconde.
+                        Sleep(Max(0.55, 1.8 - 0.5 * Rage))
+                    else if (Coince?):
+                        # Un mur de la base lui barre la route : il le casse. Sinon il se dégage.
+                        Tape := TaperDevant(Corps)
+                        if (Tape?):
+                            set Echecs = 0
+                        # Le joueur est juste au-dessus, sur un rebord ou un toit : il l'atteint de justesse.
+                        else if (Ecart <= Portee + 150.0, Cible(1).IsActive[], not Tranquille[Cible(1), 9999.0]):
+                            Geste(Corps)
+                            Cible(1).Damage(damage_args{Instigator := option{Corps}, Source := option{Corps}, Amount := Degats})
+                            if (J := Jeu?):
+                                J.Mordu(Cible(0))
+                            Sleep(Max(0.8, 2.0 - 0.5 * Rage))
+                        else:
+                            SeDegager(Corps, Actions, Position(Cible(1)))
                 else if (Guet?):
                     Actions.StopNavigation()
                     Sleep(0.5)
                 else:
+                    Roder(Corps, Actions)
+
+    # Combien de fois de suite il s'est retrouvé coincé.
+    var Echecs:int = 0
+
+    # Marche vers un but, et rend vrai s'il est resté coincé. Il s'arrête quand il arrive, quand la durée est passée,
+    # quand on le bloque, ou dès qu'il n'avance plus.
+    Marcher(Corps:fort_character, Actions:npc_actions_component, But:navigation_target, Pres:float, Duree:float, ?Proie:?fort_character = false, ?Allure:movement_type = movement_types.Running)<suspends>:logic =
+        var Coince:logic = false
+        race:
+            BloqueEvent.Await()
+            block:
+                Actions.NavigateTo(But, ?MovementType := Allure, ?ReachRadius := Pres, ?AllowPartialPath := true)
+                # Le chemin s'arrête là : le but est peut-être hors d'atteinte. On laisse le compteur ci-dessous en juger.
+                Sleep(Duree)
+            block:
+                Debut := GetSimulationElapsedTime()
+                var Avant:vector3 = Position(Corps)
+                var Sur_place:float = 0.0
+                loop:
+                    Sleep(0.25)
                     Ici := Position(Corps)
-                    Ailleurs := Ici + vector3{Left := GetRandomFloat(-600.0, 600.0), Up := 0.0, Forward := GetRandomFloat(-600.0, 600.0)}
-                    race:
-                        Actions.NavigateTo(MakeNavigationTarget(Ailleurs), ?MovementType := movement_types.Walking, ?AllowPartialPath := true)
-                        BloqueEvent.Await()
-                        Sleep(3.0)
-                    Sleep(1.0)
+                    if (P := Proie?, Distance(Ici, Position(P)) <= Portee) then break
+                    if (GetSimulationElapsedTime() - Debut > Duree) then break
+                    # Moins de 20 cm en un quart de seconde : il pousse contre quelque chose.
+                    if (Distance(Ici, Avant) < 20.0) then set Sur_place += 0.25 else set Sur_place = 0.0
+                    set Avant = Ici
+                    if (Sur_place >= 1.0):
+                        set Coince = true
+                        break
+        Coince
+
+    # Il frappe le morceau de base le plus proche. Rend faux s'il n'y en a pas.
+    TaperDevant(Corps:fort_character)<suspends>:logic =
+        if (J := Jeu?, P := J.Base().PieceProche[Position(Corps)]):
+            Geste(Corps)
+            Sleep(0.25)
+            J.Base().Abimer(P, Casse)
+            Sleep(0.9)
+            true
+        else:
+            false
+
+    # Coincé contre un décor. D'abord un pas de côté ; puis il saute par-dessus ; enfin, si personne ne le regarde de près,
+    # il repart d'un autre endroit. Un zombie qui pousse un arbre ne fait peur à personne.
+    SeDegager(Corps:fort_character, Actions:npc_actions_component, But:vector3)<suspends>:void =
+        set Echecs += 1
+        Ici := Position(Corps)
+        Plat := vector3{Left := But.Left - Ici.Left, Up := 0.0, Forward := But.Forward - Ici.Forward}
+        Long := Max(1.0, Sqrt(Plat.Left * Plat.Left + Plat.Forward * Plat.Forward))
+        Vers := vector3{Left := Plat.Left / Long, Up := 0.0, Forward := Plat.Forward / Long}
+        Sens := if (GetRandomInt(0, 1) = 0) then 1.0 else -1.0
+        Cote := vector3{Left := Vers.Forward * Sens, Up := 0.0, Forward := -Vers.Left * Sens}
+        if (Echecs >= 4, J := Jeu?, J.Univers().LoinDeTous(Ici) > 1300.0):
+            Regard := (But - Ici).MakeUnitVector()
+            if (Corps.TeleportTo[J.EndroitPourZombie(But, Regard), Corps.GetGlobalViewTransform().Rotation]) {}
+            set Echecs = 0
+            Sleep(0.3)
+        else if (Mod[Echecs, 2] = 0):
+            # Un bond par-dessus la clôture, le muret ou la voiture.
+            Corps.SetLinearVelocity(Vers * 520.0 + vector3{Left := 0.0, Up := 780.0, Forward := 0.0})
+            Sleep(0.9)
+        else:
+            Marcher(Corps, Actions, MakeNavigationTarget(Ici + Cote * 450.0 + Vers * 120.0), 60.0, 1.6)
+
+    # Personne en vue : il traîne, en se rapprochant peu à peu du joueur le plus proche.
+    Roder(Corps:fort_character, Actions:npc_actions_component)<suspends>:void =
+        Ici := Position(Corps)
+        var Vers:vector3 = vector3{Left := 0.0, Up := 0.0, Forward := 0.0}
+        if (Espace := Corps.GetPlayspaceDuZombie[]):
+            var Mini:float = 12000.0
+            for (Joueur : Espace.GetPlayers(), Perso := Joueur.GetFortCharacter[], Perso.IsActive[], not Tranquille[Perso, 9999.0]):
+                Lui := Position(Perso)
+                Ecart := Distance(Ici, Lui)
+                if (Ecart < Mini):
+                    set Mini = Ecart
+                    set Vers = (Lui - Ici) * (700.0 / Max(1.0, Ecart))
+        Ailleurs := Ici + Vers + vector3{Left := GetRandomFloat(-800.0, 800.0), Up := 0.0, Forward := GetRandomFloat(-800.0, 800.0)}
+        Bute := Marcher(Corps, Actions, MakeNavigationTarget(vector3{Left := Ailleurs.Left, Up := Ici.Up, Forward := Ailleurs.Forward}), 100.0, 5.0, ?Allure := movement_types.Walking)
+        if (Bute?):
+            SeDegager(Corps, Actions, Ailleurs)
+        else:
+            set Echecs = 0
+        Sleep(GetRandomFloat(0.2, 1.2))
 
     # Le milieu du corps. La vue d'un joueur est sa caméra, 3 m derrière lui : avec elle, un zombie en face ne touchait jamais.
     Position(Corps:fort_character)<transacts>:vector3 = PositionCorps(Corps)

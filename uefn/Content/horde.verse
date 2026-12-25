@@ -164,27 +164,18 @@ horde_vivante := class:
             PoserRepaire(I, R)
 
     PoserDisque(Rang:int, D:endroit):void =
-        Objet := entity{}
-        Interaction := basic_interactable_component{Entity := Objet}
-        set Interaction.CanInteractMessage = TexteLibre("Lire le disque dur")
-        Forme := Modeles.SM_r_cle_usb{Entity := Objet}
-        SansCollision(Forme)
-        set Forme.Queryable = true
-        Objet.AddComponents(array{Forme})
-        Objet.AddComponents(array{Interaction})
-        Jeu.AjouterAuMonde(Objet)
-        Objet.SetGlobalTransform(transform{Translation := PositionDe(D) + vector3{Left := 0.0, Up := 12.0, Forward := 0.0}, Scale := vector3{Left := 2.6, Up := 2.6, Forward := 2.6}})
-        Interaction.SucceededEvent.Subscribe(disque_lu{Vivante := Self, Rang := Rang}.Quand)
+        Prise := Jeu.Magasin().Poignee("x_usb", PositionDe(D), 0.0, 1.0, "Écouter la radio : un point de technologie")
+        Prise(1).SucceededEvent.Subscribe(disque_lu{Vivante := Self, Rang := Rang}.Quand)
 
     LireDisque(Joueur:player, Rang:int):void =
         Cle := "disque_{Rang}"
         Sac := LireSauvegarde(Joueur)
         if (Connait[Sac, Cle]):
-            Jeu.Dire(Joueur, TexteLibre("Tu as déjà lu ce disque dur"), 2.0)
+            Jeu.Dire(Joueur, TexteLibre("Tu as déjà écouté cette radio"), 2.0)
         else:
             Gain := 1 + (if (M := Mod[Rang, 3]) then M else 0)
             if (EcrireSauvegarde[Joueur, AvecPoints(AvecTechno(Sac, Cle), Gain, 0)]) {}
-            Jeu.Dire(Joueur, TexteLibre("Disque dur : {Gain} point(s) de technologie"), 4.0)
+            Jeu.Dire(Joueur, TexteLibre("Message radio : {Gain} point(s) de technologie"), 4.0)
             Jeu.SonRare.Play(Joueur)
             Jeu.GagnerXp(Joueur, 60)
 
@@ -207,14 +198,8 @@ horde_vivante := class:
         (Faits.Length, Tous.Length)
 
     PoserRepaire(Rang:int, R:endroit):void =
-        Objet := entity{}
-        Interaction := basic_interactable_component{Entity := Objet}
-        set Interaction.CanInteractMessage = TexteLibre("Vider le repaire")
-        Objet.AddComponents(array{Modeles.SM_nid{Entity := Objet}})
-        Objet.AddComponents(array{Interaction})
-        Jeu.AjouterAuMonde(Objet)
-        Objet.SetGlobalTransform(transform{Translation := PositionDe(R), Scale := vector3{Left := 0.55, Up := 0.55, Forward := 0.55}})
-        Interaction.SucceededEvent.Subscribe(repaire_touche{Vivante := Self, Rang := Rang, Lieu := R}.Quand)
+        Prise := Jeu.Magasin().Poignee("x_nid", PositionDe(R), 0.0, 0.6, "Vider le repaire")
+        Prise(1).SucceededEvent.Subscribe(repaire_touche{Vivante := Self, Rang := Rang, Lieu := R}.Quand)
 
     Attaquer(Joueur:player, Rang:int, R:endroit):void =
         if (RepaireEnCours? or Jeu.Univers().BossEnCours?):

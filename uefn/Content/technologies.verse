@@ -25,15 +25,15 @@ Ages:[int]string = map{1 => "Âge de pierre", 10 => "Âge du fer", 23 => "Âge d
 
 ToutesTechnos:[]techno = array:
     techno{Niveau := 1, Points := 1, Id := "etabli", Nom := "Établi", Station := "", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 5}}}
+    techno{Niveau := 1, Points := 1, Id := "porte_en_bois", Nom := "Porte en bois", Station := "", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 10}}}
     techno{Niveau := 1, Points := 1, Id := "batte", Nom := "Marteau en bois", Station := "", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 5}}}
-    techno{Niveau := 1, Points := 1, Id := "hache_en_pierre", Nom := "Pioche de combat I", Station := "", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 5}, ingredient{Id := "pierre", Nombre := 5}}}
     techno{Niveau := 1, Points := 1, Id := "pioche_en_pierre", Nom := "Pioche de récolte I", Station := "", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 5}, ingredient{Id := "pierre", Nombre := 5}}}
-    techno{Niveau := 1, Points := 1, Id := "torche", Nom := "Torche", Station := "", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 2}, ingredient{Id := "pierre", Nombre := 2}}}
+    techno{Niveau := 1, Points := 1, Id := "construction_en_bois", Nom := "Construction en bois", Station := "", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 3}}}
     techno{Niveau := 2, Points := 1, Id := "etabli_de_reparation", Nom := "Établi de réparation", Station := "", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 10}, ingredient{Id := "pierre", Nombre := 10}}}
     techno{Niveau := 2, Points := 1, Id := "feu_de_camp", Nom := "Feu de camp", Station := "", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 10}}}
     techno{Niveau := 2, Points := 1, Id := "couteau_en_silex", Nom := "Épée en silex", Station := "", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 2}, ingredient{Id := "pierre", Nombre := 4}, ingredient{Id := "fibre", Nombre := 2}}}
     techno{Niveau := 2, Points := 1, Id := "fronde", Nom := "Briques à lancer", Station := "", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "pierre", Nombre := 8}, ingredient{Id := "fibre", Nombre := 2}}}
-    techno{Niveau := 2, Points := 2, Id := "construction_en_bois", Nom := "Construction en bois", Station := "", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 3}}}
+    techno{Niveau := 2, Points := 1, Id := "torche", Nom := "Torche", Station := "", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 2}, ingredient{Id := "pierre", Nombre := 2}}}
     techno{Niveau := 3, Points := 1, Id := "coffre_en_bois", Nom := "Coffre en bois", Station := "", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 15}, ingredient{Id := "pierre", Nombre := 5}}}
     techno{Niveau := 3, Points := 2, Id := "lance_en_pierre", Nom := "Épée en pierre", Station := "etabli", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 18}, ingredient{Id := "pierre", Nombre := 6}}}
     techno{Niveau := 3, Points := 1, Id := "arc", Nom := "Arc de fortune", Station := "etabli", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 30}, ingredient{Id := "fibre", Nombre := 15}, ingredient{Id := "pierre", Nombre := 5}}}
@@ -45,9 +45,9 @@ ToutesTechnos:[]techno = array:
     techno{Niveau := 4, Points := 1, Id := "corde", Nom := "Corde", Station := "etabli", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "fibre", Nombre := 5}}}
     techno{Niveau := 4, Points := 2, Id := "recuperation", Nom := "Tenue récupération", Station := "etabli", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "tissu", Nombre := 5}, ingredient{Id := "fibre", Nombre := 16}, ingredient{Id := "cuir", Nombre := 1}}}
     techno{Niveau := 5, Points := 2, Id := "potager", Nom := "Potager", Station := "", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 10}, ingredient{Id := "pierre", Nombre := 10}, ingredient{Id := "graine", Nombre := 3}}}
-    techno{Niveau := 5, Points := 1, Id := "porte_en_bois", Nom := "Porte en bois", Station := "", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 10}}}
     techno{Niveau := 5, Points := 1, Id := "massue_en_os", Nom := "Marteau en os", Station := "etabli", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 10}, ingredient{Id := "os", Nombre := 6}}}
     techno{Niveau := 5, Points := 1, Id := "hachette_de_lancer", Nom := "Morceau de charbon", Station := "etabli", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "pierre", Nombre := 6}, ingredient{Id := "bois", Nombre := 3}}}
+    techno{Niveau := 5, Points := 1, Id := "hache_en_pierre", Nom := "Pioche de combat I", Station := "", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 5}, ingredient{Id := "pierre", Nombre := 5}}}
     techno{Niveau := 5, Points := 2, Id := "bouclier_de_cuir", Nom := "Bouclier de cuir", Station := "etabli", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "cuir", Nombre := 10}, ingredient{Id := "fibre", Nombre := 10}, ingredient{Id := "os", Nombre := 5}}}
     techno{Niveau := 5, Points := 1, Id := "boomerang", Nom := "Boomerang", Station := "etabli", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 10}, ingredient{Id := "os", Nombre := 4}}, Special := true}
     techno{Niveau := 6, Points := 1, Id := "torche_murale", Nom := "Torche murale", Station := "etabli", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 5}, ingredient{Id := "pierre", Nombre := 2}}}
@@ -501,15 +501,15 @@ NomsObjets:[string]string = map:
     "alliage_militaire" => "Alliage militaire"
     "cristal_toxique" => "Cristal toxique"
     "etabli" => "Établi"
+    "porte_en_bois" => "Porte en bois"
     "batte" => "Marteau en bois"
-    "hache_en_pierre" => "Pioche de combat I"
     "pioche_en_pierre" => "Pioche de récolte I"
-    "torche" => "Torche"
+    "construction_en_bois" => "Construction en bois"
     "etabli_de_reparation" => "Établi de réparation"
     "feu_de_camp" => "Feu de camp"
     "couteau_en_silex" => "Épée en silex"
     "fronde" => "Briques à lancer"
-    "construction_en_bois" => "Construction en bois"
+    "torche" => "Torche"
     "coffre_en_bois" => "Coffre en bois"
     "lance_en_pierre" => "Épée en pierre"
     "arc" => "Arc de fortune"
@@ -521,9 +521,9 @@ NomsObjets:[string]string = map:
     "corde" => "Corde"
     "recuperation" => "Tenue récupération"
     "potager" => "Potager"
-    "porte_en_bois" => "Porte en bois"
     "massue_en_os" => "Marteau en os"
     "hachette_de_lancer" => "Morceau de charbon"
+    "hache_en_pierre" => "Pioche de combat I"
     "bouclier_de_cuir" => "Bouclier de cuir"
     "boomerang" => "Boomerang"
     "torche_murale" => "Torche murale"
@@ -968,15 +968,15 @@ NomsObjets:[string]string = map:
 # Rang de chaque technologie dans la liste, pour la retrouver sans tout parcourir.
 RangTechno:[string]int = map:
     "etabli" => 0
-    "batte" => 1
-    "hache_en_pierre" => 2
+    "porte_en_bois" => 1
+    "batte" => 2
     "pioche_en_pierre" => 3
-    "torche" => 4
+    "construction_en_bois" => 4
     "etabli_de_reparation" => 5
     "feu_de_camp" => 6
     "couteau_en_silex" => 7
     "fronde" => 8
-    "construction_en_bois" => 9
+    "torche" => 9
     "coffre_en_bois" => 10
     "lance_en_pierre" => 11
     "arc" => 12
@@ -988,9 +988,9 @@ RangTechno:[string]int = map:
     "corde" => 18
     "recuperation" => 19
     "potager" => 20
-    "porte_en_bois" => 21
-    "massue_en_os" => 22
-    "hachette_de_lancer" => 23
+    "massue_en_os" => 21
+    "hachette_de_lancer" => 22
+    "hache_en_pierre" => 23
     "bouclier_de_cuir" => 24
     "boomerang" => 25
     "torche_murale" => 26

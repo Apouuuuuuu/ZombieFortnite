@@ -2,6 +2,7 @@
 
 using { /Fortnite.com/AI }
 using { /Fortnite.com/Characters }
+using { /Fortnite.com/Devices }
 using { /Fortnite.com/Game }
 using { /Verse.org/Random }
 using { /Verse.org/SceneGraph }
@@ -21,7 +22,7 @@ etat_joueur := class:
     # Dernier endroit où il a été vu, pour le défibrillateur.
     var Ici:vector3 = vector3{Left := 0.0, Up := 200.0, Forward := 0.0}
     var Lampe:?entity = false
-    var Drone:?entity = false
+    var Drone:?objet_fortnite = false
 
 combat := class:
     Jeu:jeu_zombie_device
@@ -78,14 +79,7 @@ combat := class:
 
     # Les zombies touchés autour d'un point.
     Exploser(Centre:vector3, Rayon:float, Degats:float, Bloque:float, Effet:string, Auteur:?player):void =
-        Boum := entity{}
-        Forme := Modeles.SM_explosion{Entity := Boum}
-        SansCollision(Forme)
-        Boum.AddComponents(array{Forme})
-        Jeu.AjouterAuMonde(Boum)
-        Taille := Rayon / 160.0
-        Boum.SetGlobalTransform(transform{Translation := Centre, Scale := vector3{Left := Taille, Up := Taille, Forward := Taille}})
-        spawn { Disparaitre(Boum, 0.22) }
+        Eclater(Centre, if (Effet = "electrique") then 4 else if (Rayon > 550.0) then 3 else Tourner3())
         Avant := Jeu.Cause
         set Jeu.Cause = "explosion"
         for (Zombie : Jeu.Horde, Corps := Zombie.GetFortCharacter[], Corps.IsActive[]):
@@ -101,15 +95,34 @@ combat := class:
         Sleep(Secondes)
         Objet.RemoveFromParent()
 
+    # Un éclat de Fortnite à cet endroit : 0 à 2 explosion moyenne, 3 grande, 4 électrique, 5 poussière.
+    Eclater(Ici:vector3, Rang:int):void =
+        if (V := Jeu.EffetsVisuels[Rang]):
+            DeplacerAppareil(V, Ici.Forward, Ici.Left, Ici.Up, 0.0)
+            V.Enable()
+            V.Restart()
+
+    # Trois appareils se relaient, pour que deux explosions à la suite se voient toutes les deux.
+    var Relais:int = 0
+    Tourner3():int =
+        if (N := Mod[Relais + 1, 3]):
+            set Relais = N
+        Relais
+
+    # Le feu ou la fumée qui reste au sol. Rend l'appareil, à éteindre ensuite.
+    Allumer(Ici:vector3, Effet:string):?vfx_spawner_device =
+        Rang := if (Effet = "feu") then 6 else if (Relais = 1) then 7 else 8
+        Tourner3()
+        if (V := Jeu.EffetsVisuels[Rang]):
+            DeplacerAppareil(V, Ici.Forward, Ici.Left, Ici.Up, 0.0)
+            V.Enable()
+            option{V}
+        else:
+            false
+
     # Une flaque de feu, un nuage toxique, de la fumée ou un leurre qui sonne.
     Nuage(Centre:vector3, Rayon:float, Secondes:float, Effet:string, Force:float, Auteur:?player)<suspends>:void =
-        Objet := entity{}
-        Forme := FormeNuage(Objet, Effet)
-        SansCollision(Forme)
-        Objet.AddComponents(array{Forme})
-        Jeu.AjouterAuMonde(Objet)
-        R := Max(0.8, Rayon / 55.0)
-        Objet.SetGlobalTransform(transform{Translation := Centre, Scale := if (Effet = "fumee" or Effet = "toxique") then vector3{Left := R, Up := R * 0.6, Forward := R} else vector3{Left := R, Up := 0.35, Forward := R}})
+        Vu := Allumer(Centre, Effet)
         var Reste:float = Secondes
         loop:
             if (Reste <= 0.0) then break
@@ -127,13 +140,8 @@ combat := class:
                             Jeu.Bloquer(Zombie, 0.6)
             Sleep(1.0)
             set Reste -= 1.0
-        Objet.RemoveFromParent()
-
-    FormeNuage(E:entity, Effet:string):mesh_component =
-        case (Effet):
-            "feu" => Modeles.SM_explosion{Entity := E}
-            "leurre" => Modeles.SM_p_energie{Entity := E}
-            _ => Modeles.SM_dome{Entity := E}
+        if (V := Vu?):
+            V.Disable()
 
     # ---------- Traits de tir ----------
 
@@ -348,14 +356,9 @@ combat := class:
     DroneTire(Joueur:player, E:etat_joueur, Ici:vector3):void =
         Place := Ici + vector3{Left := 70.0, Up := 110.0, Forward := 70.0}
         if (Drone := E.Drone?):
-            Drone.SetGlobalTransform(transform{Translation := Place, Scale := vector3{Left := 0.5, Up := 0.5, Forward := 0.5}})
+            Jeu.Magasin().Deplacer(Drone, Place, 0.0, 0.5)
         else:
-            Nouveau := entity{}
-            Forme := Modeles.SM_robot_de_reparation{Entity := Nouveau}
-            SansCollision(Forme)
-            Nouveau.AddComponents(array{Forme})
-            Jeu.AjouterAuMonde(Nouveau)
-            set E.Drone = option{Nouveau}
+            set E.Drone = Jeu.Magasin().Sortir("drone_de_surveillance", Place, 0.0, 0.5)
         if (Cible := PlusProcheZombie[Place, 3000.0]):
             Trait(Place, Cible(1), "tir_energie")
             Jeu.Blesser(Cible(0), 90.0, option{Joueur})

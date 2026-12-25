@@ -16,21 +16,21 @@ mission := struct<computes>:
 
 LesMissions:[]mission = array:
     # ----- Banlieue : apprendre à ramasser, bâtir et tenir -----
-    mission{Genre := "ramasser", Cible := "bois", Nombre := 10, Texte := "Ramasse 10 bois : marche sur les objets qui brillent", Xp := 20, Pieces := 5}
-    mission{Genre := "ramasser", Cible := "pierre", Nombre := 10, Texte := "Ramasse 10 pierres (lueur blanche, près des rochers)", Xp := 20, Pieces := 5}
-    mission{Genre := "techno", Cible := "etabli", Nombre := 1, Texte := "Ouvre le menu (2 appuis rapides sur s'accroupir) et débloque l'Établi", Xp := 25, Pieces := 5}
-    mission{Genre := "piece", Cible := "etabli", Nombre := 1, Texte := "Pose l'Établi dans ta base : menu, page Bâtir", Xp := 30, Pieces := 10}
-    mission{Genre := "avoir", Cible := "batte", Nombre := 1, Texte := "Débloque le Marteau en bois et fabrique-le : menu, page Craft", Xp := 30, Pieces := 10}
+    mission{Genre := "ramasser", Cible := "bois", Nombre := 10, Texte := "Récolte 10 bois : tape un arbre ou une palette avec ta pioche", Xp := 20, Pieces := 5}
+    mission{Genre := "ramasser", Cible := "pierre", Nombre := 10, Texte := "Récolte 10 pierres : tape un rocher avec ta pioche", Xp := 20, Pieces := 5}
+    mission{Genre := "techno", Cible := "etabli", Nombre := 1, Texte := "Ouvre l'inventaire, va dans Technologies et débloque l'Établi", Xp := 25, Pieces := 5}
+    mission{Genre := "piece", Cible := "etabli", Nombre := 1, Texte := "Pose l'Établi dans ta base : menu, page Construire", Xp := 30, Pieces := 10}
+    mission{Genre := "avoir", Cible := "batte", Nombre := 1, Texte := "Débloque le Marteau en bois et fabrique-le : menu, page Fabriquer", Xp := 30, Pieces := 10}
     mission{Genre := "tuer", Cible := "", Nombre := 3, Texte := "Élimine 3 zombies", Xp := 40, Pieces := 15}
-    mission{Genre := "techno", Cible := "construction_en_bois", Nombre := 1, Texte := "Débloque la Construction en bois (niveau 2)", Xp := 30, Pieces := 10}
-    mission{Genre := "piece", Cible := "mur_bois", Nombre := 4, Texte := "Pose 4 murs en bois autour de ton établi", Xp := 40, Pieces := 15}
+    mission{Genre := "techno", Cible := "construction_en_bois", Nombre := 1, Texte := "Débloque la Construction en bois : murs, portes, sols, escaliers", Xp := 30, Pieces := 10}
+    mission{Genre := "piece", Cible := "mur_bois", Nombre := 4, Texte := "Appuie sur ta touche « construire » et pose 4 murs en bois", Xp := 40, Pieces := 15}
     mission{Genre := "piece", Cible := "feu_de_camp", Nombre := 1, Texte := "Construis un Feu de camp : il éclaire la nuit et sert à cuisiner", Xp := 40, Pieces := 15}
     mission{Genre := "nuits", Cible := "", Nombre := 1, Texte := "Survis à ta première nuit", Xp := 60, Pieces := 25}
     mission{Genre := "piece", Cible := "coffre_en_bois", Nombre := 1, Texte := "Construis un Coffre en bois : ton sac passe de 200 à 400", Xp := 45, Pieces := 15}
     mission{Genre := "piece", Cible := "lit", Nombre := 1, Texte := "Construis un Lit : tu réapparaîtras dans ta base", Xp := 45, Pieces := 15}
     mission{Genre := "avoir", Cible := "arc", Nombre := 1, Texte := "Fabrique un Arc de fortune pour tuer de loin", Xp := 50, Pieces := 20}
     mission{Genre := "commerce", Cible := "", Nombre := 1, Texte := "Un marchand s'installe chaque jour devant la base : achète ou vends-lui quelque chose", Xp := 50, Pieces := 30}
-    mission{Genre := "coffres", Cible := "", Nombre := 2, Texte := "Ouvre 2 coffres (suis la boussole)", Xp := 60, Pieces := 25}
+    mission{Genre := "coffres", Cible := "", Nombre := 2, Texte := "Ouvre 2 coffres dorés (suis la boussole)", Xp := 60, Pieces := 25}
     mission{Genre := "repaires", Cible := "", Nombre := 1, Texte := "Vide un repaire de zombies : trois vagues à tenir", Xp := 80, Pieces := 40}
     mission{Genre := "plan", Cible := "baliste_geante", Nombre := 1, Texte := "Trouve le plan de la Baliste géante", Xp := 80, Pieces := 40}
     mission{Genre := "invention", Cible := "baliste_geante", Nombre := 1, Texte := "Construis la Baliste géante : sans elle, le Livreur se soigne", Xp := 100, Pieces := 50}
@@ -141,7 +141,6 @@ carnet := class:
         Sac := LireSauvegarde(Joueur)
         if (M := LesMissions[Sac.Mission], M.Genre = "ramasser", M.Cible = Id):
             if (EcrireSauvegarde[Joueur, AvecMission(Sac, Sac.Mission, Sac.MissionCompte + Nombre)]) {}
-        Jeu.Defis().Compter(Joueur, "ramasser", Nombre)
 
     # Un zombie tué, un coffre ouvert, un achat : ce qui se compte.
     Compter(Joueur:player, Genre:string):void =
@@ -149,7 +148,6 @@ carnet := class:
         if (M := LesMissions[Sac.Mission], M.Genre = Genre):
             if (EcrireSauvegarde[Joueur, AvecMission(Sac, Sac.Mission, Sac.MissionCompte + 1)]) {}
             Jeu.Rafraichir(Joueur)
-        Jeu.Defis().Compter(Joueur, Genre, 1)
 
     # La ligne affichée en haut de l'écran.
     Ligne(Joueur:player)<transacts>:string =
@@ -171,7 +169,6 @@ carnet := class:
         var Ou:?vector3 = false
         if (M := LesMissions[Sac.Mission]):
             case (M.Genre):
-                "ramasser" => set Ou = PlusPres(Ici, for (O : Jeu.Univers().ParTerre, O.Id = M.Cible, O.Objet.GetParent[]) do O.Ici)
                 "zone" =>
                     for (R : Regions, R.Id = M.Cible):
                         set Ou = option{vector3{Left := -R.Y * 100.0, Up := 0.0, Forward := R.X * 100.0}}
@@ -182,7 +179,7 @@ carnet := class:
                     for (N : NidsDeBoss, N.Id = M.Cible):
                         set Ou = option{vector3{Left := -N.Y, Up := N.Z, Forward := N.X}}
                 "repaires" => set Ou = PlusPres(Ici, for (I -> R : RepairesDuMonde, not Connait[Sac, "repaire_{I}"]) do PositionDe(R))
-                "coffres" => set Ou = PlusPres(Ici, for (I -> C : CoffresDuMonde, not Jeu.Univers().CoffresOuverts[I]?) do PositionDe(C))
+                "coffres" => set Ou = PlusPres(Ici, for (I -> C : CoffresDuMonde, C.Zone = "coffre", not Jeu.Univers().CoffresOuverts[I]?) do PositionDe(C))
                 "rescapes" => set Ou = PlusPres(Ici, Jeu.Univers().RescapesLibres())
                 "commerce" =>
                     if (Jeu.Commerce().Present?):
@@ -205,8 +202,7 @@ carnet := class:
         if (But := Cible(Joueur, Vue.Translation)?):
             Direction := vector3{Left := But.Left - Vue.Translation.Left, Up := 0.0, Forward := But.Forward - Vue.Translation.Forward}
             Loin := Sqrt(Direction.Left * Direction.Left + Direction.Forward * Direction.Forward)
-            Pres := if (M := LesMissions[LireSauvegarde(Joueur).Mission], M.Genre = "ramasser") then 300.0 else 1200.0
-            if (Loin > Pres, Metres := Floor[Loin / 100.0]):
+            if (Loin > 1200.0, Metres := Floor[Loin / 100.0]):
                 Devant := DotProduct(Direction, Vue.Rotation.GetForwardAxis()) / Loin
                 Gauche := DotProduct(Direction, Vue.Rotation.GetLeftAxis()) / Loin
                 Sens := if (Devant > 0.9) then "tout droit" else if (Devant < -0.7) then "derrière toi" else if (Gauche > 0.0) then "à gauche" else "à droite"

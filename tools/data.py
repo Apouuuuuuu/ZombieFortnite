@@ -186,7 +186,7 @@ Au sol|49|3|Plaque électrique|Chaîne d'assemblage|20 lingots d'acier, 5 nerfs 
 Au sol|56|2|Mine gelante|Chaîne d'armement II|5 lingots d'acier, 3 givres vifs, 1 explosif|Gèle un groupe
 Au sol|67|3|Mine à fragmentation|Chaîne d'armement II|5 lingots militaires, 20 clous, 2 explosifs|Touche une grande zone
 Au sol|76|4|Mine à plasma|Établi de pointe|5 lingots irradiés, 1 noyau thermique|Creuse un trou dans la horde
-Porte|5|1|Porte en bois|À la main|10 bois|Résistance faible
+Porte|1|1|Porte en bois|À la main|10 bois|Résistance faible
 Porte|21|2|Porte en pierre|Établi renforcé|10 pierres, 1 ciment|Résistance moyenne
 Porte|36|2|Porte en métal|Établi renforcé|10 lingots de fer, 1 ciment|Bonne résistance
 Porte|42|3|Herse|Chaîne d'assemblage|15 lingots d'acier, 2 engrenages, 2 cordes|Tombe sur les zombies
@@ -393,7 +393,7 @@ OUTFIT = """
 """
 
 TOOLS = """
-Récolte|1|1|Hache en pierre|À la main|5 bois, 5 pierres|La pioche frappe plus fort
+Récolte|5|1|Hache en pierre|À la main|5 bois, 5 pierres|La pioche frappe plus fort
 Récolte|1|1|Pioche en pierre|À la main|5 bois, 5 pierres|Plus de bois, de pierre et de ferraille
 Récolte|11|2|Pioche en fer|Établi renforcé|20 bois, 15 lingots de fer|Récolte 2 fois plus
 Récolte|12|2|Hache en fer|Établi renforcé|20 bois, 15 lingots de fer|La pioche frappe 2 fois plus fort
@@ -402,7 +402,7 @@ Récolte|40|2|Pioche en acier|Chaîne d'assemblage|20 lingots d'acier, 3 planche
 Récolte|52|2|Marteau-piqueur|Chaîne d'assemblage II|30 lingots magnétiques, 1 moteur électrique|Récolte 5 fois plus
 Récolte|62|4|Découpeuse à plasma|Chaîne d'assemblage II|50 lingots magnétiques, 50 aciers composites, 20 batteries haute capacité, 4 ordinateurs|Coupe tout, bois et pierre
 Récolte|74|5|Extracteur portatif|Établi de pointe|40 lingots irradiés, 2 puces IA|Récolte dix fois plus
-Exploration|1|1|Torche|À la main|2 bois, 2 pierres|Éclaire peu de temps
+Exploration|2|1|Torche|À la main|2 bois, 2 pierres|Éclaire peu de temps
 Exploration|4|1|Gourde|À la main|3 cuirs, 1 fibre|Boire loin des rivières
 Exploration|6|1|Corde d'escalade|Établi|4 cordes, 4 bois|Monte aux fenêtres
 Exploration|7|2|Parachute|Établi|10 bois, 4 tissus|Freine les chutes
@@ -552,7 +552,7 @@ MUNITIONS_A_PART = ["Flèche enflammée", "Flèche acide", "Flèche explosive"]
 # pièce | multiplicateur de matériau
 PIECES = [("Fondation", 6), ("Sol", 3), ("Mur", 4), ("Demi-mur", 2), ("Mur avec porte", 4), ("Mur avec fenêtre", 4), ("Escalier", 5), ("Toit", 4), ("Pilier", 2), ("Clôture", 2)]
 # Matériau | matériau utilisé | niveau | points de vie d'un mur | points de technologie
-TIERS = [("Bois", "bois", 2, 200, 2), ("Pierre", "pierres", 17, 600, 3), ("Métal", "lingots de fer", 33, 1200, 4), ("Acier", "lingots d'acier", 53, 2200, 4), ("Blindé", "lingots militaires", 67, 4000, 5)]
+TIERS = [("Bois", "bois", 1, 200, 1), ("Pierre", "pierres", 17, 600, 3), ("Métal", "lingots de fer", 33, 1200, 4), ("Acier", "lingots d'acier", 53, 2200, 4), ("Blindé", "lingots militaires", 67, 4000, 5)]
 
 # Points de technologie : ce que le joueur a au départ, puis ce qu'il gagne à chaque niveau (selon l'âge).
 POINTS_DEPART = 6

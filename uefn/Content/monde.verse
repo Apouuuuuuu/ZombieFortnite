@@ -170,16 +170,8 @@ ButinsDesCoffres:[]butin = array:
 
 # ---------- Le monde en marche ----------
 
-objet_pose := struct:
-    Objet:entity
-    Id:string
-    Lieu:int
-    Ici:vector3
-
 monde := class:
     Jeu:jeu_zombie_device
-    # Ce qui traîne par terre, pour l'aimant et le ménage.
-    var ParTerre:[]objet_pose = array{}
     var BossEnCours:?boss = false
     var BossVie:float = 0.0
     var BossAgent:?agent = false
@@ -195,8 +187,6 @@ monde := class:
     # Les endroits de la carte rangés par carrés de 40 m, pour trouver vite ceux du coin.
 
     Commencer():void =
-        for (I -> C : CoffresDuMonde):
-            PoserCoffre(I, C)
         for (P : PlansDuMonde):
             PoserPlan(P)
         for (N : NidsDeBoss, B : LesBoss, B.Id = N.Id):
@@ -273,12 +263,12 @@ monde := class:
             Force := 1.0 + LaRegion(Ici).Danger * 0.022 + Jeu.NumeroJour * 0.015
             set Comportement.Jeu = option{Jeu}
             set Comportement.Danger = LaRegion(Ici).Danger
-            set Comportement.Vitesse = Min(1.9, (if (Jeu.Nuit?) then 1.0 else 0.6 + LaRegion(Ici).Danger * 0.004) * E.Vitesse)
+            set Comportement.Vitesse = Min(1.9, (if (Jeu.Nuit?) then 1.1 else 0.8 + LaRegion(Ici).Danger * 0.004) * E.Vitesse)
             # Son caractère, multiplié par l'humeur de la région. La nuit, tous sont plus nerveux.
             Rage := E.Rage * LaRegion(Ici).Rage + (if (Jeu.Nuit?) then 0.4 else 0.0)
             set Comportement.Rage = Rage
             set Comportement.Guet = if (Jeu.Nuit?) then false else E.Guet
-            set Comportement.Vue = if (Jeu.Nuit?) then 20000.0 else if (E.Guet?) then 900.0 else 900.0 + 1300.0 * Rage
+            set Comportement.Vue = if (Jeu.Nuit?) then 20000.0 else if (E.Guet?) then 900.0 else 1500.0 + 1500.0 * Rage
             set Comportement.Degats = 8.0 * E.Degats * Force
             set Comportement.Casse = 20.0 * E.Casse * Force
             set Comportement.Effet = E.Effet
@@ -334,16 +324,6 @@ monde := class:
                     if (Avant <> ""):
                         Jeu.Dire(Joueur, TexteLibre("{R.Nom}{Avertir(Joueur, R)}"), 4.0)
             OublierLesLoin()
-            # Ce qui traîne trop loin de tout le monde disparaît et laisse la place ailleurs.
-            var Reste:[]objet_pose = array{}
-            for (O : ParTerre):
-                if (O.Objet.GetParent[]):
-                    if (LoinDeTous(O.Ici) > (if (O.Lieu >= 0) then 11000.0 else 16000.0)):
-                        O.Objet.RemoveFromParent()
-                        Jeu.Liberer(O.Lieu)
-                    else:
-                        set Reste += array{O}
-            set ParTerre = Reste
 
     Humeur(R:region_du_monde):string =
         if (R.Rage < 0.8) then "plutôt calmes" else if (R.Rage < 1.15) then "nerveux" else if (R.Rage < 1.4) then "agressifs" else "enragés"
@@ -360,44 +340,118 @@ monde := class:
             set Mieux = Min(Mieux, Distance(Ici, Perso.GetGlobalViewTransform().Translation))
         Mieux
 
-    # L'aimant de récolte.
-    ToutRamasser(Joueur:player, Ici:vector3, Rayon:float):void =
-        for (O : ParTerre, Abs(O.Ici.Left - Ici.Left) < Rayon, Abs(O.Ici.Forward - Ici.Forward) < Rayon, Distance(O.Ici, Ici) < Rayon, O.Objet.GetParent[]):
-            objet_au_sol{Jeu := Jeu, Id := O.Id, Objet := O.Objet, Lieu := O.Lieu}.QuandRamasse(Joueur)
-
     # ---------- Coffres ----------
 
-    PoserCoffre(Rang:int, C:endroit):void =
-        Objet := entity{}
-        Interaction := basic_interactable_component{Entity := Objet}
-        Ferme := if (Mod[Rang, 3] = 2) then true else false
-        set Interaction.CanInteractMessage = TexteLibre(if (Ferme?) then "Coffre fermé (il faut des crochets)" else "Ouvrir le coffre (il se remplit chaque matin)")
-        Objet.AddComponents(array{Modeles.SM_coffre_au_tresor{Entity := Objet}})
-        Objet.AddComponents(array{Interaction})
-        # Une colonne dorée, pour le voir de loin tant qu'il est plein.
-        # Elle est posée à côté du coffre et non dedans : en enfant, elle déplaçait vers le haut le point à viser,
-        # et il fallait regarder en l'air pour voir « Ouvrir le coffre ».
-        Lueur := entity{}
-        Halo := ModeleLueur(Lueur, 4)
-        set Halo.Collidable = false
-        set Halo.Queryable = false
-        set Halo.CanAffectNavigation = false
-        Lueur.AddComponents(array{Halo})
-        Jeu.AjouterAuMonde(Objet)
-        Jeu.AjouterAuMonde(Lueur)
-        Objet.SetGlobalTransform(transform{Translation := PositionDe(C), Rotation := MakeRotationFromYawPitchRollDegrees(37.0 * Rang, 0.0, 0.0)})
-        Lueur.SetGlobalTransform(transform{Translation := PositionDe(C)})
-        Interaction.SucceededEvent.Subscribe(coffre_ouvert{Jeu := Jeu, Rang := Rang, Ferme := Ferme, Objet := Objet, Lueur := Lueur, Lieu := C}.Quand)
+    # Les coffres et les caisses sont dans le niveau (Contenants, dans l'ordre de CoffresDuMonde). Une fois ouverts, ils
+    # disparaissent jusqu'au lendemain. On ne crée l'action « ouvrir » et la lumière que pour ceux qui sont près d'un joueur :
+    # il y en a des centaines, et tout créer d'un coup ferait ramer.
+    var Prises2:[int]prise_de_coffre = map{}
 
-    # Chaque matin, tous les coffres ouverts la veille sont de nouveau pleins. Rend leur nombre.
+    BoucleCoffres()<suspends>:void =
+        loop:
+            for (I -> C : CoffresDuMonde, not CoffresOuverts[I]?):
+                Loin := LoinDeTous(PositionDe(C))
+                if (P := Prises2[I]):
+                    if (Loin > 8500.0):
+                        Relacher(I)
+                else if (Loin < 6500.0):
+                    PreparerCoffre(I, C)
+            Sleep(1.5)
+
+    Relacher(Rang:int):void =
+        if (P := Prises2[Rang]):
+            P.Poignee.RemoveFromParent()
+            P.Lueur.RemoveFromParent()
+        var Reste:[int]prise_de_coffre = map{}
+        for (K -> V : Prises2, K <> Rang):
+            if (set Reste[K] = V) {}
+        set Prises2 = Reste
+
+    # Un coffre doré sur trois est fermé à clé. Les caisses ne le sont jamais.
+    Verrouille(Rang:int, C:endroit)<transacts><decides>:void =
+        C.Zone = "coffre"
+        Mod[Rang, 3] = 2
+
+    PreparerCoffre(Rang:int, C:endroit):void =
+        Ferme := if (Verrouille[Rang, C]) then true else false
+        Texte := case (C.Zone):
+            "coffre" => if (Ferme?) then "Coffre fermé (il faut des crochets)" else "Ouvrir le coffre"
+            "munitions" => "Fouiller la caisse de munitions"
+            "glaciere" => "Fouiller la glacière"
+            "outils" => "Fouiller la caisse à outils"
+            "valise" => "Fouiller la valise"
+            _ => "Fouiller la caisse"
+        Dore := if (C.Zone = "coffre") then true else false
+        Prise := Jeu.Magasin().Poignee("x_{C.Zone}", PositionDe(C), 0.0, 1.0, Texte)
+        Lueur := Jeu.Magasin().Lumiere(PositionDe(C) + vector3{Left := 0.0, Up := 130.0, Forward := 0.0}, if (Dore?) then 45.0 else 12.0, if (Dore?) then 700.0 else 350.0)
+        Prise(1).SucceededEvent.Subscribe(coffre_ouvert{Jeu := Jeu, Rang := Rang, Ferme := Ferme, Lieu := C}.Quand)
+        if (set Prises2[Rang] = prise_de_coffre{Poignee := Prise(0), Lueur := Lueur}) {}
+
+    # Le coffre se vide : il disparaît jusqu'au lendemain.
+    Vider(Rang:int):void =
+        if (set CoffresOuverts[Rang] = true) {}
+        Relacher(Rang)
+        if (Prop := Jeu.Contenants[Rang]):
+            Prop.Hide()
+
+    # Chaque matin, tout ce qui a été ouvert la veille est de nouveau plein. Rend leur nombre.
     RegarnirLesCoffres():int =
         var Remis:int = 0
         for (I -> C : CoffresDuMonde, CoffresOuverts[I]?):
             if (set CoffresOuverts[I] = false) {}
-            PoserCoffre(I, C)
+            if (Prop := Jeu.Contenants[I]):
+                Prop.Show()
             set Remis += 1
         set CoffresDuJour = map{}
         Remis
+
+    # Une caisse : chaque sorte a les matériaux de son genre, en quantité.
+    Fouiller(Joueur:player, C:endroit, Fois:int):void =
+        Region := RegionDe(PositionDe(C))
+        Sac := LireSauvegarde(Joueur)
+        Naturel := case (Region):
+            "foret" => "foret"
+            "marais" => "marais"
+            "montagne" => "glace"
+            "militaire" => "militaire"
+            "contamine" => "toxique"
+            "port" => "voiture"
+            _ => "maison"
+        Zone := case (C.Zone):
+            "glaciere" => "jardin"
+            "outils" => "voiture"
+            "valise" => "maison"
+            "munitions" => if (Region = "militaire") then "militaire" else "voiture"
+            _ => Naturel
+        for (T := 1..Fois):
+            Id := Jeu.ObjetPour(Zone, Region)
+            Jeu.Donner(Joueur, Id, Jeu.QuantiteRamassee(Sac, Id) * GetRandomInt(2, 4))
+        if (C.Zone = "munitions"):
+            DonnerMunitions(Joueur, 2)
+
+    # Des balles pour les armes qu'on a déjà. Sans arme à feu : des flèches.
+    DonnerMunitions(Joueur:player, Fois:int):void =
+        Sac := LireSauvegarde(Joueur)
+        Utiles := for (A : ArmesNouvelles, A.Munition <> "", Combien(Sac, A.Id) > 0) do A.Munition
+        for (T := 1..Fois):
+            if (Id := Utiles[GetRandomInt(0, Utiles.Length - 1)]):
+                Lot := if (R := Jeu.RecetteDe[Id]) then Max(6, R.Quantite * 2) else 12
+                Jeu.Donner(Joueur, Id, Lot)
+            else if (Combien(Sac, "arc") > 0):
+                Jeu.DonnerObjetFortnite(Joueur, "fleche")
+
+    # Dans un coffre doré, il y a parfois une arme : une que le joueur n'a pas, à sa portée ou un peu au-dessus.
+    PeutEtreUneArme(Joueur:player, Chance:int):void =
+        Sac := LireSauvegarde(Joueur)
+        N := NiveauDe(Sac.Xp)
+        if (GetRandomInt(1, 100) <= Chance):
+            Possibles := for (A : ArmesNouvelles, Combien(Sac, A.Id) = 0, T := TechnoDe[A.Id], T.Niveau > 0, T.Niveau <= N + 4, T.Niveau >= N - 12) do A
+            if (A := Possibles[GetRandomInt(0, Possibles.Length - 1)]):
+                Jeu.Donner(Joueur, A.Id, 1)
+                if (A.Munition <> ""):
+                    Jeu.Donner(Joueur, A.Munition, if (R := Jeu.RecetteDe[A.Munition]) then Max(10, R.Quantite * 3) else 20)
+                Jeu.Dire(Joueur, TexteLibre("Une arme dans le coffre : {NomObjet(A.Id)} !"), 5.0)
+                Jeu.SonRare.Play(Joueur)
 
     DonnerButin(Joueur:player, Region:string, Tirages:int):void =
         for (B : ButinsDesCoffres, B.Region = Region):
@@ -413,21 +467,10 @@ monde := class:
     # ---------- Plans ----------
 
     PoserPlan(P:cache_de_plan):void =
-        Objet := entity{}
-        Interaction := basic_interactable_component{Entity := Objet}
-        set Interaction.CanInteractMessage = TexteLibre("Prendre le plan : {NomObjet(P.Id)}")
-        Objet.AddComponents(array{Modeles.SM_plan{Entity := Objet}})
-        Objet.AddComponents(array{Interaction})
-        Lampe := entity{}
-        Lumiere := sphere_light_component{Entity := Lampe}
-        set Lumiere.Intensity = 25.0
-        set Lumiere.AttenuationRadius = option{500.0}
-        Lampe.AddComponents(array{Lumiere})
-        Lampe.SetLocalTransform(transform{Translation := vector3{Left := 0.0, Up := 70.0, Forward := 0.0}})
-        Objet.AddEntities(array{Lampe})
-        Jeu.AjouterAuMonde(Objet)
-        Objet.SetGlobalTransform(transform{Translation := vector3{Left := -P.Y, Up := P.Z + 4.0, Forward := P.X}, Scale := vector3{Left := 1.5, Up := 1.5, Forward := 1.5}})
-        Interaction.SucceededEvent.Subscribe(plan_trouve{Jeu := Jeu, Id := P.Id}.Quand)
+        Ici := vector3{Left := -P.Y, Up := P.Z, Forward := P.X}
+        Prise := Jeu.Magasin().Poignee("x_plan", Ici, 0.0, 1.0, "Prendre le plan : {NomObjet(P.Id)}")
+        Jeu.Magasin().Lumiere(Ici + vector3{Left := 0.0, Up := 90.0, Forward := 0.0}, 25.0, 500.0)
+        Prise(1).SucceededEvent.Subscribe(plan_trouve{Jeu := Jeu, Id := P.Id}.Quand)
 
     # Chacun garde les plans qu'il a trouvés. Toute l'équipe présente apprend avec lui.
     Apprendre(Joueur:player, Id:string):void =
@@ -446,14 +489,9 @@ monde := class:
         Battus.Length * 1.0
 
     PoserNid(N:nid_de_boss, B:boss):void =
-        Objet := entity{}
-        Interaction := basic_interactable_component{Entity := Objet}
-        set Interaction.CanInteractMessage = TexteLibre("Affronter {B.Nom}")
-        Objet.AddComponents(array{Modeles.SM_nid{Entity := Objet}})
-        Objet.AddComponents(array{Interaction})
-        Jeu.AjouterAuMonde(Objet)
-        Objet.SetGlobalTransform(transform{Translation := vector3{Left := -N.Y, Up := N.Z, Forward := N.X}})
-        Interaction.SucceededEvent.Subscribe(nid_touche{Jeu := Jeu, Le := B, Ici := vector3{Left := -N.Y, Up := N.Z, Forward := N.X}}.Quand)
+        Ici := vector3{Left := -N.Y, Up := N.Z, Forward := N.X}
+        Prise := Jeu.Magasin().Poignee("x_nid", Ici, 0.0, 1.0, "Affronter {B.Nom}")
+        Prise(1).SucceededEvent.Subscribe(nid_touche{Jeu := Jeu, Le := B, Ici := Ici}.Quand)
 
     Affronter(Joueur:player, B:boss, Ici:vector3):void =
         if (BossEnCours?):
@@ -510,13 +548,7 @@ monde := class:
         set BossAgent = false
 
     Onde(Lui:vector3, Degats:float):void =
-        Boum := entity{}
-        Forme := Modeles.SM_dome{Entity := Boum}
-        SansCollision(Forme)
-        Boum.AddComponents(array{Forme})
-        Jeu.AjouterAuMonde(Boum)
-        Boum.SetGlobalTransform(transform{Translation := Lui + vector3{Left := 0.0, Up := -120.0, Forward := 0.0}, Scale := vector3{Left := 14.0, Up := 3.0, Forward := 14.0}})
-        spawn { Jeu.Combat().Disparaitre(Boum, 0.35) }
+        Jeu.Combat().Eclater(Lui + vector3{Left := 0.0, Up := -80.0, Forward := 0.0}, 5)
         for (Joueur : Jeu.Joueurs(), Perso := Joueur.GetFortCharacter[], Perso.IsActive[]):
             Ici := Perso.GetGlobalViewTransform().Translation
             Loin := Distance(Ici, Lui)
@@ -663,7 +695,7 @@ monde := class:
             for (Z : Jeu.Horde, C := Z.GetFortCharacter[]):
                 set Points += array{C.GetGlobalViewTransform().Translation + vector3{Left := 0.0, Up := 120.0, Forward := 0.0}}
         if (Coffres?):
-            for (I -> C : CoffresDuMonde, not CoffresOuverts[I]?):
+            for (I -> C : CoffresDuMonde, C.Zone = "coffre", not CoffresOuverts[I]?):
                 set Points += array{PositionDe(C) + vector3{Left := 0.0, Up := 1400.0, Forward := 0.0}}
         for (P : Points, Distance(P, Ici) < Rayon):
             Boule := entity{}
@@ -835,12 +867,15 @@ commerce := class:
             Remplir(Qui)
             set Present = option{Qui}
             Chariot := Deballer(Qui)
+            Table := Jeu.Magasin().Sortir("x_etal", Place, 0.0, 1.0)
             Jeu.Dire(TexteLibre("{Qui.Nom} a ouvert son étal devant la base, jusqu'au soir"), 5.0)
             loop:
                 Sleep(1.0)
                 if (Jeu.Nuit? or Jeu.ResteDuJour < Duree * 0.1) then break
             set Present = false
             Chariot.RemoveFromParent()
+            if (T := Table?):
+                Jeu.Magasin().Ranger(T)
             for (Joueur -> M : Jeu.Menus, M.Page = page_menu.Marchand, M.Affiche?):
                 M.Fermer()
             if (T := Tete?):
@@ -866,15 +901,9 @@ commerce := class:
         set Etal = Choix
 
     Deballer(Qui:marchand):entity =
-        Objet := entity{}
-        Interaction := basic_interactable_component{Entity := Objet}
-        set Interaction.CanInteractMessage = TexteLibre("Commercer avec {Qui.Nom}")
-        Objet.AddComponents(array{Modeles.SM_etal{Entity := Objet}})
-        Objet.AddComponents(array{Interaction})
-        Jeu.AjouterAuMonde(Objet)
-        Objet.SetGlobalTransform(transform{Translation := Place, Rotation := NouvelleRotation(0)})
-        Interaction.SucceededEvent.Subscribe(borne{Jeu := Jeu, Page := page_menu.Marchand}.QuandUtilisee)
-        Objet
+        Prise := Jeu.Magasin().Poignee("x_etal", Place, 0.0, 1.0, "Commercer avec {Qui.Nom}")
+        Prise(1).SucceededEvent.Subscribe(borne{Jeu := Jeu, Page := page_menu.Marchand}.QuandUtilisee)
+        Prise(0)
 
     Acheter(Joueur:player, Id:string):void =
         if (Present?):
@@ -896,38 +925,53 @@ commerce := class:
 
 # ---------- Liens entre le monde et le jeu ----------
 
+prise_de_coffre := struct:
+    Poignee:entity
+    Lueur:entity
+
 coffre_ouvert := class:
     Jeu:jeu_zombie_device
     Rang:int
     Ferme:logic
-    Objet:entity
-    Lueur:entity
     Lieu:endroit
 
     Quand(Agent:agent):void =
-        if (Joueur := player[Agent], Objet.GetParent[]):
+        if (Joueur := player[Agent], not Jeu.Univers().CoffresOuverts[Rang]?):
             Sac := LireSauvegarde(Joueur)
             if (Ferme?, Combien(Sac, "crochets") = 0):
                 Jeu.Dire(Joueur, TexteLibre("Fermé à clé. Les crochets se débloquent au niveau 18."), 3.0)
+            else if (Lieu.Zone <> "coffre"):
+                Jeu.Univers().Vider(Rang)
+                Jeu.Univers().Fouiller(Joueur, Lieu, 3)
+                Jeu.GagnerXp(Joueur, 8)
+                Jeu.SonPieces.Play(Joueur)
+                LesAllies := Allies(Joueur)
+                for (Allie : LesAllies):
+                    Jeu.Univers().Fouiller(Allie, Lieu, 2)
+                Jeu.Rafraichir(Joueur)
             else:
-                Objet.RemoveFromParent()
-                Lueur.RemoveFromParent()
-                if (set Jeu.Univers().CoffresOuverts[Rang] = true) {}
+                Jeu.Univers().Vider(Rang)
                 # Le premier coffre de la journée rapporte deux tirages et le double d'expérience.
                 Deja := if (N := Jeu.Univers().CoffresDuJour[Joueur]) then N else 0
                 if (set Jeu.Univers().CoffresDuJour[Joueur] = Deja + 1) {}
                 Premier := if (Deja = 0) then true else false
                 Jeu.Univers().DonnerButin(Joueur, RegionDe(PositionDe(Lieu)), (if (Ferme?) then 5 else 3) + (if (Premier?) then 2 else 0))
+                Jeu.Univers().DonnerMunitions(Joueur, 1)
+                Jeu.Univers().PeutEtreUneArme(Joueur, if (Ferme?) then 45 else 20)
                 Jeu.GagnerXp(Joueur, if (Premier?) then 50 else 25)
                 if (Premier?):
                     Jeu.Toast(Joueur, "Premier coffre du jour : butin en plus !")
                 # En équipe, les alliés à moins de 40 m ont leur part : personne ne se bat pour un coffre.
-                for (Allie : Jeu.Joueurs(), Allie <> Joueur, Lui := Allie.GetFortCharacter[], Lui.IsActive[], Distance(PositionCorps(Lui), PositionDe(Lieu)) < 4000.0):
+                LesAllies := Allies(Joueur)
+                for (Allie : LesAllies):
                     Jeu.Univers().DonnerButin(Allie, RegionDe(PositionDe(Lieu)), 2)
                     Jeu.GagnerXp(Allie, 15)
                     Jeu.Toast(Allie, "Coffre ouvert par un allié : ta part du butin")
                 Jeu.Carnet().Compter(Joueur, "coffres")
                 Jeu.Rafraichir(Joueur)
+
+    Allies(Joueur:player):[]player =
+        for (Allie : Jeu.Joueurs(), Allie <> Joueur, Lui := Allie.GetFortCharacter[], Lui.IsActive[], Distance(PositionCorps(Lui), PositionDe(Lieu)) < 4000.0) do Allie
 
 plan_trouve := class:
     Jeu:jeu_zombie_device

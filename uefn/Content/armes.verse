@@ -256,7 +256,7 @@ arsenal := class:
                 else:
                     Jeu.Dire(Joueur, TexteLibre("Plus de munitions : {NomObjet(Arme.Munition)}"), 1.5)
         else if (Sac.ArmeDeJet = ""):
-            Jeu.Dire(Joueur, TexteLibre("Choisis une arme de jet dans l'équipement"), 2.0)
+            Jeu.Dire(Joueur, TexteLibre("Choisis une arme à lancer dans ton sac"), 2.0)
 
     SoufflerDansLeCor(Perso:fort_character):void =
         Ici := Perso.GetGlobalViewTransform().Translation
@@ -266,18 +266,15 @@ arsenal := class:
         Jeu.Dire(TexteLibre("Le cor de guerre fait fuir la horde"), 3.0)
 
     Vol(Joueur:player, Depart:transform, Arme:arme_de_jet)<suspends>:void =
-        Objet := entity{}
-        Forme := ModeleProjectile(Objet, if (Arme.Forme <> "") then Arme.Forme else Arme.Id)
-        SansCollision(Forme)
-        Objet.AddComponents(array{Forme})
-        Jeu.AjouterAuMonde(Objet)
+        Vole := Jeu.Magasin().Sortir(FormeLancee(if (Arme.Forme <> "") then Arme.Forme else Arme.Id), Depart.Translation, 0.0, 1.0)
         var Ici:vector3 = Depart.Translation + Depart.Rotation.GetForwardAxis() * 90.0
         var Elan:vector3 = Depart.Rotation.GetForwardAxis() * Arme.Vitesse + vector3{Left := 0.0, Up := 120.0, Forward := 0.0}
         var Duree:float = 0.0
         var Touche:logic = false
         Pas := 0.03
         loop:
-            Objet.SetGlobalTransform(transform{Translation := Ici, Rotation := Depart.Rotation, Scale := vector3{Left := 1.3, Up := 1.3, Forward := 1.3}})
+            if (O := Vole?):
+                Jeu.Magasin().Deplacer(O, Ici, 720.0 * Duree, 1.0)
             Sleep(Pas)
             set Duree += Pas
             Suivant := Ici + Elan * Pas
@@ -297,7 +294,8 @@ arsenal := class:
         # Plantée au sol un instant avant de revenir dans le sac.
         if (not Touche?, Arme.Rayon <= 0.0):
             Sleep(1.0)
-        Objet.RemoveFromParent()
+        if (O := Vole?):
+            Jeu.Magasin().Ranger(O)
         if (Arme.Id = "balise_de_frappe"):
             Sleep(2.0)
         if (Arme.Rayon > 0.0, Arme.Degats > 0.0):

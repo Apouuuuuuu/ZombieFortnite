@@ -79,7 +79,7 @@ from noms_fortnite import NOMS, IMAGES, afficher
 open(f, "w", encoding="utf-8").write(afficher(out)); print(len(T), "technologies")
 
 # ---------- donnees.verse : ce que font les objets ----------
-DIM = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "dimensions.json"))); IDS = {ident(t[2]) for t in T}
+DIM = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "dimensions.json"))); FDIM = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "formes_dims.json"), encoding="utf-8")); IDS = {ident(t[2]) for t in T}
 ITEMS_FN = set(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "items_fortnite.txt")).read().split()); b = lambda x: "true" if str(x) == "1" else "false"; fl = lambda x: f"{float(x):.2f}".rstrip("0") + ("0" if float(x) == int(float(x)) else "")
 def fl(x): v = float(x); return f"{v:.1f}" if v == round(v, 1) else f"{v:.2f}"
 def sait(n):
@@ -105,7 +105,7 @@ courant = [(sait(r[0]), int(r[1])) for r in rows(COURANT)]
 # pièces
 P_ = {r[0]: r[1:] for r in rows(PLACES)}; pieces, modeles_p, deja = [], [], set("etabli etabli_de_reparation feu_de_camp coffre_en_bois lit potager torche_murale camp_de_bucherons carriere_de_pierre collecteur_d_eau pics_en_bois sacs_de_sable barricade_en_bois cloche_d_alarme douve_de_pieux forge canape etabli_renforce table_de_soins barbeles broyeur tour_de_guet coffre_en_metal piege_a_ours chausse_trappes filet_tombant socle_a_trophee porte_en_bois".split())
 def piece(i, nom, techno, modele, place, vie, maxi, cible, cout="array{}"):
-    d = DIM[modele]; pieces.append(f'    genre_piece{{Id := "{i}", Nom := "{nom}", Techno := "{techno}", Place := place_piece.{place}, Vie := {fl(vie)}, Largeur := {fl(d[0])}, Profondeur := {fl(max(d[1], .12))}, Hauteur := {fl(max(d[2], .12))}, Maxi := {maxi}, Cible := {b(cible)}, Cout := {cout}}}'); modeles_p.append((i, modele))
+    d = FDIM.get(i) or DIM[modele]; pieces.append(f'    genre_piece{{Id := "{i}", Nom := "{nom}", Techno := "{techno}", Place := place_piece.{place}, Vie := {fl(vie)}, Largeur := {fl(d[0])}, Profondeur := {fl(max(d[1], .12))}, Hauteur := {fl(max(d[2], .12))}, Maxi := {maxi}, Cible := {b(cible)}, Cout := {cout}}}'); modeles_p.append((i, modele))
 AUTRES = [t for t in items if t[0] in ("Base", "Défenses") and ident(t[4]) not in deja] + [("Base", ty, l, p, n, st, rec, role) for l, p, ty, n, st, rec, role in speciales if n in ("Téléporteur", "Canon à joueurs")] + [("Défenses" if ty == "Tourelle" else "Base", ty, 40, 0, n, st, rec, role) for ty, n, st, rec, role, ou in plans if ty in ("Tourelle", "Production", "Vie")]
 for cat, ty, l, p, n, st, rec, role in AUTRES:
     i = ident(n)
@@ -253,21 +253,6 @@ PiecesNouvelles:[]genre_piece = array:
 RangPiece:[string]int = map:
 {NL.join(f'    "{i}" => {n}' for n, (i, m) in enumerate(modeles_p))}
 
-ModeleNouveau(E:entity, Id:string)<transacts><decides>:mesh_component =
-    case (Id):
-{NL.join(f'        "{i}" => Modeles.SM_{m}{{Entity := E}}' for i, m in modeles_p)}
-        _ =>
-            false?
-            Modeles.SM_sol{{Entity := E}}
-
-# La partie qui bouge d'une porte.
-BattantDe(E:entity, Id:string)<transacts><decides>:mesh_component =
-    case (Id):
-        "porte_en_bois" => Modeles.SM_porte{{Entity := E}}
-{NL.join(f'        "{ident(k)}" => Modeles.SM_{v[1]}{{Entity := E}}' for k, v in PORTES.items())}
-        _ =>
-            false?
-            Modeles.SM_porte{{Entity := E}}
 """
 # ---------- marchands : prix d'après ce qu'il faut ramasser pour fabriquer ----------
 from check import R, lvl
@@ -298,3 +283,9 @@ Articles:[]article = array:
 txt += "\n# Ce qui existe dans Fortnite garde l'image de Fortnite : armes à lancer, repas, soins, munitions.\nImageFortniteDe(Id:string)<transacts><decides>:entity =\n    case (Id):\n"
 txt += "".join(f'        "{ident(n)}" => {o}{{}}\n' for n, o in IMAGES.items()) + "        _ => ItemNouveau[Id]\n"
 open(os.path.join(os.path.dirname(f), "donnees.verse"), "w", encoding="utf-8").write(afficher(txt)); print(len(armes), "armes,", len(pieces), "pièces,", len(rec), "munitions")
+
+# ---------- descriptions.verse : une phrase par objet, montrée dans l'inventaire ----------
+from descriptions import DESC as _D
+_d = {ident(l.split("|")[0]): l.split("|")[1] for l in _D.strip().split("\n")}
+_t = "# Généré par tools/verse_data.py à partir de tools/descriptions.py. Ne pas modifier à la main.\n\nDescriptionDe:[string]string = map:\n" + "\n".join(f'    "{k}" => "{v}"' for k, v in _d.items() if k in noms or k in IDS) + "\n"
+open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "uefn", "Content", "descriptions.verse"), "w", encoding="utf-8").write(afficher(_t)); print(len(_d), "descriptions")

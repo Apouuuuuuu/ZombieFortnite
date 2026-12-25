@@ -120,6 +120,35 @@ jeu_zombie_device := class(creative_device):
     BoutonPoser:input_trigger_device = input_trigger_device{}
     @editable
     BoutonTourner:input_trigger_device = input_trigger_device{}
+    # Pendant la construction : l'objet suivant et le précédent font défiler la barre (molette, manette).
+    @editable
+    BoutonSuivant:input_trigger_device = input_trigger_device{}
+    @editable
+    BoutonPrecedent:input_trigger_device = input_trigger_device{}
+    # La touche « construire » de Fortnite ouvre et ferme la barre de construction.
+    @editable
+    BoutonBatir:input_trigger_device = input_trigger_device{}
+    # Tirer avec un repas, un soin ou un appareil en main : on s'en sert.
+    @editable
+    BoutonUtiliser:input_trigger_device = input_trigger_device{}
+
+    # ----- Les objets Fortnite (voir objets.verse) -----
+    # Les fiches des objets créés pendant la partie, dans l'ordre de formes.verse.
+    @editable
+    Fiches:[]creative_prop_asset = array{}
+    # Les murs, sols et escaliers déjà présents sous la carte, dans l'ordre de formes.verse.
+    @editable
+    Reserve:[]creative_prop = array{}
+    # Les coffres et les caisses de la carte, dans l'ordre de CoffresDuMonde (carte.verse).
+    @editable
+    Contenants:[]creative_prop = array{}
+    # Un second appareil qui crée des objets : Fortnite en permet 100 par appareil et 200 en tout.
+    @editable
+    AideObjets:aide_objets_device = aide_objets_device{}
+    # Les explosions et la fumée de Fortnite, qu'on déplace là où il faut. Dans l'ordre : trois explosions moyennes, une
+    # grande, une électrique, un nuage de poussière, puis le feu et deux brouillards qui durent.
+    @editable
+    EffetsVisuels:[]vfx_spawner_device = array{}
 
     # ----- Réglages -----
     # Durée du jour et de la nuit, en secondes. Courtes pour les tests (14 min et 6 min dans le vrai jeu).
@@ -134,11 +163,8 @@ jeu_zombie_device := class(creative_device):
     ZombiesNuit:int = 5
     @editable
     ZombiesEnPlusParNuit:int = 2
-    # Nombre d'objets à ramasser en même temps sur la carte.
     # Au-delà, la carte rame.
     ZombiesMaxi:int = 32
-    ObjetsSurLaCarte:int = 260
-    ObjetsParJoueur:int = 95
     # Le bouclier revient tout seul après ce temps sans être touché, en secondes.
     @editable
     AttenteBouclier:float = 10.0
@@ -162,8 +188,6 @@ jeu_zombie_device := class(creative_device):
     var RecentImages:[player][]texture_block = map{}
     var RecentNombres:[player][]text_block = map{}
     var RecentNoms:[player][]text_block = map{}
-    # Les trois pastilles des défis du jour.
-    var DefiPastilles:[player][]texture_block = map{}
     var GainsTexte:[player]text_block = map{}
     var XpBarre:[player]color_block = map{}
     var NiveauTexte:[player]text_block = map{}
@@ -186,8 +210,6 @@ jeu_zombie_device := class(creative_device):
     var Infectes:[player]float = map{}
     var DernierAccroupi:[player]float = map{}
     var DerniereGorgee:[player]float = map{}
-    # Endroits de la carte où un objet attend déjà.
-    var LieuxPris:[int]logic = map{}
     # Quelqu'un a dormi : la nuit s'arrête.
     var Dormi:logic = false
     # Créés au démarrage, parce qu'ils ont besoin de l'appareil.
@@ -203,8 +225,8 @@ jeu_zombie_device := class(creative_device):
     Commerce()<transacts>:commerce = if (C := LeCommerce?) then C else commerce{Jeu := Self}
     var LeCarnet:?carnet = false
     Carnet()<transacts>:carnet = if (C := LeCarnet?) then C else carnet{Jeu := Self}
-    var LesDefisVivants:?defis_du_jour = false
-    Defis()<transacts>:defis_du_jour = if (D := LesDefisVivants?) then D else defis_du_jour{Jeu := Self}
+    var LeMagasin:?magasin = false
+    Magasin()<transacts>:magasin = if (M := LeMagasin?) then M else magasin{Jeu := Self}
     var LaHorde:?horde_vivante = false
     HordeVivante()<transacts>:horde_vivante = if (H := LaHorde?) then H else horde_vivante{Jeu := Self}
     # Ce qui a blessé chaque zombie en dernier : arme, piege, tourelle, feu, electricite, explosion.
@@ -226,21 +248,24 @@ jeu_zombie_device := class(creative_device):
         set LeCommerce = option{commerce{Jeu := Self}}
         set LaHorde = option{horde_vivante{Jeu := Self}}
         set LeCarnet = option{carnet{Jeu := Self}}
-        set LesDefisVivants = option{defis_du_jour{Jeu := Self}}
+        set LeMagasin = option{magasin{Jeu := Self}}
+        Magasin().Preparer()
         for (I -> G : Generateurs):
             G.EliminatedEvent.Subscribe(zombie_elimine{Jeu := Self, Rang := I}.Quand)
         BoutonMenu.PressedEvent.Subscribe(ToucheInventaire)
         BoutonViser.PressedEvent.Subscribe(ToucheViser)
+        BoutonBatir.PressedEvent.Subscribe(ToucheBatir)
+        BoutonUtiliser.PressedEvent.Subscribe(ToucheUtiliser)
         GetPlayspace().PlayerAddedEvent().Subscribe(QuandJoueurArrive)
         GetPlayspace().PlayerRemovedEvent().Subscribe(QuandJoueurPart)
         for (Joueur : GetPlayspace().GetPlayers()):
             QuandJoueurArrive(Joueur)
-        PoserLesBornes()
         Univers().Commencer()
         HordeVivante().Commencer()
         spawn { HordeVivante().BoucleMigration() }
-        spawn { RemplirLaCarte() }
-        spawn { BoucleRamassage() }
+        spawn { BoucleRecolte() }
+        spawn { BoucleBalles() }
+        spawn { Univers().BoucleCoffres() }
         spawn { BoucleZombies() }
         spawn { BoucleProduction() }
         spawn { BoucleBouclier() }
@@ -309,7 +334,6 @@ jeu_zombie_device := class(creative_device):
                 Sac := LireSauvegarde(Joueur)
                 if (EcrireSauvegarde[Joueur, AvecNuitDePlus(Sac)]) {}
                 GagnerXp(Joueur, 60)
-                Defis().Compter(Joueur, "nuits", 1)
             SonMatin.Play()
             if (Univers().Siege?):
                 spawn { HordeVivante().FinDuSiege() }
@@ -446,20 +470,19 @@ jeu_zombie_device := class(creative_device):
             set Tueur = option{J}
         if (Zombie := Resultat.Target?, Corps := Zombie.GetFortCharacter[]):
             Ici := Corps.GetGlobalViewTransform().Translation
-            APied := vector3{Left := Ici.Left, Up := Ici.Up - 160.0, Forward := Ici.Forward}
             if (Joueur := Tueur?):
                 GagnerXp(Joueur, 15 + LaRegion(Ici).Danger)
                 # En équipe, les alliés à moins de 40 m touchent la moitié de l'expérience.
                 for (Allie : Joueurs(), Allie <> Joueur, Lui := Allie.GetFortCharacter[], Lui.IsActive[], Distance(PositionCorps(Lui), Ici) < 4000.0):
                     GagnerXp(Allie, Quotient0(15 + LaRegion(Ici).Danger, 2))
                 Donner(Joueur, "piece", GetRandomInt(2, 4) + Quotient0(LaRegion(Ici).Danger, 5))
-                PoserObjet(ButinDeZombie(), APied, -1)
+                Recevoir(Joueur, ButinDeZombie())
                 HordeVivante().PorteurTue(Zombie, Joueur)
                 Carnet().Compter(Joueur, "tuer")
                 if (HordeVivante().Rouge?):
-                    PoserObjet(ButinDeZombie(), APied + vector3{Left := -60.0, Up := 0.0, Forward := 30.0}, -1)
+                    Recevoir(Joueur, ButinDeZombie())
                 if (Special := Univers().ButinDe(Rang)?):
-                    PoserObjet(Special, APied + vector3{Left := 60.0, Up := 0.0, Forward := 30.0}, -1)
+                    Recevoir(Joueur, Special)
         else if (Joueur := Tueur?):
             GagnerXp(Joueur, 15)
             Donner(Joueur, "piece", 3)
@@ -472,9 +495,15 @@ jeu_zombie_device := class(creative_device):
         Tirage := GetRandomInt(1, 10)
         if (Tirage <= 4) then "tissu" else if (Tirage <= 7) then "os" else if (Tirage <= 9) then "cuir" else "viande"
 
-    # ---------- Objets à ramasser ----------
+    # Rien ne traîne par terre : ce que lâche un zombie va droit dans le sac de celui qui l'a tué.
+    Recevoir(Joueur:player, Id:string):void =
+        Donner(Joueur, Id, QuantiteRamassee(LireSauvegarde(Joueur), Id))
+        if (RareteDe(Id) >= 3):
+            SonRare.Play(Joueur)
 
-    # Chaque endroit de la carte a ses matériaux, et chaque région les siens en plus.
+    # ---------- Ce qu'on trouve dans les caisses ----------
+
+    # Chaque sorte de caisse a ses matériaux, et chaque région les siens en plus.
     ObjetPour(Zone:string, Region:string)<transacts>:string =
         N := NiveauDuGroupe()
         Fer := if (N >= 8) then true else false
@@ -546,88 +575,65 @@ jeu_zombie_device := class(creative_device):
 
     Reste0(A:int, B:int)<transacts>:int = if (M := Mod[A, B]) then M else 0
 
-    # Remplit petit à petit autour de chaque joueur, sans à-coup : il y a toujours quelque chose à ramasser en vue.
-    RemplirLaCarte()<suspends>:void =
+    # ---------- Récolter ----------
+
+    # Les arbres, les rochers, les meubles et les voitures se cassent à la pioche, comme dans Fortnite. Ce qu'ils donnent
+    # arrive dans les matériaux de Fortnite : on le verse aussitôt dans notre sac, multiplié par la pioche de récolte.
+    BoucleRecolte()<suspends>:void =
         loop:
-            Voulu := Min(ObjetsSurLaCarte, ObjetsParJoueur * Max(1, Joueurs().Length))
-            for (N := 1..6, ObjetsPoses < Voulu):
-                PoserObjetAuHasard()
-            Sleep(if (ObjetsPoses < Voulu) then 0.1 else 1.5)
+            Sleep(0.25)
+            for (Joueur : Joueurs(), Rangement : Joueur.FindDescendantComponents(fort_inventory_resources_component)):
+                for (Item : Rangement.GetItems(), Sorte := MatiereNative[Item]):
+                    Nombre := if (Pile := Item.GetComponent[stackable_component]) then Pile.StackSize else 1
+                    Rangement.RemoveItem(Item)
+                    if (Nombre > 0):
+                        Recolter(Joueur, Sorte, Nombre)
 
-    var ObjetsPoses:int = 0
-    Liberer(Lieu:int):void =
-        if (Lieu >= 0):
-            if (set LieuxPris[Lieu] = false) {}
-            set ObjetsPoses = Max(0, ObjetsPoses - 1)
+    MatiereNative(Item:entity)<transacts><decides>:string =
+        if (Wood_BR_PreSeason_Common[Item]):
+            "bois"
+        else if (Stone_BR_PreSeason_Common[Item]):
+            "pierre"
+        else:
+            Metal_BR_PreSeason_Common[Item]
+            "ferraille"
 
-    # Un endroit libre à moins de 60 m d'un joueur pris au hasard.
-    PoserObjetAuHasard():void =
-        Vivants := for (J : Joueurs(), P := J.GetFortCharacter[], P.IsActive[]) do P
-        if (Perso := Vivants[GetRandomInt(0, Vivants.Length - 1)]):
-            Coin := Univers().LieuxPresDe(Perso.GetGlobalViewTransform().Translation)
-            var Pose:logic = false
-            for (Essai := 1..12, not Pose?, C := Coin[GetRandomInt(0, Coin.Length - 1)], N := C(0), not LieuxPris[N]?, L := Deplier(C(1))):
-                set Pose = true
-                set ObjetsPoses += 1
-                if (set LieuxPris[N] = true) {}
-                Ici := PositionDe(L)
-                PoserObjet(ObjetPour(L.Zone, RegionDe(Ici)), vector3{Left := Ici.Left, Up := SolUp() + Ici.Up, Forward := Ici.Forward}, N)
+    Recolter(Joueur:player, Id:string, Nombre:int):void =
+        Sac := LireSauvegarde(Joueur)
+        Fois := QuantiteRamassee(Sac, Id)
+        Base0 := if (Id = "ferraille") then 4 else 5
+        Gain := Max(1, Quotient0(Nombre * Fois, Base0 * (if (Id = "ferraille") then 2 else 1)))
+        Carnet().Ramasse(Joueur, Id, Gain)
+        Donner(Joueur, Id, Gain)
+        GagnerXp(Joueur, 1)
+        # Un coup sur trois donne un petit quelque chose en plus.
+        if (GetRandomInt(1, 3) = 1):
+            N := NiveauDe(Sac.Xp)
+            Liste := case (Id):
+                "bois" => array{"fibre", "fibre", "fibre", "graine", "fibre"}
+                "pierre" => array{"charbon", "charbon"} + (if (N >= 17) then array{"soufre", "soufre"} else array{}) + (if (N >= 23) then array{"cuivre", "cuivre"} else array{})
+                _ => (if (N >= 8) then array{"caoutchouc", "ressort", "tuyau"} else array{"cuir", "tissu"}) + (if (N >= 17) then array{"huile", "plastique"} else array{})
+            if (Plus := Liste[GetRandomInt(0, Liste.Length - 1)]):
+                Donner(Joueur, Plus, QuantiteRamassee(Sac, Plus))
 
-    # On ramasse en passant dessus : pas de touche, pas d'attente. L'aimant de récolte porte plus loin.
-    BoucleRamassage()<suspends>:void =
+    # Les munitions de notre sac passent toutes seules dans les armes de la barre.
+    BoucleBalles()<suspends>:void =
         loop:
-            Sleep(0.15)
+            Sleep(2.0)
             for (Joueur : Joueurs(), Perso := Joueur.GetFortCharacter[], Perso.IsActive[]):
-                Pieds := PositionCorps(Perso) + vector3{Left := 0.0, Up := -90.0, Forward := 0.0}
-                Univers().ToutRamasser(Joueur, Pieds, if (Combien(LireSauvegarde(Joueur), "aimant_de_recolte") > 0) then 800.0 else 280.0)
+                for (Id : LireSauvegarde(Joueur).Equipement, A := ArmePorteeDe[Id], A.Munition <> "", A.Types <> "N", Combien(LireSauvegarde(Joueur), A.Munition) > 0):
+                    Reste := BallesNatives(Joueur, A.Types)
+                    if (Reste < 30):
+                        Arsenal().Approvisionner(Joueur, A, 60)
 
-    # Faux quand le sac est déjà plein de ce matériau : l'objet reste par terre.
-    PeutPrendre(Sac:sauvegarde_joueur, Id:string)<transacts><decides>:void =
-        not (Dans[Bruts, Id] or Dans[Composants, Id]) or Combien(Sac, Id) < Capacite(Sac)
-
-    # Lieu : numéro de l'endroit de la carte, ou -1 pour ce qui tombe d'un zombie.
-    PoserObjet(Id:string, Position:vector3, Lieu:int):void =
-        Objet := entity{}
-        Forme := ModeleObjet(Objet, Id)
-        set Forme.Collidable = false
-        set Forme.Queryable = true
-        set Forme.CanAffectNavigation = false
-        Objet.AddComponents(array{Forme})
-        # Une colonne de lumière, de la couleur de la rareté, pour repérer l'objet de loin.
-        Lueur := entity{}
-        Halo := ModeleLueur(Lueur, RareteDe(Id))
-        set Halo.Collidable = false
-        set Halo.Queryable = false
-        set Halo.CanAffectNavigation = false
-        Lueur.AddComponents(array{Halo})
-        Objet.AddEntities(array{Lueur})
-        if (Monde := GetSimulationEntity[]):
-            Monde.AddEntities(array{Objet})
-        Objet.SetGlobalTransform(transform{Translation := Position, Rotation := MakeRotationFromYawPitchRollDegrees(GetRandomFloat(0.0, 360.0), 0.0, 0.0), Scale := vector3{Left := 1.5, Up := 1.5, Forward := 1.5}})
-        set Univers().ParTerre += array{objet_pose{Objet := Objet, Id := Id, Lieu := Lieu, Ici := Position}}
-
-    # La place reste vide un moment, puis un autre objet apparaît quelque part près des joueurs.
-    FaireRevenir(Lieu:int)<suspends>:void =
-        Sleep(GetRandomFloat(25.0, 60.0))
-        Liberer(Lieu)
-
-    # ---------- Panneaux et stations ----------
-
-    # Les deux panneaux du départ ouvrent les menus, pour qui n'a pas de clavier.
-    PoserLesBornes():void =
-        PoserBorne("Ouvrir les technologies", page_menu.Technologies, 480.0)
-        PoserBorne("Fabriquer et construire", page_menu.Fabrication, -480.0)
-
-    PoserBorne(Texte:string, Page:page_menu, Cote:float):void =
-        Objet := entity{}
-        Interaction := basic_interactable_component{Entity := Objet}
-        set Interaction.CanInteractMessage = TexteLibre(Texte)
-        Objet.AddComponents(array{Modeles.SM_panneau{Entity := Objet}})
-        Objet.AddComponents(array{Interaction})
-        if (Monde := GetSimulationEntity[]):
-            Monde.AddEntities(array{Objet})
-        Objet.SetGlobalTransform(transform{Translation := vector3{Left := 2420.0, Up := SolUp(), Forward := Cote}, Rotation := NouvelleRotation(2)})
-        Interaction.SucceededEvent.Subscribe(borne{Jeu := Self, Page := Page}.QuandUtilisee)
+    # Combien de balles Fortnite il reste au joueur pour cette sorte d'arme.
+    BallesNatives(Joueur:player, Types:string):int =
+        var Total:int = 0
+        for (Rangement : Joueur.FindDescendantComponents(fort_inventory_ammo_component), Item : Rangement.GetItems(), Pile := Item.GetComponent[stackable_component]):
+            Sorte := if (AmmoLightBullets_BR_PreSeason_Common[Item]) then "L" else if (AmmoMediumBullets_BR_PreSeason_Common[Item]) then "M" else if (AmmoHeavyBullets_BR_PreSeason_Common[Item]) then "H" else if (AmmoShells_BR_PreSeason_Common[Item]) then "C" else if (AmmoRockets_BR_PreSeason_Common[Item]) then "R" else if (AmmoArrows_BR_CH2S6_Common[Item]) then "F" else "?"
+            if (Sorte[0] = Types[0]):
+                set Total += Pile.StackSize
+        Total
 
     # Ce qu'on peut faire avec une pièce de la base. Vide : rien.
     TexteUtiliser(Id:string):string =
@@ -638,32 +644,28 @@ jeu_zombie_device := class(creative_device):
             "forge" => "Forger"
             "table_de_soins" => "Préparer des soins"
             "lit" => "Dormir"
-            "porte_en_bois" => "Ouvrir ou fermer"
-            "coffre_en_bois" => "Voir le sac et l'équipement"
+            "coffre_en_bois" => "Ouvrir le sac"
             "canape" => "S'asseoir un moment"
             "tour_de_guet" => "Monter"
             "broyeur" => "Broyer une arme"
-            "coffre_en_metal" => "Voir le sac et l'équipement"
+            "coffre_en_metal" => "Ouvrir le sac"
             _ => if (T := TextesUtiliser[Id]) then T else ""
 
     UtiliserPiece(Joueur:player, Piece:piece_vivante):void =
         if (T := Piece.Tourelle?, T.Munition <> ""):
             Combat().RechargerAvec(Joueur, Piece, T)
             Dire(Joueur, TexteLibre("{Piece.Genre.Nom} : {Piece.Balles} tirs ({NomObjet(T.Munition)})"), 2.5)
-        else if (Piece.Battant?):
-            Base().OuvrirPorte(Piece)
         else if (Action := ActionsDe[Piece.Donnee.Id]):
             Agir(Joueur, Piece, Action)
         else:
           case (Piece.Donnee.Id):
             "lit" => Dormir(Joueur)
-            "porte_en_bois" => Base().OuvrirPorte(Piece)
-            "coffre_en_bois" => OuvrirMenu(Joueur, page_menu.Equipement)
+            "coffre_en_bois" => OuvrirMenu(Joueur, page_menu.Sac)
             "broyeur" => OuvrirMenu(Joueur, page_menu.Broyeur)
             "tour_de_guet" =>
                 if (Perso := Joueur.GetFortCharacter[], Perso.TeleportTo[Piece.Position + vector3{Left := 0.0, Up := 530.0, Forward := 0.0}, NouvelleRotation(0)]) {}
             "canape" => SeReposer(Joueur)
-            "coffre_en_metal" => OuvrirMenu(Joueur, page_menu.Equipement)
+            "coffre_en_metal" => OuvrirMenu(Joueur, page_menu.Sac)
             _ => OuvrirMenu(Joueur, page_menu.Fabrication)
 
     Agir(Joueur:player, Piece:piece_vivante, Action:string):void =
@@ -770,22 +772,124 @@ jeu_zombie_device := class(creative_device):
 
     # ---------- Construire ----------
 
-    # Sans identifiant : on démonte.
+    # La touche « construire » ouvre la barre de construction, et la referme.
+    ToucheBatir(Agent:agent):void =
+        if (Joueur := player[Agent], Maintenant := GetSimulationElapsedTime(), Maintenant - (DernierMenu[Joueur] or -100.0) > 0.35):
+            if (set DernierMenu[Joueur] = Maintenant) {}
+            if (EnChantier[Joueur], C := Chantiers[Joueur]):
+                C.Fin.Signal()
+            else if (Menu := Menus[Joueur], Menu.Affiche?):
+                Menu.Fermer()
+            else:
+                OuvrirLaBarre(Joueur)
+
+    # Tout de suite un mur en main, dans la meilleure matière qu'on peut payer.
+    OuvrirLaBarre(Joueur:player):void =
+        Sac := LireSauvegarde(Joueur)
+        if (Connait[Sac, "construction_en_bois"]):
+            var Mieux:int = 0
+            for (I -> M : Matieres, Connait[Sac, M.Techno], Id := M.Pieces[0], G := GenreDe[Id], Payer[Sac.Objets, CoutDe(G)]):
+                set Mieux = I
+            Commencer(Joueur, "mur_bois", true, Mieux)
+        else:
+            Dire(Joueur, TexteLibre("Débloque d'abord la Construction en bois : elle coûte 1 point, au niveau 1"), 3.5)
+            OuvrirMenu(Joueur, page_menu.Technologies)
+
+    # Depuis le menu : une pièce choisie. Un mur, un sol ou un escalier ouvre la barre ; sans identifiant, on démonte.
     Construire(Joueur:player, Id:string):void =
+        var Barre:logic = false
+        var Rang:int = 0
+        var Matiere:int = 0
+        if (Id = ""):
+            set Barre = true
+            set Rang = NomsDeBarre.Length - 1
+        for (I -> M : Matieres, K -> P : M.Pieces, P = Id):
+            set Barre = true
+            set Rang = K
+            set Matiere = I
+        Commencer(Joueur, Id, Barre, Matiere, ?Rang := Rang)
+
+    Commencer(Joueur:player, Id:string, Barre:logic, Matiere:int, ?Rang:int = 0):void =
         if (C := Chantiers[Joueur]):
             C.Fin.Signal()
-        spawn { Chantier(Joueur, Id) }
+        spawn { Chantier(Joueur, Id, Barre, Matiere, Rang) }
 
-    Chantier(Joueur:player, Id:string)<suspends>:void =
+    Chantier(Joueur:player, Id:string, Barre:logic, Matiere:int, Rang:int)<suspends>:void =
         # Le temps que l'ancien aperçu et le menu se ferment.
-        Sleep(0.15)
-        C := constructeur{Jeu := Self, Joueur := Joueur, Genre := if (G := GenreDe[Id]) then option{G} else false}
+        Sleep(0.1)
+        C := constructeur{Jeu := Self, Joueur := Joueur, Genre := (if (G := GenreDe[Id]) then option{G} else false), Barre := Barre, Matiere := Matiere, Rang := Rang}
         if (set Chantiers[Joueur] = C) {}
         C.Lancer()
 
+    # ----- La barre de construction, en bas de l'écran -----
+
+    var Barres:[player]canvas = map{}
+
+    CacherBarre(Joueur:player):void =
+        if (Interface := GetPlayerUI[Joueur], Ancienne := Barres[Joueur]):
+            Interface.RemoveWidget(Ancienne)
+
+    # Sept cases : les six morceaux dans la matière choisie, et démonter. La case choisie est plus haute et dorée.
+    MontrerBarre(Joueur:player, C:constructeur):void =
+        CacherBarre(Joueur)
+        if (Interface := GetPlayerUI[Joueur]):
+            Sac := LireSauvegarde(Joueur)
+            Vert := MakeColorFromSRGBValues(110, 220, 120)
+            Rouge := MakeColorFromSRGBValues(255, 120, 110)
+            Gris := MakeColorFromSRGBValues(150, 158, 170)
+            var Cases:[]canvas_slot = array{}
+            if (C.Barre?, M := Matieres[C.Matiere]):
+                for (I -> Nom : NomsDeBarre):
+                    Choisi := if (I = C.Rang) then true else false
+                    X := -392.0 + 112.0 * I
+                    Y := if (Choisi?) then -262.0 else -250.0
+                    set Cases += array:
+                        PlacerBas(texture_block{DefaultImage := Icones.T_case, DefaultTint := if (Choisi?) then MakeColorFromSRGBValues(58, 70, 86) else MakeColorFromSRGBValues(24, 29, 36)}, X, Y, 106.0, 118.0, 1)
+                        PlacerBas(texture_block{DefaultImage := Icones.T_bord, DefaultTint := if (Choisi?) then NamedColors.Gold else MakeColorFromSRGBValues(70, 78, 90)}, X, Y, 106.0, 118.0, 2)
+                        PlacerBas(AuCentre(Nom, 15.0, if (Choisi?) then NamedColors.White else Gris), X + 2.0, Y + 74.0, 102.0, 20.0, 4)
+                    if (Id := M.Pieces[I], G := GenreDe[Id]):
+                        if (T := ImageDe[Id]):
+                            set Cases += array{PlacerBas(texture_block{DefaultImage := T}, X + 19.0, Y + 6.0, 68.0, 68.0, 3)}
+                        Cout := CoutDe(G)
+                        if (B := Cout[0]):
+                            Ai := Combien(Sac, B.Id) + (if (Combien(Sac, Id) > 0) then 999 else 0)
+                            if (T := ImageDe[B.Id]):
+                                set Cases += array{PlacerBas(texture_block{DefaultImage := T}, X + 26.0, Y + 93.0, 20.0, 20.0, 4)}
+                            set Cases += array{PlacerBas(AuCentre("{B.Nombre}", 15.0, if (Ai >= B.Nombre) then Vert else Rouge), X + 44.0, Y + 93.0, 40.0, 20.0, 4)}
+                    else:
+                        set Cases += array{PlacerBas(AuCentre("X", 46.0, Rouge), X + 3.0, Y + 8.0, 100.0, 60.0, 3)}
+                # La matière, et ce qu'on a en stock.
+                if (Id := M.Pieces[0], G := GenreDe[Id], B := CoutDe(G)[0]):
+                    set Cases += array{PlacerBas(AuCentre("{M.Nom} : tu as {Combien(Sac, B.Id)} {NomObjet(B.Id)}", 19.0, NamedColors.Gold), -300.0, -292.0, 600.0, 26.0, 4)}
+            Aides := if (C.Barre?) then "Tirer : poser (reste appuyé)     Molette : changer de morceau     Recharger : matière     S'accroupir : tourner     Viser : sortir" else "Tirer : poser     S'accroupir : tourner     Viser : sortir     Molette : les murs"
+            set Cases += array{PlacerBas(AuCentre(Aides, 16.0, MakeColorFromSRGBValues(214, 220, 228)), -640.0, -124.0, 1280.0, 24.0, 4)}
+            Ecran := canvas{Slots := Cases}
+            if (set Barres[Joueur] = Ecran) {}
+            Interface.AddWidget(Ecran)
+
+    # Pourquoi l'aperçu est rouge.
+    AiderBatir(Joueur:player, C:constructeur, G:genre_piece, Souci:string):void =
+        Aider(Joueur, if (Souci = "") then (if (C.Barre?) then "" else G.Nom) else "{G.Nom} : {Souci}")
+
+    AuCentre(Contenu:string, Taille:float, Couleur:color):text_block =
+        text_block{DefaultText := TexteLibre(Contenu), DefaultTextColor := Couleur, DefaultTextSize := Taille, DefaultJustification := text_justification.Center, DefaultShadowOffset := option{(/UnrealEngine.com/Temporary/UI:)vector2{X := 1.5, Y := 1.5}}, DefaultShadowColor := NamedColors.Black, DefaultShadowOpacity := 0.85}
+
+    # Compté depuis le milieu du bas de l'écran.
+    PlacerBas(Quoi:widget, X:float, Y:float, Largeur:float, Hauteur:float, Couche:type{_N:int where 0 <= _N, _N <= 100}):canvas_slot =
+        Bas := (/UnrealEngine.com/Temporary/UI:)vector2{X := 0.5, Y := 1.0}
+        canvas_slot{
+            Anchors := anchors{Minimum := Bas, Maximum := Bas},
+            Offsets := margin{Left := X, Top := Y, Right := Largeur, Bottom := Hauteur},
+            Alignment := (/UnrealEngine.com/Temporary/UI:)vector2{X := 0.0, Y := 0.0},
+            SizeToContent := false,
+            ZOrder := Couche,
+            Widget := Quoi}
+
+    var DerniereAide:[player]string = map{}
     Aider(Joueur:player, Texte:string):void =
-        if (Aide := AideTexte[Joueur]):
-            Aide.SetText(TexteLibre(Texte))
+        if (Bloc := AideTexte[Joueur], not (DerniereAide[Joueur] or "?") = Texte):
+            if (set DerniereAide[Joueur] = Texte) {}
+            Bloc.SetText(TexteLibre(Texte))
 
     ToucheMenu(Agent:agent):void =
         if (Joueur := player[Agent], Maintenant := GetSimulationElapsedTime(), Maintenant - (DernierMenu[Joueur] or -100.0) > 0.6):
@@ -862,6 +966,41 @@ jeu_zombie_device := class(creative_device):
                 C.Fin.Signal()
             else:
                 Arsenal().Viser(Joueur)
+
+    # Avec un repas, un soin ou un appareil en main, tirer sert à le prendre.
+    ToucheUtiliser(Agent:agent):void =
+        if (Joueur := player[Agent], not EnChantier[Joueur]):
+            Tenu := Arsenal().EnMain(Joueur)
+            if (Tenu <> "", not SePorte[Tenu]):
+                Utiliser(Joueur, Tenu)
+
+    # Ce que fait un objet quand on s'en sert, depuis le sac ou en main.
+    Utiliser(Joueur:player, Id:string):void =
+        Sac := LireSauvegarde(Joueur)
+        if (Combien(Sac, Id) > 0):
+            Repas := for (P : Prises, P.Id = Id) do 1
+            if (Repas.Length > 0):
+                Combat().Prendre(Joueur, Id)
+            else if (Id = "antidote"):
+                PrendreAntidote(Joueur)
+            else if (Id = "gourde" or Id = "eau"):
+                Boire(Joueur)
+            else if (EstUnGadget[Id]):
+                UtiliserGadget(Joueur, Id)
+            else if (EstUnEffet[Id]):
+                ChoisirEffet(Joueur, Id)
+            else if (Dans[Fleches4, Id]):
+                ChoisirFleche(Joueur, Id)
+            else if (ArmeDeJetDe[Id]):
+                if (Sac.ArmeDeJet <> Id):
+                    ChoisirJet(Joueur, Id)
+                Arsenal().Lancer(Joueur)
+        # Le dernier est parti : sa place dans la barre se libère.
+        if (Combien(LireSauvegarde(Joueur), Id) <= 0, Dans[LireSauvegarde(Joueur).Equipement, Id]):
+            Arsenal().Basculer(Joueur, Id)
+
+    EstUnGadget(Id:string)<transacts><decides>:void =
+        Id = "jumelles" or Id = "drone_eclaireur" or Id = "detecteur_de_metaux" or Id = "scanner" or Id = "cape_optique"
 
     # Les machines travaillent toutes seules, une fois par minute.
     BoucleProduction()<suspends>:void =
@@ -1003,7 +1142,6 @@ jeu_zombie_device := class(creative_device):
                     AppliquerEquipement(Joueur, true)
                     Dire(Joueur, TexteLibre("Fabriqué : {T.Nom}{if (Nombre > 1) then " x{Nombre}" else ""}"), 2.0)
                     GagnerXp(Joueur, if (UnSeul[Id]) then 15 + T.Niveau else Min(60, 4 * Fait))
-                    Defis().Compter(Joueur, "fabriquer", Fait)
                     # Une arme sort parfois meilleure que prévu.
                     if (SePorte[Id] or ArmeDeJetDe[Id]):
                         Forger(Joueur, Id, T.Nom)
@@ -1036,8 +1174,8 @@ jeu_zombie_device := class(creative_device):
     # Ce que coûte le passage au rang donné : une part de la recette de l'arme, et des pièces.
     CoutAmelioration(Id:string, Rang:int)<transacts>:[]ingredient =
         Niveau := if (T := RecetteDe[Id]) then T.Niveau else 1
-        Matieres := if (T := RecetteDe[Id]) then (for (C : T.Cout, not SePorte[C.Id], not ArmeDeJetDe[C.Id], C.Id <> "piece") do ingredient{Id := C.Id, Nombre := Max(1, Quotient0(C.Nombre * Rang + 1, 2))}) else array{}
-        Matieres + array{ingredient{Id := "piece", Nombre := 10 * Rang + Quotient0(Niveau * Rang, 2)}}
+        Composition := if (T := RecetteDe[Id]) then (for (C : T.Cout, not SePorte[C.Id], not ArmeDeJetDe[C.Id], C.Id <> "piece") do ingredient{Id := C.Id, Nombre := Max(1, Quotient0(C.Nombre * Rang + 1, 2))}) else array{}
+        Composition + array{ingredient{Id := "piece", Nombre := 10 * Rang + Quotient0(Niveau * Rang, 2)}}
 
     # Le prochain pas : +1 jusqu'à +5, puis on reforge pour tenter une meilleure qualité.
     CoutForge(Sac:sauvegarde_joueur, Id:string)<transacts>:[]ingredient =
@@ -1073,7 +1211,6 @@ jeu_zombie_device := class(creative_device):
                     if (Tiree > Avant):
                         AnnoncerQualite(Joueur, Nom, Tiree)
                     GagnerXp(Joueur, 10 + 5 * Rang)
-                    Defis().Compter(Joueur, "ameliorer", 1)
             else:
                 Dire(Joueur, TexteLibre("Il manque : {TexteAvoir(Sac, Cout)}"), 3.0)
         Rafraichir(Joueur)
@@ -1182,7 +1319,6 @@ jeu_zombie_device := class(creative_device):
         # Séparé du test suivant : un test raté dans le même if annulerait l'écriture.
         if (EcrireSauvegarde[Joueur, AvecXp(Sac, Gain)]) {}
         if (Gain > 0):
-            Defis().Compter(Joueur, "xp", Gain)
             Maintenant := GetSimulationElapsedTime()
             Cumul := if (X := XpRecent[Joueur], X(1) > Maintenant) then X(0) + Gain else Gain
             if (set XpRecent[Joueur] = (Cumul, Maintenant + 3.0)) {}
@@ -1406,25 +1542,21 @@ jeu_zombie_device := class(creative_device):
             Barre := Pave(NamedColors.Gold, 1.0, 1.0, 8.0)
             if (set XpBarre[Joueur] = Barre, set NiveauTexte[Joueur] = Niveau, set XpTexte[Joueur] = Xp, set PointsTexte[Joueur] = Points, set PointsFond[Joueur] = Surligne, set SpeciauxTexte[Joueur] = Speciaux) {}
             if (set HeureTexte[Joueur] = Heure, set SacTexte[Joueur] = Sac, set AideTexte[Joueur] = Aide, set BoussoleTexte[Joueur] = Boussole, set MissionTexte[Joueur] = Objectif, set GainsTexte[Joueur] = Gagne) {}
+            if (set DerniereAide[Joueur] = "") {}
             if (not Menus[Joueur]):
                 if (set Menus[Joueur] = menu_joueur{Jeu := Self, Joueur := Joueur}) {}
             Avance := Pave(NamedColors.Gold, 1.0, 1.0, 5.0)
-            TitreDefis := Libelle(MakeColorFromSRGBValues(214, 220, 228), 16.0)
-            TitreDefis.SetText(TexteLibre("Défis du jour"))
             if (set MissionBarre[Joueur] = Avance) {}
-            # Six cases pour les derniers objets ramassés, et trois pastilles pour les défis du jour.
+            # Six cases pour les derniers objets trouvés.
             Fonds := for (I := 0..5) do texture_block{DefaultImage := Icones.T_case, DefaultTint := MakeColorFromSRGBValues(20, 24, 30)}
             Images := for (I := 0..5) do texture_block{DefaultImage := Icones.T_vide}
             Nombres := for (I := 0..5) do Libelle(NamedColors.White, 16.0)
             Noms := for (I := 0..5) do Libelle(MakeColorFromSRGBValues(214, 220, 228), 11.0)
-            Pastilles := for (I := 0..2) do texture_block{DefaultImage := Icones.T_pastille, DefaultTint := MakeColorFromSRGBValues(90, 96, 106)}
-            if (set RecentFonds[Joueur] = Fonds, set RecentImages[Joueur] = Images, set RecentNombres[Joueur] = Nombres, set RecentNoms[Joueur] = Noms, set DefiPastilles[Joueur] = Pastilles) {}
+            if (set RecentFonds[Joueur] = Fonds, set RecentImages[Joueur] = Images, set RecentNombres[Joueur] = Nombres, set RecentNoms[Joueur] = Noms) {}
             var Cases:[]canvas_slot = array{}
             for (I -> F : Fonds, Im := Images[I], Nb := Nombres[I], Nm := Noms[I]):
                 Gauche := 28.0 + 70.0 * I
-                set Cases += array{PlacerImage(F, Gauche, 396.0 + D, 64.0, 64.0), PlacerImage(Im, Gauche + 9.0, 399.0 + D, 46.0, 46.0), PlacerEcrit(Nm, Gauche + 5.0, 404.0 + D), PlacerEcrit(Nb, Gauche + 6.0, 438.0 + D)}
-            for (I -> P : Pastilles):
-                set Cases += array{PlacerImage(P, 204.0 + 24.0 * I, 361.0 + D, 18.0, 18.0)}
+                set Cases += array{PlacerImage(F, Gauche, 356.0 + D, 64.0, 64.0), PlacerImage(Im, Gauche + 9.0, 359.0 + D, 46.0, 46.0), PlacerEcrit(Nm, Gauche + 5.0, 364.0 + D), PlacerEcrit(Nb, Gauche + 6.0, 398.0 + D)}
             Ecran := canvas{Slots := Cases + array{
                 PlacerTexte(Heure, 0.5, 0.0, 14.0),
                 # Niveau et points
@@ -1444,15 +1576,11 @@ jeu_zombie_device := class(creative_device):
                 PlacerEcrit(Objectif, 44.0, 276.0 + D),
                 PlacerBloc(Pave(NamedColors.Black, 0.7, 446.0, 5.0), 44.0, 334.0 + D),
                 PlacerBloc(Avance, 44.0, 334.0 + D),
-                # Défis du jour : trois pastilles
-                PlacerBloc(Pave(NamedColors.Black, 0.5, 262.0, 30.0), 28.0, 355.0 + D),
-                PlacerImage(texture_block{DefaultImage := (if (T := IconeDe["defi"]) then T else Icones.T_vide)}, 36.0, 356.0 + D, 28.0, 28.0),
-                PlacerEcrit(TitreDefis, 72.0, 359.0 + D),
-                PlacerEcrit(Sac, 32.0, 468.0 + D),
+                PlacerEcrit(Sac, 32.0, 428.0 + D),
                 PlacerTexte(Gagne, 0.985, 0.38, 0.0),
                 PlacerTexte(Boussole, 0.5, 0.0, 56.0),
                 PlacerTexte(Annonce, 0.5, 0.0, 118.0),
-                PlacerTexte(Aide, 0.5, 1.0, -230.0)}}
+                PlacerTexte(Aide, 0.5, 1.0, -330.0)}}
             if (set Ecrans[Joueur] = Ecran) {}
             Interface.AddWidget(Ecran)
 
@@ -1560,8 +1688,6 @@ jeu_zombie_device := class(creative_device):
             Dire(Joueur, TexteLibre("Sac plein : {NomObjet(Id)}. Il faut un coffre de plus."), 2.0)
         if (EcrireSauvegarde[Joueur, Copie(Sac, ?Objets := Ajouter(Sac.Objets, Id, Voulu - Avant))]):
             Rafraichir(Joueur)
-        if (Id = "piece", Nombre > 0):
-            Defis().Compter(Joueur, "or", Nombre)
 
     # Les derniers matériaux ramassés, pour l'écran. Le reste est dans la page « Sac ».
     var Recents:[player][]string = map{}
@@ -1606,10 +1732,6 @@ jeu_zombie_device := class(creative_device):
                 Image.SetVisibility(widget_visibility.Hidden)
                 Nombre.SetText(TexteLibre(""))
                 Nom.SetText(TexteLibre(""))
-        # Les défis du jour : une pastille verte par défi réussi.
-        Payes := Defis().Compteurs(Sac)(1)
-        for (I -> Pastille : (DefiPastilles[Joueur] or array{})):
-            Pastille.SetTint(if (P := Payes[I], P > 0) then MakeColorFromSRGBValues(110, 220, 120) else MakeColorFromSRGBValues(90, 96, 106))
         # Le bloc du niveau : la barre pleine, on monte de niveau.
         Niveau := NiveauDe(Sac.Xp)
         Entier := XpPourMonter(Niveau)
@@ -1634,13 +1756,13 @@ jeu_zombie_device := class(creative_device):
             Fond.SetOpacity(if (Possibles > 0) then 0.45 else 0.0)
         if (Texte := SpeciauxTexte[Joueur]):
             if (Possibles > 0):
-                Texte.SetText(TexteLibre("{Possibles} technologie{if (Possibles > 1) then "s" else ""} à débloquer : 2 appuis rapides sur s'accroupir"))
+                Texte.SetText(TexteLibre("{Possibles} technologie{if (Possibles > 1) then "s" else ""} à débloquer : ouvre l'inventaire"))
                 Texte.SetTextColor(MakeColorFromSRGBValues(120, 230, 235))
             else if (Speciaux > 0):
                 Texte.SetText(TexteLibre("Points spéciaux   {Speciaux}"))
                 Texte.SetTextColor(MakeColorFromSRGBValues(200, 150, 255))
             else:
-                Texte.SetText(TexteLibre("Menu : 2 appuis rapides sur s'accroupir"))
+                Texte.SetText(TexteLibre("Inventaire et menus : la touche d'inventaire"))
                 Texte.SetTextColor(MakeColorFromSRGBValues(170, 176, 184))
         Carnet().Verifier(Joueur)
         if (Texte := MissionTexte[Joueur]):
@@ -1658,26 +1780,6 @@ jeu_zombie_device := class(creative_device):
         Centre + vector3{Left := Cos(Angle) * Rayon, Up := 0.0, Forward := Sin(Angle) * Rayon}
 
 # ---------- Liens entre les objets du monde et le jeu ----------
-
-objet_au_sol := class:
-    Jeu:jeu_zombie_device
-    Id:string
-    Objet:entity
-    Lieu:int
-
-    QuandRamasse(Agent:agent):void =
-        # GetParent évite que deux joueurs prennent le même objet.
-        if (Joueur := player[Agent], Objet.GetParent[], Jeu.PeutPrendre[LireSauvegarde(Joueur), Id]):
-            Objet.RemoveFromParent()
-            Pris := Jeu.QuantiteRamassee(LireSauvegarde(Joueur), Id)
-            Jeu.Carnet().Ramasse(Joueur, Id, Pris)
-            Jeu.Donner(Joueur, Id, Pris)
-            if (RareteDe(Id) >= 3):
-                Jeu.SonRare.Play(Joueur)
-            # Plus c'est rare, plus ça rapporte.
-            Jeu.GagnerXp(Joueur, if (Gain := array{1, 1, 2, 4, 8}[RareteDe(Id)]) then Gain else 1)
-            if (Lieu >= 0):
-                spawn { Jeu.FaireRevenir(Lieu) }
 
 zombie_elimine := class:
     Jeu:jeu_zombie_device

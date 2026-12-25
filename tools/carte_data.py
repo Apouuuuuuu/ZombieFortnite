@@ -26,6 +26,25 @@ for k in R:
     L += autres[:n] + bois[:n]
     D = dedans[k][:]; random.shuffle(D); coff = espacer(D, 5, 1500); coffres += coff + espacer([(p[1], p[2], p[3]) for p in autres], 7 - len(coff), 3000)
     L += [("militaire" if k == "militaire" else "toxique" if k == "contamine" else "maison",) + tuple(p) for p in D if p not in coff][:110]
+# Les caisses : rien ne traîne par terre, tout est dedans. Chaque sorte a son genre de butin (monde.verse, Fouiller).
+# Dans les maisons : valises, glacières, outils. Dehors : caisses de ravitaillement, outils près des routes, munitions chez les militaires.
+CAISSES = int(os.environ.get("CAISSES", 30)); caisses = []; _hasard = random.getstate()  # le reste de la carte ne doit pas bouger
+SORTES = dict(banlieue=("valise", "glaciere", "outils", "caisse"), campagne=("glaciere", "caisse", "outils", "valise"), foret=("caisse", "valise", "glaciere"), centre=("valise", "outils", "glaciere", "munitions", "caisse"),
+              marais=("caisse", "glaciere", "valise"), port=("outils", "caisse", "munitions"), montagne=("caisse", "valise", "munitions"), militaire=("munitions", "caisse", "outils"), contamine=("caisse", "munitions", "outils"))
+for k in R:
+    loin = [c for c in coffres if region(c[0] / 100, c[1] / 100) == k]
+    D = [("d",) + tuple(p) for p in dedans[k] if p not in coffres]; E = [("e",) + tuple(p[1:4]) for p in par[k]]
+    pris_ = [("c",) + tuple(c) for c in loin]; random.shuffle(D); random.shuffle(E); out = []
+    for lot, n, ecart in ((D, CAISSES // 2, 1100), (E, CAISSES, 2600)):
+        for p in lot:
+            if len(out) >= n: break
+            if all((p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2 > ecart ** 2 for q in out + pris_): out.append(p)
+    for i, p in enumerate(out):
+        S = SORTES[k] if p[0] == "d" else [x for x in SORTES[k] if x != "valise"] or SORTES[k]
+        caisses.append((S[i % len(S)],) + p[1:4])
+# Quelques-unes tout près du départ, pour les premières minutes.
+for x, y, z_ in ((3300, 900, "caisse"), (3500, -1300, "outils"), (-3400, 1500, "valise"), (-3300, -1200, "glaciere"), (900, 3600, "caisse"), (-1200, -3500, "outils")): caisses.append((z_, x, y, round(h(x / 100, y / 100) * 100)))
+random.setstate(_hasard)
 # plans : (identifiant, région, x, y en m) ; on prend le point intérieur le plus proche
 PLANS = [("baliste_geante", -60, -138), ("grappin", -14, 200), ("hydroglisseur", -385, 44), ("aimant_geant", -270, 300), ("foreuse_chauffante", 60, -365), ("canon_a_impulsion", 300, -272), ("purificateur_d_air", 335, 215), ("arc_du_braconnier", -80, 140), ("batte_du_champion", 100, 140), ("hache_du_bourreau", -80, 200), ("bouclier_du_policier", -20, 200), ("fusil_des_glaces", 145, -315), ("moto_du_fantome", -250, -185), ("katana_rouge", -320, 200), ("mitrailleuse_du_bunker", 340, -290), ("tromblon_du_pirate", -235, -50)]
 def proche(x, y): return min(INT, key=lambda p: (p[0] / 100 - x) ** 2 + (p[1] / 100 - y) ** 2) if INT else (round(x * 100), round(y * 100), round(h(x, y) * 100))
@@ -54,7 +73,7 @@ for k in R:
     q = [p for p in par[k] if max(abs(p[1]), abs(p[2])) > 6000 and all((p[1] / 100 - x) ** 2 + (p[2] / 100 - y) ** 2 > 45 ** 2 for _, x, y in NIDS)]
     repaires += [(k, p[1], p[2], p[3]) for p in espacer(q, NB[k], 8500)]
     assert sum(r[0] == k for r in repaires) == NB[k], (k, len(q))
-pris = {p[1:4] for p in plans} | {tuple(c) for c in coffres}; disques = []
+pris = {p[1:4] for p in plans} | {tuple(c) for c in coffres} | {c[1:4] for c in caisses}; disques = []
 for k in R: disques += espacer([p for p in dedans[k] if tuple(p) not in pris], 2 if k in ("campagne", "foret") else 3, 4000)
 ZONES = sorted({p[0] for p in L}); assert len(ZONES) <= 10, ZONES
 P = 20; col = len(range(-430, 431, P)); lig = len(range(-480, 481, P)); G = [round(h(x, y) * 10) for x in range(-480, 481, P) for y in range(-430, 431, P)]
@@ -71,9 +90,13 @@ GR = {}
 plie = lambda k, x, y, z: (((round(x / 10) + 5000) * 10000 + round(y / 10) + 5000) * 1000 + round(z / 10) + 100) * 10 + ZONES.index(k)
 for p in L: GR.setdefault(carre(p[1], p[2])[0] * 100 + carre(p[1], p[2])[1], []).append(plie(*p))
 o += [f"    {c} => array{{" + ", ".join(map(str, GR[c])) + "}" for c in sorted(GR)]
-o += ["", "CoffresDuMonde:[]endroit = array:"] + [f'    endroit{{Zone := "coffre", X := {x}.0, Y := {y}.0, Z := {z}.0}}' for x, y, z in coffres]
+o += ["", "CoffresDuMonde:[]endroit = array:"] + [f'    endroit{{Zone := "coffre", X := {x}.0, Y := {y}.0, Z := {z}.0}}' for x, y, z in coffres] + [f'    endroit{{Zone := "{k}", X := {x}.0, Y := {y}.0, Z := {z}.0}}' for k, x, y, z in caisses]
 o += ["", "PlansDuMonde:[]cache_de_plan = array:"] + [f'    cache_de_plan{{Id := "{i}", X := {x}.0, Y := {y}.0, Z := {z}.0}}' for i, x, y, z in plans]
 o += ["", "NidsDeBoss:[]nid_de_boss = array:"] + [f'    nid_de_boss{{Id := "{i}", X := {x * 100}.0, Y := {y * 100}.0, Z := {round(h(x, y) * 100)}.0}}' for i, x, y in NIDS]
 o += ["", "# Zone : la région.", "RepairesDuMonde:[]endroit = array:"] + [f'    endroit{{Zone := "{k}", X := {x}.0, Y := {y}.0, Z := {z}.0}}' for k, x, y, z in repaires]
 o += ["", "DisquesDuMonde:[]endroit = array:"] + [f'    endroit{{Zone := "disque", X := {x}.0, Y := {y}.0, Z := {z}.0}}' for x, y, z in disques]
-open(os.path.join(ici, "..", "uefn", "Content", "carte.verse"), "w", encoding="utf-8").write("\n".join(o) + "\n"); print(ajout, "points de sol ajoutés ;", len(L), "endroits,", len(coffres), "coffres", {k: (len(par[k]), len(dedans[k])) for k in R})
+open(os.path.join(ici, "..", "uefn", "Content", "carte.verse"), "w", encoding="utf-8").write("\n".join(o) + "\n"); print(ajout, "points de sol ajoutés ;", len(L), "endroits,", len(coffres), "coffres,", len(caisses), "caisses", {k: (len(par[k]), len(dedans[k])) for k in R})
+
+# Ce que tools/editeur/poser_formes.py pose dans le niveau : coffres et caisses (dans cet ordre), puis plans, nids, repaires et radios.
+json.dump(dict(contenants=[("x_coffre", x, y, z) for x, y, z in coffres] + [("x_" + k, x, y, z) for k, x, y, z in caisses], plans=[(x, y, z) for i, x, y, z in plans],
+     nids=[(x * 100, y * 100, round(h(x, y) * 100)) for i, x, y in NIDS], repaires=[p[1:] for p in repaires], radios=disques), open(os.path.join(ici, "monde_pose.json"), "w"))

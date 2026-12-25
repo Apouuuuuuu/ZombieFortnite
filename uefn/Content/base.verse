@@ -1,5 +1,5 @@
 # La base : ce qui se construit, où, combien ça tient, et la sauvegarde.
-# Les pièces sont posées sur une grille de cases de 4 m, avec des étages de 3,2 m.
+# Même grille que Fortnite : des cases de 5,12 m et des étages de 3,84 m, avec les murs, sols et escaliers de Fortnite.
 
 using { /Fortnite.com/Characters }
 using { /Fortnite.com/Devices }
@@ -44,117 +44,170 @@ genre_piece := struct<computes>:
     # Les zombies s'y attaquent quand elle leur barre la route.
     Cible:logic
 
-DemiCase:float = 200.0
-HauteurEtage:float = 320.0
+DemiCase:float = 256.0
+HauteurEtage:float = 384.0
+# En demi-cases : la base fait onze cases de côté.
 LimiteBase:int = 11
 EtageMaxi:int = 3
 PiecesMaxi:int = 350
 # On ne fabrique avec les stations que près de la base, en unités.
-RayonBase:float = 3300.0
+RayonBase:float = 3600.0
+
+# ---------- La barre de construction ----------
+
+# Les matières, de la plus faible à la plus solide, et la technologie de chacune. Le bois est connu dès le départ.
+matiere := struct<computes>:
+    Nom:string
+    Techno:string
+    # Mur, porte, fenêtre, passage, sol, escalier : dans l'ordre de la barre.
+    Pieces:[]string
+
+Matieres:[]matiere = array:
+    matiere{Nom := "Bois", Techno := "construction_en_bois", Pieces := array{"mur_bois", "porte_en_bois", "fenetre_bois", "encadrement_bois", "sol_bois", "escalier_bois"}}
+    matiere{Nom := "Pierre", Techno := "construction_en_pierre", Pieces := array{"mur_pierre", "porte_en_pierre", "fenetre_pierre", "encadrement_pierre", "sol_pierre", "escalier_pierre"}}
+    matiere{Nom := "Métal", Techno := "construction_en_metal", Pieces := array{"mur_metal", "porte_en_metal", "fenetre_metal", "encadrement_metal", "sol_metal", "escalier_metal"}}
+    matiere{Nom := "Acier", Techno := "construction_en_acier", Pieces := array{"mur_acier", "sas_blinde", "fenetre_acier", "encadrement_acier", "sol_acier", "escalier_acier"}}
+    matiere{Nom := "Blindé", Techno := "construction_en_blinde", Pieces := array{"mur_blinde", "portail_militaire", "fenetre_blinde", "encadrement_blinde", "sol_blinde", "escalier_blinde"}}
+
+NomsDeBarre:[]string = array{"Mur", "Porte", "Fenêtre", "Passage", "Sol", "Escalier", "Démonter"}
 
 # Ce que chaque joueur est en train de poser.
 constructeur := class:
     Jeu:jeu_zombie_device
     Joueur:player
     # Vide quand on démonte.
-    Genre:?genre_piece
+    var Genre:?genre_piece = false
+    # Vrai avec la touche « construire » : on fait défiler les morceaux de mur. Faux pour une machine choisie dans le menu.
+    var Barre:logic = false
+    var Rang:int = 0
+    var Matiere:int = 0
     Fin:event() = event(){}
     var Tour:int = 0
     var Visee:?piece_sauvee = false
     var ADemonter:?piece_vivante = false
-
     var EnCours:logic = false
-
     var DernierGeste:float = 0.0
 
     Tourner(Agent:agent):void =
         if (Agent = Joueur, T := Mod[Tour + 1, 4]):
             set Tour = T
 
-    # Le tir arrive par deux chemins, au cas où l'un des deux ne marche pas chez un joueur.
     Poser(Agent:agent):void =
-        if (Agent = Joueur, GetSimulationElapsedTime() - DernierGeste > 0.25):
+        if (Agent = Joueur):
+            Valider(0.2)
+
+    # Un appui long pose à la suite, comme dans Fortnite.
+    Valider(Ecart:float):void =
+        if (GetSimulationElapsedTime() - DernierGeste > Ecart):
             set DernierGeste = GetSimulationElapsedTime()
-            Valider()
+            if (G := Genre?):
+                if (V := Visee?):
+                    Jeu.Base().PoserPiece(Joueur, G, V)
+            else if (P := ADemonter?):
+                Jeu.Base().Demonter(Joueur, P)
 
-    PoserAussi(R:tuple(player, logic)):void = Poser(R(0))
-    TournerAussi(R:tuple(player, logic)):void = Tourner(R(0))
+    Suivant(Agent:agent):void =
+        if (Agent = Joueur):
+            Defiler(1)
 
-    Valider():void =
-        if (G := Genre?):
-            if (V := Visee?):
-                Jeu.Base().PoserPiece(Joueur, G, V)
-        else if (P := ADemonter?):
-            Jeu.Base().Demonter(Joueur, P)
+    Precedent(Agent:agent):void =
+        if (Agent = Joueur):
+            Defiler(-1)
 
-    # L'aperçu suit le regard jusqu'à ce qu'on arrête.
+    Defiler(Pas:int):void =
+        # Depuis une machine, on passe à la barre.
+        if (not Barre?):
+            set Barre = true
+            set Rang = 0
+        else if (R := Mod[Rang + Pas + NomsDeBarre.Length, NomsDeBarre.Length]):
+            set Rang = R
+        Choisir()
+
+    # « Recharger » change de matière, parmi celles qu'on connaît.
+    AutreMatiere(R:tuple(player, logic)):void =
+        if (R(0) = Joueur, Barre?):
+            Sac := LireSauvegarde(Joueur)
+            var Trouve:logic = false
+            for (Pas := 1..Matieres.Length, not Trouve?, N := Mod[Matiere + Pas, Matieres.Length], M := Matieres[N], Connait[Sac, M.Techno]):
+                set Trouve = true
+                set Matiere = N
+            Choisir()
+
+    Choisir():void =
+        set Tour = 0
+        if (Barre?):
+            set Genre = if (M := Matieres[Matiere], Id := M.Pieces[Rang], G := GenreDe[Id]) then option{G} else false
+        Jeu.MontrerBarre(Joueur, Self)
+
+    # L'aperçu : une boîte de lumière, verte ou rouge, qu'on traverse. Elle suit le regard jusqu'à ce qu'on arrête.
     Lancer()<suspends>:void =
-        Apercu := entity{}
         Bon := entity{}
         Mauvais := entity{}
         FormeBon := Modeles.SM_fantome{Entity := Bon}
         FormeMauvais := Modeles.SM_fantome_rouge{Entity := Mauvais}
         for (F : array{FormeBon, FormeMauvais}):
-            SansCollision(F)
+            Traverser(F)
         Bon.AddComponents(array{FormeBon})
         Mauvais.AddComponents(array{FormeMauvais})
-        # Pour démonter, la boîte rouge est la racine : un enfant de racine vide ne s'affiche pas.
-        RougeSeul := Modeles.SM_fantome_rouge{Entity := Apercu}
-        if (G := Genre?):
-            Boite := transform{Translation := vector3{Left := 0.0, Up := -2.0, Forward := 0.0}, Scale := vector3{Left := G.Profondeur + 0.06, Up := G.Hauteur + 0.06, Forward := G.Largeur + 0.06}}
-            Bon.SetLocalTransform(Boite)
-            Mauvais.SetLocalTransform(Boite)
-            if (M := ModelePiece[Apercu, G.Id]):
-                SansCollision(M)
-                Apercu.AddComponents(array{M})
-            Apercu.AddEntities(array{Bon, Mauvais})
-        else:
-            SansCollision(RougeSeul)
-            Apercu.AddComponents(array{RougeSeul})
-        Jeu.AjouterAuMonde(Apercu)
+        for (E : array{Bon, Mauvais}):
+            Jeu.AjouterAuMonde(E)
+        for (F : array{FormeBon, FormeMauvais}):
+            Traverser(F)
         # Cachés sous la carte tant qu'on ne vise rien.
-        Cachette := vector3{Left := 0.0, Up := Jeu.SolUp() - 3000.0, Forward := 0.0}
-        Boutons := array{Jeu.BoutonPoser, Jeu.BoutonTourner}
+        Cachette := transform{Translation := vector3{Left := 0.0, Up := Jeu.SolUp() - 3000.0, Forward := 0.0}}
+        Boutons := array{Jeu.BoutonPoser, Jeu.BoutonTourner, Jeu.BoutonSuivant, Jeu.BoutonPrecedent}
         for (Bouton : Boutons):
             Bouton.Register(Joueur)
-        Abo1 := Jeu.BoutonPoser.PressedEvent.Subscribe(Poser)
-        Abo2 := Jeu.BoutonTourner.PressedEvent.Subscribe(Tourner)
-        var Autres:[]cancelable = array{}
+        var Abos:[]cancelable = array:
+            Jeu.BoutonPoser.PressedEvent.Subscribe(Poser)
+            Jeu.BoutonTourner.PressedEvent.Subscribe(Tourner)
+            Jeu.BoutonSuivant.PressedEvent.Subscribe(Suivant)
+            Jeu.BoutonPrecedent.PressedEvent.Subscribe(Precedent)
         if (Entree := GetPlayerInput[Joueur]):
-            set Autres = array{Entree.GetInputEvents(WeaponPrimary).TriggerActivationEvent.Subscribe(PoserAussi), Entree.GetInputEvents(Reload).TriggerActivationEvent.Subscribe(TournerAussi)}
+            Entree.AddInputMapping(RangedWeaponMapping)
+            set Abos += array{Entree.GetInputEvents(Reload).TriggerActivationEvent.Subscribe(AutreMatiere)}
         set EnCours = true
+        Choisir()
         race:
             Fin.Await()
             loop:
                 if (Perso := Joueur.GetFortCharacter[], Perso.IsActive[]):
+                    var Boite:transform = Cachette
+                    var Bonne:logic = false
                     if (G := Genre?):
                         V := Jeu.Base().Viser(Perso, G, Tour)
                         set Visee = option{V}
-                        Possible := Jeu.Base().Raison(Joueur, G, V)
-                        Apercu.SetGlobalTransform(Jeu.Base().Placement(V, G.Place))
-                        set FormeBon.Visible = if (Possible = "") then true else false
-                        set FormeMauvais.Visible = if (Possible = "") then false else true
-                        Jeu.Aider(Joueur, if (Possible = "") then "{G.Nom}\nTirer : poser     S'accroupir : tourner     Viser : arrêter" else "{G.Nom} : {Possible}\nS'accroupir : tourner     Viser : arrêter")
+                        Souci := Jeu.Base().Raison(Joueur, Perso, G, V)
+                        set Bonne = if (Souci = "") then true else false
+                        Place := Jeu.Base().Placement(V, G.Place)
+                        set Boite = transform{Translation := Place.Translation, Rotation := Place.Rotation, Scale := vector3{Left := G.Profondeur + 0.08, Up := G.Hauteur + 0.04, Forward := G.Largeur + 0.04}}
+                        Jeu.AiderBatir(Joueur, Self, G, Souci)
+                        # Un mur, un sol, un escalier : on garde le doigt dessus et ça continue.
+                        if (Bonne?, Barre?, Jeu.BoutonPoser.IsHeld[Joueur]):
+                            Valider(0.22)
                     else:
                         set ADemonter = Jeu.Base().PieceVisee(Perso)
                         if (P := ADemonter?):
                             Place := Jeu.Base().Placement(P.Donnee, P.Genre.Place)
-                            Apercu.SetGlobalTransform(transform{Translation := Place.Translation, Rotation := Place.Rotation, Scale := vector3{Left := P.Genre.Profondeur + 0.1, Up := P.Genre.Hauteur + 0.1, Forward := P.Genre.Largeur + 0.1}})
-                            Jeu.Aider(Joueur, "Démonter : {P.Genre.Nom}\nTirer : récupérer     Viser : arrêter")
+                            set Boite = transform{Translation := Place.Translation, Rotation := Place.Rotation, Scale := vector3{Left := P.Genre.Profondeur + 0.12, Up := P.Genre.Hauteur + 0.06, Forward := P.Genre.Largeur + 0.12}}
+                            Jeu.Aider(Joueur, "Démonter : {P.Genre.Nom}")
                         else:
-                            Apercu.SetGlobalTransform(transform{Translation := Cachette})
-                            Jeu.Aider(Joueur, "Regarde un morceau de la base à démonter\nViser : arrêter")
+                            Jeu.Aider(Joueur, "Regarde un morceau de la base à démonter")
+                    Bon.SetGlobalTransform(if (Bonne?) then Boite else Cachette)
+                    Mauvais.SetGlobalTransform(if (Bonne?) then Cachette else Boite)
                 else:
                     break
-                Sleep(0.06)
+                Sleep(0.04)
         set EnCours = false
-        Abo1.Cancel()
-        Abo2.Cancel()
-        for (Abo : Autres):
+        for (Abo : Abos):
             Abo.Cancel()
+        if (Entree := GetPlayerInput[Joueur]):
+            Entree.RemoveInputMapping(RangedWeaponMapping)
         for (Bouton : Boutons):
             Bouton.Unregister(Joueur)
-        Apercu.RemoveFromParent()
+        Bon.RemoveFromParent()
+        Mauvais.RemoveFromParent()
+        Jeu.CacherBarre(Joueur)
         Jeu.Aider(Joueur, "")
 
 SansCollision(M:mesh_component):void =
@@ -164,14 +217,19 @@ SansCollision(M:mesh_component):void =
 piece_vivante := class<unique>:
     Donnee:piece_sauvee
     Genre:genre_piece
+    # La poignée invisible (utiliser, ouvrir) : une entité vide quand la pièce ne sert à rien de tel.
     Objet:entity
+    # L'objet Fortnite qu'on voit.
+    Corps:?objet_fortnite = false
+    Lampe:?entity = false
     Position:vector3
     var Vie:float
+    var Debout:logic = true
     Tourelle:?tourelle = false
     Piege:?piege = false
     var Balles:int = 30
     var DernierTir:float = 0.0
-    var Battant:?entity = false
+    Porte:logic = false
     var Ouverte:logic = false
 
 base_du_joueur := class:
@@ -219,83 +277,141 @@ base_du_joueur := class:
 
     # ---------- Viser et vérifier ----------
 
+    # Comme dans Fortnite, on part de la case où se tient le joueur. Un mur va sur le bord qu'il regarde, un sol ou un
+    # escalier sur la case devant lui. En regardant en bas : sa propre case ; en l'air : l'étage du dessus.
+    # Si la place est prise, on propose la suivante toute seule.
     Viser(Perso:fort_character, G:genre_piece, Tour:int)<transacts>:piece_sauvee =
         Vue := Perso.GetGlobalViewTransform()
         Avant := Vue.Rotation.GetForwardAxis()
+        Corps := PositionCorps(Perso)
         Long := Max(0.01, Sqrt(Avant.Left * Avant.Left + Avant.Forward * Avant.Forward))
         VersL := Avant.Left / Long
         VersF := Avant.Forward / Long
-        # Plus on regarde loin, plus on pose loin.
-        Portee := if (Avant.Up < -0.6) then 230.0 else if (Avant.Up < -0.25) then 380.0 else 520.0
-        CibleL := Vue.Translation.Left + VersL * Portee
-        CibleF := Vue.Translation.Forward + VersF * Portee
-        # Les yeux sont à environ 1,6 m du sol.
-        Pieds := Vue.Translation.Up - Jeu.SolUp() - 100.0
-        Etage0 := if (E := Floor[Pieds / HauteurEtage]) then Max(0, E) else 0
-        Etage := if (Avant.Up > 0.35, G.Place <> place_piece.Objet) then Etage0 + 1 else Etage0
-        # Le devant d'un modèle est à sa droite (moins Left) : on le tourne vers le joueur.
-        var Quart:int = 0
+        Pieds := Corps.Up - 90.0 - Jeu.SolUp()
+        Etage0 := if (E := Floor[(Pieds + 60.0) / HauteurEtage]) then Max(0, E) else 0
+        Haut := if (Avant.Up > 0.3) then true else false
+        Bas := if (Avant.Up < -0.62) then true else false
+        # Quart regarde le joueur : la face d'un objet, le bas d'un escalier.
+        var Regard:int = 0
         var Mieux:float = -10.0
         for (Q := 0..3):
             Gauche := NouvelleRotation(Q).GetLeftAxis()
             Note := Gauche.Left * VersL + Gauche.Forward * VersF
             if (Note > Mieux):
                 set Mieux = Note
-                set Quart = Q
-        set Quart = if (Q2 := Mod[Quart + Tour, 4]) then Q2 else 0
-        if (G.Place = place_piece.Plancher or G.Place = place_piece.Objet):
-            piece_sauvee{Id := G.Id, X := 2 * Arrondi(CibleF / 400.0), Y := 2 * Arrondi(CibleL / 400.0), Etage := Etage, Quart := Quart}
-        else:
-            Face := NouvelleRotation(Quart).GetLeftAxis()
-            if (Abs(Face.Left) > 0.5):
-                piece_sauvee{Id := G.Id, X := 2 * Arrondi(CibleF / 400.0), Y := 2 * Arrondi((CibleL - 200.0) / 400.0) + 1, Etage := Etage, Quart := Quart}
+                set Regard = Q
+        Quart := if (Q2 := Mod[Regard + Tour, 4]) then Q2 else 0
+        # La case du joueur, et le pas vers la case d'en face.
+        CaseF := Arrondi(Corps.Forward / (2.0 * DemiCase))
+        CaseL := Arrondi(Corps.Left / (2.0 * DemiCase))
+        Face := NouvelleRotation(Regard).GetLeftAxis()
+        PasF := Arrondi(Face.Forward)
+        PasL := Arrondi(Face.Left)
+        if (G.Place = place_piece.Bord or G.Place = place_piece.Mural):
+            # R change le bord : on fait le tour de la case sans bouger.
+            Cote := NouvelleRotation(Quart).GetLeftAxis()
+            CoteF := Arrondi(Cote.Forward)
+            CoteL := Arrondi(Cote.Left)
+            # Trop près du bord, le mur nous tomberait dessus : on prend celui de la case suivante.
+            Reste := DemiCase - ((Corps.Forward - 2.0 * DemiCase * CaseF) * CoteF + (Corps.Left - 2.0 * DemiCase * CaseL) * CoteL)
+            Saut := if (Reste < 70.0) then 2 else 0
+            Base0 := piece_sauvee{Id := G.Id, X := 2 * CaseF + CoteF * (1 + Saut), Y := 2 * CaseL + CoteL * (1 + Saut), Etage := Etage0, Quart := Quart}
+            Dessus := piece_sauvee{Id := G.Id, X := Base0.X, Y := Base0.Y, Etage := Etage0 + 1, Quart := Quart}
+            if (G.Place = place_piece.Mural):
+                Base0
+            else if (Haut?, not Occupee[G, Dessus]):
+                Dessus
+            else if (Avant.Up > -0.05, Occupee[G, Base0], not Occupee[G, Dessus]):
+                Dessus
             else:
-                piece_sauvee{Id := G.Id, X := 2 * Arrondi((CibleF - 200.0) / 400.0) + 1, Y := 2 * Arrondi(CibleL / 400.0), Etage := Etage, Quart := Quart}
+                Base0
+        else if (G.Place = place_piece.Plancher or Grand[G]):
+            # Sol et escalier : case entière.
+            Niveau := if (Haut?) then Etage0 + 1 else Etage0
+            Ici := piece_sauvee{Id := G.Id, X := 2 * CaseF, Y := 2 * CaseL, Etage := Niveau, Quart := Quart}
+            Devant := piece_sauvee{Id := G.Id, X := 2 * (CaseF + PasF), Y := 2 * (CaseL + PasL), Etage := Niveau, Quart := Quart}
+            Loin := piece_sauvee{Id := G.Id, X := 2 * (CaseF + 2 * PasF), Y := 2 * (CaseL + 2 * PasL), Etage := Niveau, Quart := Quart}
+            if (G.Place = place_piece.Plancher, Bas? or Haut?, not Occupee[G, Ici]):
+                Ici
+            else if (not Occupee[G, Devant]):
+                Devant
+            else if (not Occupee[G, Loin]):
+                Loin
+            else:
+                Devant
+        else:
+            # Une machine, un meuble, un piège : là où le viseur touche le sol, jamais sur nos pieds.
+            SolDici := Jeu.SolUp() + HauteurEtage * Etage0
+            Demi := Max(G.Largeur, G.Profondeur) * 50.0
+            Vise := if (Avant.Up < -0.05) then (Vue.Translation.Up - SolDici) / (0.0 - Avant.Up) * Long - Sqrt((Vue.Translation.Left - Corps.Left) * (Vue.Translation.Left - Corps.Left) + (Vue.Translation.Forward - Corps.Forward) * (Vue.Translation.Forward - Corps.Forward)) else 500.0
+            Distance0 := Max(Demi + 90.0, Min(560.0, Vise))
+            piece_sauvee{Id := G.Id, X := Arrondi((Corps.Forward + VersF * Distance0) / DemiCase), Y := Arrondi((Corps.Left + VersL * Distance0) / DemiCase), Etage := Etage0, Quart := Quart}
+
+    # Un escalier prend la case entière, comme un sol.
+    Grand(G:genre_piece)<transacts><decides>:void =
+        G.Place = place_piece.Objet
+        G.Largeur > 5.0
 
     Arrondi(V:float)<transacts>:int = if (N := Floor[V + 0.5]) then N else 0
 
     Placement(P:piece_sauvee, Place:place_piece)<transacts>:transform =
         Tourne := NouvelleRotation(P.Quart)
         # Une torche se colle sur la face du mur tournée vers le joueur.
-        Ecart := if (Place = place_piece.Mural) then Tourne.GetLeftAxis() * -17.0 else vector3{Left := 0.0, Up := 0.0, Forward := 0.0}
-        Haut := if (Place = place_piece.Mural) then 130.0 else if (Place = place_piece.Objet, SolPose[P]) then 12.0 else 0.0
+        Ecart := if (Place = place_piece.Mural) then Tourne.GetLeftAxis() * -24.0 else vector3{Left := 0.0, Up := 0.0, Forward := 0.0}
+        Haut := if (Place = place_piece.Mural) then 150.0 else if (Place = place_piece.Objet, SolPose[P]) then 6.0 else 0.0
         transform{Translation := vector3{Left := DemiCase * P.Y, Up := Jeu.SolUp() + HauteurEtage * P.Etage + Haut, Forward := DemiCase * P.X} + Ecart, Rotation := Tourne}
 
     # Y a-t-il un plancher sur cette case ?
     SolPose(P:piece_sauvee)<transacts><decides>:void =
-        Trouves := for (A : Pieces, A.Genre.Place = place_piece.Plancher, A.Donnee.X = P.X, A.Donnee.Y = P.Y, A.Donnee.Etage = P.Etage) do 1
+        Trouves := for (A : Pieces, A.Genre.Place = place_piece.Plancher, Abs(A.Donnee.X - P.X) <= 1, Abs(A.Donnee.Y - P.Y) <= 1, A.Donnee.Etage = P.Etage) do 1
         Trouves.Length > 0
 
     # Pourquoi on ne peut pas poser ici. Vide : c'est bon.
-    Raison(Joueur:player, G:genre_piece, V:piece_sauvee)<transacts>:string =
+    Raison(Joueur:player, Perso:fort_character, G:genre_piece, V:piece_sauvee)<transacts>:string =
         Sac := LireSauvegarde(Joueur)
         if (Abs(V.X) > LimiteBase or Abs(V.Y) > LimiteBase):
-            "trop loin de la base"
+            Ici := PositionCorps(Perso)
+            Loin := Max(Abs(Ici.Left), Abs(Ici.Forward)) - 2700.0
+            if (Loin > 100.0, M := Ceil[Loin / 100.0]) then "ta base est à {M} m, suis la boussole" else "trop loin du centre de la base"
         else if (V.Etage > EtageMaxi):
             "trop haut"
         else if (Pieces.Length >= PiecesMaxi):
             "la base est pleine ({PiecesMaxi} morceaux)"
         else if (Nombre(G.Id) >= G.Maxi):
             "{G.Maxi} au maximum"
+        else if (Jeu.Magasin().Restants(G.Id) <= 0):
+            "plus de place pour ce morceau, démonte-en un"
         else if (Occupee[G, V]):
             "la place est prise"
         else if (not Soutenue[G, V]):
             if (G.Place = place_piece.Mural) then "il faut un mur derrière" else "il faut un mur ou un sol en dessous"
         else if (Combien(Sac, G.Id) = 0, not Payer[Sac.Objets, CoutDe(G)]):
-            "il manque des matériaux ({TexteAvoir(Sac, CoutDe(G))})"
+            "il manque des matériaux"
         else:
             ""
 
     Occupee(G:genre_piece, V:piece_sauvee)<transacts><decides>:void =
-        Genantes := for:
-            A : Pieces
+        Meuble := if (G.Place = place_piece.Objet, not Grand[G]) then true else false
+        Genantes := for (A : Pieces, A.Donnee.Etage = V.Etage, Genent[G, V, A, Meuble]) do 1
+        Genantes.Length > 0
+
+    Genent(G:genre_piece, V:piece_sauvee, A:piece_vivante, Meuble:logic)<transacts><decides>:void =
+        if (A.Genre.Place = place_piece.Objet, G.Place = place_piece.Objet):
+            # Deux objets : leurs contours ne doivent pas se toucher. On tolère 12 cm.
+            Moi := Emprise(G, V.Quart)
+            Lui := Emprise(A.Genre, A.Donnee.Quart)
+            Abs((A.Donnee.X - V.X) * DemiCase) < Moi(0) + Lui(0) - 12.0
+            Abs((A.Donnee.Y - V.Y) * DemiCase) < Moi(1) + Lui(1) - 12.0
+        else:
+            # Un meuble ne se pose pas dans l'épaisseur d'un mur.
+            A.Genre.Place = G.Place or (Meuble? and A.Genre.Place = place_piece.Bord)
             A.Donnee.X = V.X
             A.Donnee.Y = V.Y
-            A.Donnee.Etage = V.Etage
-            A.Genre.Place = G.Place
             G.Place <> place_piece.Mural or A.Donnee.Quart = V.Quart
-        do 1
-        Genantes.Length > 0
+
+    # Demi-longueurs au sol, vers l'avant et vers la gauche de la carte.
+    Emprise(G:genre_piece, Quart:int)<transacts>:tuple(float, float) =
+        if (Mod[Quart, 2] = 0) then (G.Largeur * 50.0, G.Profondeur * 50.0) else (G.Profondeur * 50.0, G.Largeur * 50.0)
 
     Soutenue(G:genre_piece, V:piece_sauvee)<transacts><decides>:void =
         if (G.Place = place_piece.Mural):
@@ -304,9 +420,9 @@ base_du_joueur := class:
         else if (V.Etage > 0):
             Appuis := for:
                 A : Pieces
-                A.Genre.Place = place_piece.Bord or A.Genre.Place = place_piece.Plancher
+                A.Genre.Place = place_piece.Bord or A.Genre.Place = place_piece.Plancher or Grand[A.Genre]
                 A.Donnee.Etage = V.Etage or A.Donnee.Etage = V.Etage - 1
-                A.Genre.Place = place_piece.Bord or A.Donnee.Etage > 0
+                A.Genre.Place <> place_piece.Plancher or A.Donnee.Etage > 0
                 Abs(A.Donnee.X - V.X) <= 2
                 Abs(A.Donnee.Y - V.Y) <= 2
             do 1
@@ -317,13 +433,13 @@ base_du_joueur := class:
         Vue := Perso.GetGlobalViewTransform()
         Avant := Vue.Rotation.GetForwardAxis()
         var Trouvee:?piece_vivante = false
-        var Mieux:float = 280.0
+        var Mieux:float = 300.0
         for (P : Pieces):
             Milieu := P.Position + vector3{Left := 0.0, Up := P.Genre.Hauteur * 50.0, Forward := 0.0}
             Vers := Milieu - Vue.Translation
             Loin := DotProduct(Vers, Avant)
-            if (Loin > 0.0, Loin < 1200.0):
-                Ecart := Distance(Milieu, Vue.Translation + Avant * Loin) + Loin * 0.1
+            if (Loin > 0.0, Loin < 1300.0):
+                Ecart := Distance(Milieu, Vue.Translation + Avant * Loin) + Loin * 0.12
                 if (Ecart < Mieux):
                     set Mieux = Ecart
                     set Trouvee = option{P}
@@ -332,7 +448,7 @@ base_du_joueur := class:
     # ---------- Poser et démonter ----------
 
     PoserPiece(Joueur:player, G:genre_piece, V:piece_sauvee):void =
-        if (Raison(Joueur, G, V) = ""):
+        if (Perso := Joueur.GetFortCharacter[], Raison(Joueur, Perso, G, V) = ""):
             Sac := LireSauvegarde(Joueur)
             # Un morceau démonté se repose sans payer.
             Reserve := Combien(Sac, G.Id)
@@ -352,88 +468,82 @@ base_du_joueur := class:
                     Creer(V, G)
                     Sauver()
                     if (Reserve = 0):
-                        Jeu.GagnerXp(Joueur, if (G.Place = place_piece.Objet) then 10 else 1)
+                        Jeu.GagnerXp(Joueur, if (G.Place = place_piece.Objet, not Grand[G]) then 10 else 1)
                     Jeu.Rafraichir(Joueur)
-                    # Plus rien à poser de ce genre : on sort du chantier, au lieu de laisser un fantôme rouge sur ce qu'on vient de bâtir.
-                    Sac2 := LireSauvegarde(Joueur)
-                    var Fini:logic = false
-                    # Un atelier ou une machine se pose rarement deux fois de suite ; un mur ou un piège, si.
-                    if (Nombre(G.Id) >= G.Maxi or (G.Place = place_piece.Objet and G.Maxi <= 6)):
-                        set Fini = true
-                    if (Combien(Sac2, G.Id) = 0, not Payer[Sac2.Objets, CoutDe(G)]):
-                        set Fini = true
-                    if (Fini?, C := Jeu.Chantiers[Joueur]):
-                        C.Fin.Signal()
-                        Jeu.Toast(Joueur, "Posé : {G.Nom}")
+                    if (C := Jeu.Chantiers[Joueur]):
+                        if (C.Barre?):
+                            # Avec la barre, on continue tant qu'on veut : seul le prix affiché change.
+                            Jeu.MontrerBarre(Joueur, C)
+                        else:
+                            # Une machine se pose rarement deux fois de suite ; un piège, si. Plus rien à poser : on sort.
+                            Sac2 := LireSauvegarde(Joueur)
+                            Encore := if (Combien(Sac2, G.Id) > 0 or Payer[Sac2.Objets, CoutDe(G)]) then true else false
+                            if (not Encore? or Nombre(G.Id) >= G.Maxi or G.Maxi <= 6):
+                                C.Fin.Signal()
+                                Jeu.Toast(Joueur, "Posé : {G.Nom}")
 
     Demonter(Joueur:player, P:piece_vivante):void =
-        if (P.Objet.GetParent[]):
+        if (P.Debout?):
             Retirer(P)
             Jeu.Donner(Joueur, P.Donnee.Id, 1)
 
     Retirer(P:piece_vivante):void =
-        P.Objet.RemoveFromParent()
+        Effacer(P)
         set Pieces = for (A : Pieces, A <> P) do A
         Sauver()
 
+    Effacer(P:piece_vivante):void =
+        set P.Debout = false
+        P.Objet.RemoveFromParent()
+        if (L := P.Lampe?):
+            L.RemoveFromParent()
+        if (O := P.Corps?):
+            Jeu.Magasin().Ranger(O)
+
     Creer(V:piece_sauvee, G:genre_piece):void =
-        Objet := entity{}
-        if (Forme := ModelePiece[Objet, V.Id]):
-            Objet.AddComponents(array{Forme})
         Place := Placement(V, G.Place)
+        Degres := 90.0 * V.Quart
+        Corps := Jeu.Magasin().Sortir(V.Id, Place.Translation, Degres, 1.0)
         LaTourelle := for (T : Tourelles, T.Id = V.Id) do T
         LePiege := for (T : Pieges + PiegesNouveaux, T.Id = V.Id) do T
-        P := piece_vivante{Donnee := V, Genre := G, Objet := Objet, Position := Place.Translation, Vie := G.Vie, Tourelle := if (T := LaTourelle[0]) then option{T} else false, Piege := if (T := LePiege[0]) then option{T} else false}
-        # Ce qu'on peut faire avec : ouvrir un menu, une porte, dormir.
+        # Ce qu'on peut faire avec : ouvrir un menu, dormir. Les portes s'ouvrent comme dans Fortnite.
         Texte := if (T := LaTourelle[0], T.Munition <> "") then "Recharger" else Jeu.TexteUtiliser(V.Id)
-        if (Texte <> ""):
-            Interaction := basic_interactable_component{Entity := Objet}
-            set Interaction.CanInteractMessage = TexteLibre(Texte)
-            Objet.AddComponents(array{Interaction})
-            Interaction.SucceededEvent.Subscribe(piece_utilisee{Jeu := Jeu, Piece := P}.Quand)
-        Battant := entity{}
-        if (Panneau := BattantDe[Battant, V.Id]):
-            Battant.AddComponents(array{Panneau})
-            Objet.AddEntities(array{Battant})
-            set P.Battant = option{Battant}
+        var Lampe:?entity = false
         if (Eclaire[V.Id]):
-            Lampe := entity{}
-            Lumiere := sphere_light_component{Entity := Lampe}
-            set Lumiere.Intensity = 40.0
-            set Lumiere.AttenuationRadius = option{900.0}
-            Lampe.AddComponents(array{Lumiere})
-            Lampe.SetLocalTransform(transform{Translation := vector3{Left := if (V.Id = "torche_murale") then -45.0 else 0.0, Up := 110.0, Forward := 0.0}})
-            Objet.AddEntities(array{Lampe})
-        Jeu.AjouterAuMonde(Objet)
-        Objet.SetGlobalTransform(Place)
+            Lueur := Jeu.Magasin().Lumiere(Place.Translation + vector3{Left := 0.0, Up := 120.0, Forward := 0.0}, 40.0, 900.0)
+            set Lampe = option{Lueur}
+        var Poignee:entity = entity{}
+        var Clic:?basic_interactable_component = false
+        if (Texte <> ""):
+            Prise := Jeu.Magasin().Poignee(V.Id, Place.Translation, Degres, 1.0, Texte)
+            set Poignee = Prise(0)
+            set Clic = option{Prise(1)}
+        P := piece_vivante{Donnee := V, Genre := G, Objet := Poignee, Corps := Corps, Lampe := Lampe, Position := Place.Translation, Vie := G.Vie, Tourelle := if (T := LaTourelle[0]) then option{T} else false, Piege := if (T := LePiege[0]) then option{T} else false, Porte := if (Portes[V.Id]) then true else false}
+        if (Bouton := Clic?):
+            Bouton.SucceededEvent.Subscribe(piece_utilisee{Jeu := Jeu, Piece := P}.Quand)
         set Pieces += array{P}
 
     Eclaire(Id:string)<transacts><decides>:void =
         Id = "torche_murale" or Id = "feu_de_camp" or Id = "forge" or Jeu.Dans[Eclaires, Id]
 
-    # La porte tourne autour de son gond, à gauche de l'ouverture.
-    OuvrirPorte(P:piece_vivante):void =
-        if (Battant := P.Battant?):
-            set P.Ouverte = if (P.Ouverte?) then false else true
-            Battant.SetLocalTransform(
-                if (P.Ouverte?) then transform{Translation := vector3{Left := 78.0, Up := 0.0, Forward := -78.0}, Rotation := NouvelleRotation(1)}
-                else transform{Translation := vector3{Left := 0.0, Up := 0.0, Forward := 0.0}})
+    Portes(Id:string)<transacts><decides>:void =
+        Id = "porte_en_bois" or Id = "porte_en_pierre" or Id = "porte_en_metal" or Id = "herse" or Id = "sas_blinde" or Id = "portail_militaire" or Id = "porte_a_energie"
 
     # ---------- Zombies ----------
 
     # Le morceau qui barre la route d'un zombie.
     PieceProche(Ici:vector3)<transacts><decides>:piece_vivante =
         var Trouvee:?piece_vivante = false
-        var Mieux:float = 330.0
+        var Mieux:float = 420.0
         for (P : Pieces, P.Genre.Cible?, not P.Ouverte?):
             Ecart := Distance(vector3{Left := Ici.Left, Up := P.Position.Up, Forward := Ici.Forward}, P.Position)
-            if (Ecart < Mieux, Abs(Ici.Up - P.Position.Up) < 320.0):
+            if (Ecart < Mieux, Abs(Ici.Up - P.Position.Up) < 384.0):
                 set Mieux = Ecart
                 set Trouvee = option{P}
         Trouvee?
 
     Abimer(P:piece_vivante, Degats:float):void =
-        if (P.Objet.GetParent[]):
+        if (P.Debout?):
             # Le champ de force arrête les trois quarts des coups.
             Champ := if (Jeu.Combat().Allume?, Nombre("champ_de_force") > 0) then 0.25 else 1.0
             set P.Vie -= Degats * Champ
@@ -514,41 +624,41 @@ Pieges:[]piege = array:
     piege{Id := "filet_tombant", Degats := 0.0, Bloque := 4.0, Rayon := 160.0}
 
 ToutesPieces:[]genre_piece = array:
-    genre_piece{Id := "sol_bois", Nom := "Sol ou toit en bois", Techno := "construction_en_bois", Place := place_piece.Plancher, Vie := 200.0, Largeur := 4.0, Profondeur := 4.0, Hauteur := 0.12, Maxi := 999, Cible := false, Cout := array{ingredient{Id := "bois", Nombre := 3}}}
-    genre_piece{Id := "mur_bois", Nom := "Mur en bois", Techno := "construction_en_bois", Place := place_piece.Bord, Vie := 200.0, Largeur := 4.0, Profondeur := 0.3, Hauteur := 3.2, Maxi := 999, Cible := true, Cout := array{ingredient{Id := "bois", Nombre := 3}}}
-    genre_piece{Id := "encadrement_bois", Nom := "Passage en bois", Techno := "construction_en_bois", Place := place_piece.Bord, Vie := 200.0, Largeur := 4.0, Profondeur := 0.3, Hauteur := 3.2, Maxi := 999, Cible := true, Cout := array{ingredient{Id := "bois", Nombre := 3}}}
-    genre_piece{Id := "fenetre_bois", Nom := "Mur avec fenêtre en bois", Techno := "construction_en_bois", Place := place_piece.Bord, Vie := 200.0, Largeur := 4.0, Profondeur := 0.3, Hauteur := 3.2, Maxi := 999, Cible := true, Cout := array{ingredient{Id := "bois", Nombre := 3}}}
-    genre_piece{Id := "escalier_bois", Nom := "Escalier en bois", Techno := "construction_en_bois", Place := place_piece.Objet, Vie := 200.0, Largeur := 4.0, Profondeur := 4.0, Hauteur := 3.2, Maxi := 999, Cible := false, Cout := array{ingredient{Id := "bois", Nombre := 5}}}
-    genre_piece{Id := "porte_en_bois", Nom := "Mur avec porte en bois", Techno := "porte_en_bois", Place := place_piece.Bord, Vie := 250.0, Largeur := 4.0, Profondeur := 0.3, Hauteur := 3.2, Maxi := 999, Cible := true, Cout := array{}}
-    genre_piece{Id := "sol_pierre", Nom := "Sol ou toit en pierre", Techno := "construction_en_pierre", Place := place_piece.Plancher, Vie := 600.0, Largeur := 4.0, Profondeur := 4.0, Hauteur := 0.12, Maxi := 999, Cible := false, Cout := array{ingredient{Id := "pierre", Nombre := 3}}}
-    genre_piece{Id := "mur_pierre", Nom := "Mur en pierre", Techno := "construction_en_pierre", Place := place_piece.Bord, Vie := 600.0, Largeur := 4.0, Profondeur := 0.36, Hauteur := 3.2, Maxi := 999, Cible := true, Cout := array{ingredient{Id := "pierre", Nombre := 3}, ingredient{Id := "ciment", Nombre := 1}}}
-    genre_piece{Id := "encadrement_pierre", Nom := "Passage en pierre", Techno := "construction_en_pierre", Place := place_piece.Bord, Vie := 600.0, Largeur := 4.0, Profondeur := 0.4, Hauteur := 3.2, Maxi := 999, Cible := true, Cout := array{ingredient{Id := "pierre", Nombre := 3}, ingredient{Id := "ciment", Nombre := 1}}}
-    genre_piece{Id := "fenetre_pierre", Nom := "Mur avec fenêtre en pierre", Techno := "construction_en_pierre", Place := place_piece.Bord, Vie := 600.0, Largeur := 4.0, Profondeur := 0.36, Hauteur := 3.2, Maxi := 999, Cible := true, Cout := array{ingredient{Id := "pierre", Nombre := 3}, ingredient{Id := "ciment", Nombre := 1}}}
-    genre_piece{Id := "escalier_pierre", Nom := "Escalier en pierre", Techno := "construction_en_pierre", Place := place_piece.Objet, Vie := 600.0, Largeur := 4.0, Profondeur := 4.0, Hauteur := 3.2, Maxi := 999, Cible := false, Cout := array{ingredient{Id := "pierre", Nombre := 5}}}
-    genre_piece{Id := "etabli", Nom := "Établi", Techno := "etabli", Place := place_piece.Objet, Vie := 300.0, Largeur := 1.9, Profondeur := 0.95, Hauteur := 1.8, Maxi := 2, Cible := false, Cout := array{}}
-    genre_piece{Id := "etabli_de_reparation", Nom := "Établi de réparation", Techno := "etabli_de_reparation", Place := place_piece.Objet, Vie := 300.0, Largeur := 1.6, Profondeur := 0.95, Hauteur := 1.5, Maxi := 2, Cible := false, Cout := array{}}
-    genre_piece{Id := "feu_de_camp", Nom := "Feu de camp", Techno := "feu_de_camp", Place := place_piece.Objet, Vie := 200.0, Largeur := 1.5, Profondeur := 1.5, Hauteur := 1.1, Maxi := 3, Cible := false, Cout := array{}}
-    genre_piece{Id := "coffre_en_bois", Nom := "Coffre en bois", Techno := "coffre_en_bois", Place := place_piece.Objet, Vie := 200.0, Largeur := 1.2, Profondeur := 0.8, Hauteur := 0.95, Maxi := 8, Cible := false, Cout := array{}}
-    genre_piece{Id := "lit", Nom := "Lit", Techno := "lit", Place := place_piece.Objet, Vie := 200.0, Largeur := 1.15, Profondeur := 2.2, Hauteur := 0.9, Maxi := 4, Cible := false, Cout := array{}}
-    genre_piece{Id := "potager", Nom := "Potager", Techno := "potager", Place := place_piece.Objet, Vie := 200.0, Largeur := 2.7, Profondeur := 2.0, Hauteur := 0.6, Maxi := 3, Cible := false, Cout := array{}}
-    genre_piece{Id := "torche_murale", Nom := "Torche murale", Techno := "torche_murale", Place := place_piece.Mural, Vie := 50.0, Largeur := 0.25, Profondeur := 0.4, Hauteur := 1.2, Maxi := 20, Cible := false, Cout := array{}}
-    genre_piece{Id := "camp_de_bucherons", Nom := "Camp de bûcherons", Techno := "camp_de_bucherons", Place := place_piece.Objet, Vie := 300.0, Largeur := 3.4, Profondeur := 1.7, Hauteur := 2.5, Maxi := 3, Cible := false, Cout := array{}}
-    genre_piece{Id := "carriere_de_pierre", Nom := "Carrière de pierre", Techno := "carriere_de_pierre", Place := place_piece.Objet, Vie := 300.0, Largeur := 2.7, Profondeur := 2.0, Hauteur := 1.5, Maxi := 3, Cible := false, Cout := array{}}
-    genre_piece{Id := "collecteur_d_eau", Nom := "Collecteur d'eau", Techno := "collecteur_d_eau", Place := place_piece.Objet, Vie := 300.0, Largeur := 1.8, Profondeur := 1.8, Hauteur := 2.0, Maxi := 3, Cible := false, Cout := array{}}
-    genre_piece{Id := "pics_en_bois", Nom := "Pics en bois", Techno := "pics_en_bois", Place := place_piece.Objet, Vie := 150.0, Largeur := 1.7, Profondeur := 2.1, Hauteur := 0.9, Maxi := 40, Cible := false, Cout := array{}}
-    genre_piece{Id := "sacs_de_sable", Nom := "Sacs de sable", Techno := "sacs_de_sable", Place := place_piece.Bord, Vie := 350.0, Largeur := 2.4, Profondeur := 0.7, Hauteur := 0.9, Maxi := 40, Cible := true, Cout := array{}}
-    genre_piece{Id := "barricade_en_bois", Nom := "Barricade en bois", Techno := "barricade_en_bois", Place := place_piece.Objet, Vie := 350.0, Largeur := 2.7, Profondeur := 2.0, Hauteur := 1.5, Maxi := 40, Cible := true, Cout := array{}}
-    genre_piece{Id := "cloche_d_alarme", Nom := "Cloche d'alarme", Techno := "cloche_d_alarme", Place := place_piece.Objet, Vie := 200.0, Largeur := 1.6, Profondeur := 0.7, Hauteur := 2.4, Maxi := 1, Cible := false, Cout := array{}}
-    genre_piece{Id := "douve_de_pieux", Nom := "Douve de pieux", Techno := "douve_de_pieux", Place := place_piece.Objet, Vie := 400.0, Largeur := 3.6, Profondeur := 1.5, Hauteur := 0.9, Maxi := 40, Cible := false, Cout := array{}}
-    genre_piece{Id := "forge", Nom := "Forge", Techno := "forge", Place := place_piece.Objet, Vie := 400.0, Largeur := 2.8, Profondeur := 1.3, Hauteur := 2.8, Maxi := 2, Cible := false, Cout := array{}}
-    genre_piece{Id := "canape", Nom := "Canapé", Techno := "canape", Place := place_piece.Objet, Vie := 200.0, Largeur := 2.2, Profondeur := 0.95, Hauteur := 1.0, Maxi := 4, Cible := false, Cout := array{}}
-    genre_piece{Id := "etabli_renforce", Nom := "Établi renforcé", Techno := "etabli_renforce", Place := place_piece.Objet, Vie := 400.0, Largeur := 2.3, Profondeur := 1.05, Hauteur := 2.0, Maxi := 2, Cible := false, Cout := array{}}
-    genre_piece{Id := "table_de_soins", Nom := "Table de soins", Techno := "table_de_soins", Place := place_piece.Objet, Vie := 300.0, Largeur := 1.8, Profondeur := 0.9, Hauteur := 1.3, Maxi := 2, Cible := false, Cout := array{}}
-    genre_piece{Id := "barbeles", Nom := "Barbelés", Techno := "barbeles", Place := place_piece.Bord, Vie := 300.0, Largeur := 3.9, Profondeur := 1.0, Hauteur := 1.2, Maxi := 40, Cible := false, Cout := array{}}
-    genre_piece{Id := "broyeur", Nom := "Broyeur", Techno := "broyeur", Place := place_piece.Objet, Vie := 400.0, Largeur := 2.3, Profondeur := 1.6, Hauteur := 1.8, Maxi := 2, Cible := false, Cout := array{}}
-    genre_piece{Id := "tour_de_guet", Nom := "Tour de guet", Techno := "tour_de_guet", Place := place_piece.Objet, Vie := 500.0, Largeur := 3.4, Profondeur := 3.4, Hauteur := 7.2, Maxi := 4, Cible := false, Cout := array{}}
-    genre_piece{Id := "coffre_en_metal", Nom := "Coffre en métal", Techno := "coffre_en_metal", Place := place_piece.Objet, Vie := 400.0, Largeur := 1.35, Profondeur := 0.9, Hauteur := 0.9, Maxi := 6, Cible := false, Cout := array{}}
-    genre_piece{Id := "piege_a_ours", Nom := "Piège à ours", Techno := "piege_a_ours", Place := place_piece.Objet, Vie := 200.0, Largeur := 1.5, Profondeur := 1.2, Hauteur := 0.3, Maxi := 30, Cible := false, Cout := array{}}
-    genre_piece{Id := "chausse_trappes", Nom := "Chausse-trappes", Techno := "chausse_trappes", Place := place_piece.Objet, Vie := 250.0, Largeur := 3.1, Profondeur := 2.9, Hauteur := 0.3, Maxi := 30, Cible := false, Cout := array{}}
-    genre_piece{Id := "filet_tombant", Nom := "Filet tombant", Techno := "filet_tombant", Place := place_piece.Bord, Vie := 250.0, Largeur := 3.7, Profondeur := 0.5, Hauteur := 3.0, Maxi := 20, Cible := false, Cout := array{}}
-    genre_piece{Id := "socle_a_trophee", Nom := "Socle à trophée", Techno := "socle_a_trophee", Place := place_piece.Objet, Vie := 200.0, Largeur := 0.9, Profondeur := 0.9, Hauteur := 1.5, Maxi := 6, Cible := false, Cout := array{}}
+    genre_piece{Id := "sol_bois", Nom := "Sol ou toit en bois", Techno := "construction_en_bois", Place := place_piece.Plancher, Vie := 200.0, Largeur := 5.12, Profondeur := 5.12, Hauteur := 0.12, Maxi := 999, Cible := false, Cout := array{ingredient{Id := "bois", Nombre := 3}}}
+    genre_piece{Id := "mur_bois", Nom := "Mur en bois", Techno := "construction_en_bois", Place := place_piece.Bord, Vie := 200.0, Largeur := 5.12, Profondeur := 0.4, Hauteur := 3.84, Maxi := 999, Cible := true, Cout := array{ingredient{Id := "bois", Nombre := 3}}}
+    genre_piece{Id := "encadrement_bois", Nom := "Passage en bois", Techno := "construction_en_bois", Place := place_piece.Bord, Vie := 200.0, Largeur := 5.12, Profondeur := 0.4, Hauteur := 3.84, Maxi := 999, Cible := true, Cout := array{ingredient{Id := "bois", Nombre := 3}}}
+    genre_piece{Id := "fenetre_bois", Nom := "Mur avec fenêtre en bois", Techno := "construction_en_bois", Place := place_piece.Bord, Vie := 200.0, Largeur := 5.12, Profondeur := 0.4, Hauteur := 3.84, Maxi := 999, Cible := true, Cout := array{ingredient{Id := "bois", Nombre := 3}}}
+    genre_piece{Id := "escalier_bois", Nom := "Escalier en bois", Techno := "construction_en_bois", Place := place_piece.Objet, Vie := 200.0, Largeur := 5.12, Profondeur := 5.12, Hauteur := 3.84, Maxi := 999, Cible := false, Cout := array{ingredient{Id := "bois", Nombre := 5}}}
+    genre_piece{Id := "porte_en_bois", Nom := "Mur avec porte en bois", Techno := "porte_en_bois", Place := place_piece.Bord, Vie := 250.0, Largeur := 5.12, Profondeur := 0.4, Hauteur := 3.84, Maxi := 999, Cible := true, Cout := array{}}
+    genre_piece{Id := "sol_pierre", Nom := "Sol ou toit en pierre", Techno := "construction_en_pierre", Place := place_piece.Plancher, Vie := 600.0, Largeur := 5.12, Profondeur := 5.12, Hauteur := 0.12, Maxi := 999, Cible := false, Cout := array{ingredient{Id := "pierre", Nombre := 3}}}
+    genre_piece{Id := "mur_pierre", Nom := "Mur en pierre", Techno := "construction_en_pierre", Place := place_piece.Bord, Vie := 600.0, Largeur := 5.12, Profondeur := 0.4, Hauteur := 3.84, Maxi := 999, Cible := true, Cout := array{ingredient{Id := "pierre", Nombre := 3}, ingredient{Id := "ciment", Nombre := 1}}}
+    genre_piece{Id := "encadrement_pierre", Nom := "Passage en pierre", Techno := "construction_en_pierre", Place := place_piece.Bord, Vie := 600.0, Largeur := 5.12, Profondeur := 0.4, Hauteur := 3.84, Maxi := 999, Cible := true, Cout := array{ingredient{Id := "pierre", Nombre := 3}, ingredient{Id := "ciment", Nombre := 1}}}
+    genre_piece{Id := "fenetre_pierre", Nom := "Mur avec fenêtre en pierre", Techno := "construction_en_pierre", Place := place_piece.Bord, Vie := 600.0, Largeur := 5.12, Profondeur := 0.4, Hauteur := 3.84, Maxi := 999, Cible := true, Cout := array{ingredient{Id := "pierre", Nombre := 3}, ingredient{Id := "ciment", Nombre := 1}}}
+    genre_piece{Id := "escalier_pierre", Nom := "Escalier en pierre", Techno := "construction_en_pierre", Place := place_piece.Objet, Vie := 600.0, Largeur := 5.12, Profondeur := 5.12, Hauteur := 3.84, Maxi := 999, Cible := false, Cout := array{ingredient{Id := "pierre", Nombre := 5}}}
+    genre_piece{Id := "etabli", Nom := "Établi", Techno := "etabli", Place := place_piece.Objet, Vie := 300.0, Largeur := 2.56, Profondeur := 0.7, Hauteur := 2.24, Maxi := 2, Cible := false, Cout := array{}}
+    genre_piece{Id := "etabli_de_reparation", Nom := "Établi de réparation", Techno := "etabli_de_reparation", Place := place_piece.Objet, Vie := 300.0, Largeur := 2.72, Profondeur := 1.4, Hauteur := 0.96, Maxi := 2, Cible := false, Cout := array{}}
+    genre_piece{Id := "feu_de_camp", Nom := "Feu de camp", Techno := "feu_de_camp", Place := place_piece.Objet, Vie := 200.0, Largeur := 2.36, Profondeur := 2.32, Hauteur := 0.96, Maxi := 3, Cible := false, Cout := array{}}
+    genre_piece{Id := "coffre_en_bois", Nom := "Coffre en bois", Techno := "coffre_en_bois", Place := place_piece.Objet, Vie := 200.0, Largeur := 1.56, Profondeur := 0.99, Hauteur := 1.05, Maxi := 8, Cible := false, Cout := array{}}
+    genre_piece{Id := "lit", Nom := "Lit", Techno := "lit", Place := place_piece.Objet, Vie := 200.0, Largeur := 1.29, Profondeur := 3.24, Hauteur := 0.9, Maxi := 4, Cible := false, Cout := array{}}
+    genre_piece{Id := "potager", Nom := "Potager", Techno := "potager", Place := place_piece.Objet, Vie := 200.0, Largeur := 2.64, Profondeur := 1.29, Hauteur := 1.46, Maxi := 3, Cible := false, Cout := array{}}
+    genre_piece{Id := "torche_murale", Nom := "Torche murale", Techno := "torche_murale", Place := place_piece.Mural, Vie := 50.0, Largeur := 0.35, Profondeur := 0.4, Hauteur := 1.2, Maxi := 20, Cible := false, Cout := array{}}
+    genre_piece{Id := "camp_de_bucherons", Nom := "Camp de bûcherons", Techno := "camp_de_bucherons", Place := place_piece.Objet, Vie := 300.0, Largeur := 4.4, Profondeur := 1.0, Hauteur := 1.05, Maxi := 3, Cible := false, Cout := array{}}
+    genre_piece{Id := "carriere_de_pierre", Nom := "Carrière de pierre", Techno := "carriere_de_pierre", Place := place_piece.Objet, Vie := 300.0, Largeur := 3.86, Profondeur := 2.71, Hauteur := 2.36, Maxi := 3, Cible := false, Cout := array{}}
+    genre_piece{Id := "collecteur_d_eau", Nom := "Collecteur d'eau", Techno := "collecteur_d_eau", Place := place_piece.Objet, Vie := 300.0, Largeur := 2.23, Profondeur := 1.47, Hauteur := 1.93, Maxi := 3, Cible := false, Cout := array{}}
+    genre_piece{Id := "pics_en_bois", Nom := "Pics en bois", Techno := "pics_en_bois", Place := place_piece.Objet, Vie := 150.0, Largeur := 4.8, Profondeur := 0.32, Hauteur := 1.75, Maxi := 40, Cible := false, Cout := array{}}
+    genre_piece{Id := "sacs_de_sable", Nom := "Sacs de sable", Techno := "sacs_de_sable", Place := place_piece.Bord, Vie := 350.0, Largeur := 2.78, Profondeur := 0.87, Hauteur := 1.0, Maxi := 40, Cible := true, Cout := array{}}
+    genre_piece{Id := "barricade_en_bois", Nom := "Barricade en bois", Techno := "barricade_en_bois", Place := place_piece.Objet, Vie := 350.0, Largeur := 1.58, Profondeur := 0.4, Hauteur := 1.69, Maxi := 40, Cible := true, Cout := array{}}
+    genre_piece{Id := "cloche_d_alarme", Nom := "Cloche d'alarme", Techno := "cloche_d_alarme", Place := place_piece.Objet, Vie := 200.0, Largeur := 0.57, Profondeur := 0.53, Hauteur := 3.21, Maxi := 1, Cible := false, Cout := array{}}
+    genre_piece{Id := "douve_de_pieux", Nom := "Douve de pieux", Techno := "douve_de_pieux", Place := place_piece.Objet, Vie := 400.0, Largeur := 4.8, Profondeur := 0.58, Hauteur := 1.21, Maxi := 40, Cible := false, Cout := array{}}
+    genre_piece{Id := "forge", Nom := "Forge", Techno := "forge", Place := place_piece.Objet, Vie := 400.0, Largeur := 4.13, Profondeur := 4.35, Hauteur := 3.48, Maxi := 2, Cible := false, Cout := array{}}
+    genre_piece{Id := "canape", Nom := "Canapé", Techno := "canape", Place := place_piece.Objet, Vie := 200.0, Largeur := 2.58, Profondeur := 0.86, Hauteur := 1.22, Maxi := 4, Cible := false, Cout := array{}}
+    genre_piece{Id := "etabli_renforce", Nom := "Établi renforcé", Techno := "etabli_renforce", Place := place_piece.Objet, Vie := 400.0, Largeur := 2.56, Profondeur := 0.7, Hauteur := 0.88, Maxi := 2, Cible := false, Cout := array{}}
+    genre_piece{Id := "table_de_soins", Nom := "Table de soins", Techno := "table_de_soins", Place := place_piece.Objet, Vie := 300.0, Largeur := 2.43, Profondeur := 1.3, Hauteur := 1.08, Maxi := 2, Cible := false, Cout := array{}}
+    genre_piece{Id := "barbeles", Nom := "Barbelés", Techno := "barbeles", Place := place_piece.Bord, Vie := 300.0, Largeur := 4.8, Profondeur := 1.51, Hauteur := 1.39, Maxi := 40, Cible := false, Cout := array{}}
+    genre_piece{Id := "broyeur", Nom := "Broyeur", Techno := "broyeur", Place := place_piece.Objet, Vie := 400.0, Largeur := 0.98, Profondeur := 0.96, Hauteur := 1.44, Maxi := 2, Cible := false, Cout := array{}}
+    genre_piece{Id := "tour_de_guet", Nom := "Tour de guet", Techno := "tour_de_guet", Place := place_piece.Objet, Vie := 500.0, Largeur := 2.64, Profondeur := 2.64, Hauteur := 4.9, Maxi := 4, Cible := false, Cout := array{}}
+    genre_piece{Id := "coffre_en_metal", Nom := "Coffre en métal", Techno := "coffre_en_metal", Place := place_piece.Objet, Vie := 400.0, Largeur := 1.3, Profondeur := 1.19, Hauteur := 0.87, Maxi := 6, Cible := false, Cout := array{}}
+    genre_piece{Id := "piege_a_ours", Nom := "Piège à ours", Techno := "piege_a_ours", Place := place_piece.Objet, Vie := 200.0, Largeur := 1.61, Profondeur := 0.89, Hauteur := 0.66, Maxi := 30, Cible := false, Cout := array{}}
+    genre_piece{Id := "chausse_trappes", Nom := "Chausse-trappes", Techno := "chausse_trappes", Place := place_piece.Objet, Vie := 250.0, Largeur := 1.09, Profondeur := 1.37, Hauteur := 1.45, Maxi := 30, Cible := false, Cout := array{}}
+    genre_piece{Id := "filet_tombant", Nom := "Filet tombant", Techno := "filet_tombant", Place := place_piece.Bord, Vie := 250.0, Largeur := 4.58, Profondeur := 0.46, Hauteur := 1.72, Maxi := 20, Cible := false, Cout := array{}}
+    genre_piece{Id := "socle_a_trophee", Nom := "Socle à trophée", Techno := "socle_a_trophee", Place := place_piece.Objet, Vie := 200.0, Largeur := 3.38, Profondeur := 3.38, Hauteur := 0.79, Maxi := 6, Cible := false, Cout := array{}}
