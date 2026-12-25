@@ -209,7 +209,7 @@ combat := class:
                     Appliquer(Cible(0), T.Effet, T.Degats, Hote)
             else if (Maintenant - AppelVide > 25.0):
                 set AppelVide = Maintenant
-                Jeu.Annonces.Show(TexteLibre("{P.Genre.Nom} : plus de munitions ({NomObjet(T.Munition)})"), ?DisplayTime := 3.0)
+                Jeu.Dire(TexteLibre("{P.Genre.Nom} : plus de munitions ({NomObjet(T.Munition)})"), 3.0)
 
     # Prend les munitions chez l'hôte, ou chez celui qui recharge à la main.
     Recharger(P:piece_vivante, T:tourelle):void =
@@ -258,7 +258,7 @@ combat := class:
         set Demande = Moins
         set Allume = if (Moins > 0, Plus >= Moins) then true else if (Moins = 0, Plus > 0) then true else false
         if (Avant?, not Allume?, Moins > 0):
-            Jeu.Annonces.Show(TexteLibre("Coupure de courant : il faut {Moins}, la base en fait {Plus}"), ?DisplayTime := 5.0)
+            Jeu.Dire(TexteLibre("Coupure de courant : il faut {Moins}, la base en fait {Plus}"), 5.0)
 
     # Le carburant vient du sac de l'hôte. L'essence d'un petit générateur dure 5 minutes.
     var Reservoirs:[string]int = map{}
@@ -308,7 +308,7 @@ combat := class:
                 if (not Protege?, Tour > 20, Perso.GetHealth() > 8.0):
                     Perso.SetHealth(Perso.GetHealth() - (if (Zone = "montagne") then 1.0 else 2.0))
                     if (Mod[Tour, 24] = 0):
-                        Jeu.Annonces.Show(Joueur, TexteLibre(if (Zone = "montagne") then "Tu gèles : tenue grand froid, chocolat chaud ou chauffage" else "Air toxique : tenue filtrante, pilule ou purificateur"), ?DisplayTime := 3.0)
+                        Jeu.Dire(Joueur, TexteLibre(if (Zone = "montagne") then "Tu gèles : tenue grand froid, chocolat chaud ou chauffage" else "Air toxique : tenue filtrante, pilule ou purificateur"), 3.0)
                 if (Combien(Sac, "coeur_de_givre") > 0):
                     for (Zombie : Jeu.Horde, Corps := Zombie.GetFortCharacter[], Distance(Corps.GetGlobalViewTransform().Translation, Ici) < 900.0):
                         Ralentir(Zombie, 1.0)
@@ -370,7 +370,7 @@ combat := class:
                     Effets(Autre, P)
             else:
                 Effets(Joueur, P)
-            Jeu.Annonces.Show(Joueur, TexteLibre("{NomObjet(Id)} : c'est pris"), ?DisplayTime := 2.0)
+            Jeu.Dire(Joueur, TexteLibre("{NomObjet(Id)} : c'est pris"), 2.0)
 
     Effets(Joueur:player, P:prise):void =
         E := Etat(Joueur)

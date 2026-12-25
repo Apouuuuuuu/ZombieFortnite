@@ -104,3 +104,35 @@ ModeleProjectile(E:entity, Id:string)<transacts>:mesh_component =
 
 NouvelleRotation(Quart:int)<transacts>:rotation =
     MakeRotationFromYawPitchRollDegrees(90.0 * Quart, 0.0, 0.0)
+
+# La couleur dit la rareté : blanc, vert (se mange), bleu, violet (matière d'une région), or (butin d'un zombie spécial).
+RareteDe(Id:string)<transacts>:int =
+    case (Id):
+        "bois" => 0
+        "pierre" => 0
+        "fibre" => 0
+        "tissu" => 0
+        "cuir" => 0
+        "os" => 0
+        "ferraille" => 0
+        "viande" => 1
+        "legume" => 1
+        "graine" => 1
+        "eau" => 1
+        "conserve" => 1
+        "vase_noire" => 3
+        "givre_vif" => 3
+        "cristal_toxique" => 3
+        "alliage_militaire" => 3
+        "batterie" => 3
+        "cle_usb" => 3
+        "essence" => 3
+        _ => if (Bruts.Find[Id]) then 2 else 4
+
+ModeleLueur(E:entity, Rarete:int)<transacts>:mesh_component =
+    case (Rarete):
+        1 => Modeles.SM_lueur_vert{Entity := E}
+        2 => Modeles.SM_lueur_bleu{Entity := E}
+        3 => Modeles.SM_lueur_violet{Entity := E}
+        4 => Modeles.SM_lueur_or{Entity := E}
+        _ => Modeles.SM_lueur_blanc{Entity := E}

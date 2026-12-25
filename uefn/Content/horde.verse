@@ -61,7 +61,7 @@ horde_vivante := class:
     Prevenir(Noms:[]string)<suspends>:void =
         Sleep(7.0)
         for (Nom : Noms):
-            Jeu.Annonces.Show(TexteLibre("La horde a appris. {Nom}"), ?DisplayTime := 5.0)
+            Jeu.Dire(TexteLibre("La horde a appris. {Nom}"), 5.0)
             Sleep(5.5)
 
     # Elle retient la défense qui a le plus tué. Deux souvenirs à la fois, le plus ancien s'efface.
@@ -78,7 +78,7 @@ horde_vivante := class:
             if (EcrireSauvegarde[Hote, AvecAdaptations(Sac, Gardees + array{Pire})]) {}
             Sleep(7.0)
             for (A : LesAdaptations, A.Contre = Pire):
-                Jeu.Annonces.Show(TexteLibre("La horde a retenu la leçon ({Mieux} morts). Au prochain siège : {A.Nom}. Conseil : {A.Conseil}"), ?DisplayTime := 9.0)
+                Jeu.Dire(TexteLibre("La horde a retenu la leçon ({Mieux} morts). Au prochain siège : {A.Nom}. Conseil : {A.Conseil}"), 9.0)
 
     # ---------- Nuits rouges et migrations ----------
 
@@ -86,7 +86,8 @@ horde_vivante := class:
         set Rouge = false
         if (not Jeu.Univers().Siege?, Jeu.NumeroJour >= 4, GetRandomInt(1, 100) <= 18):
             set Rouge = true
-            Jeu.Annonces.Show(TexteLibre("Nuit rouge : ils sont bien plus nombreux, et leur butin est doublé"), ?DisplayTime := 6.0)
+            Jeu.Dire(TexteLibre("Nuit rouge : ils sont bien plus nombreux, et leur butin est doublé"), 6.0)
+            Jeu.SonAlerte.Play()
 
     FinDeNuit():void =
         set Rouge = false
@@ -105,7 +106,7 @@ horde_vivante := class:
         # Ils passent de l'autre côté du joueur et continuent tout droit.
         Vers := Vue.Translation + (Vue.Translation - Depart) * 1.2
         But := vector3{Left := Vers.Left, Up := SolConnu(Vers) + 90.0, Forward := Vers.Forward}
-        Jeu.Annonces.Show(TexteLibre("Une migration traverse le coin. Laisse-la passer ou prends-la par surprise"), ?DisplayTime := 6.0)
+        Jeu.Dire(TexteLibre("Une migration traverse le coin. Laisse-la passer ou prends-la par surprise"), 6.0)
         for (N := 1..9, Jeu.Horde.Length < Jeu.ZombiesMaxi):
             Ou := Jeu.AutourDe(Depart, GetRandomFloat(100.0, 700.0))
             Rang := Jeu.Univers().ChoisirEspece(Ou)
@@ -150,7 +151,8 @@ horde_vivante := class:
         if (Porteurs[Zombie]?):
             if (set Porteurs[Zombie] = false) {}
             if (EcrireSauvegarde[Joueur, AvecPoints(LireSauvegarde(Joueur), 1, 0)]) {}
-            Jeu.Annonces.Show(Joueur, TexteLibre("Porteur éliminé : 1 point de technologie"), ?DisplayTime := 4.0)
+            Jeu.Dire(Joueur, TexteLibre("Porteur éliminé : 1 point de technologie"), 4.0)
+            Jeu.SonRare.Play(Joueur)
             Jeu.Rafraichir(Joueur)
 
     # ---------- Disques durs et repaires ----------
@@ -178,11 +180,12 @@ horde_vivante := class:
         Cle := "disque_{Rang}"
         Sac := LireSauvegarde(Joueur)
         if (Connait[Sac, Cle]):
-            Jeu.Annonces.Show(Joueur, TexteLibre("Tu as déjà lu ce disque dur"), ?DisplayTime := 2.0)
+            Jeu.Dire(Joueur, TexteLibre("Tu as déjà lu ce disque dur"), 2.0)
         else:
             Gain := 1 + (if (M := Mod[Rang, 3]) then M else 0)
             if (EcrireSauvegarde[Joueur, AvecPoints(AvecTechno(Sac, Cle), Gain, 0)]) {}
-            Jeu.Annonces.Show(Joueur, TexteLibre("Disque dur : {Gain} point(s) de technologie"), ?DisplayTime := 4.0)
+            Jeu.Dire(Joueur, TexteLibre("Disque dur : {Gain} point(s) de technologie"), 4.0)
+            Jeu.SonRare.Play(Joueur)
             Jeu.GagnerXp(Joueur, 60)
 
     Vide(Rang:int)<transacts><decides>:void =
@@ -215,7 +218,7 @@ horde_vivante := class:
 
     Attaquer(Joueur:player, Rang:int, R:endroit):void =
         if (RepaireEnCours? or Jeu.Univers().BossEnCours?):
-            Jeu.Annonces.Show(Joueur, TexteLibre("Finis d'abord le combat en cours"), ?DisplayTime := 2.0)
+            Jeu.Dire(Joueur, TexteLibre("Finis d'abord le combat en cours"), 2.0)
         else:
             set RepaireEnCours = true
             spawn { Vider(Rang, R) }
@@ -226,7 +229,7 @@ horde_vivante := class:
         D := LaRegion(Ici).Danger
         var Perdu:logic = false
         for (Vague := 1..3, not Perdu?):
-            Jeu.Annonces.Show(TexteLibre("Repaire : vague {Vague} sur 3"), ?DisplayTime := 3.0)
+            Jeu.Dire(TexteLibre("Repaire : vague {Vague} sur 3"), 3.0)
             var Groupe:[]fort_character = array{}
             Nombre := 2 + Vague + Jeu.Quotient0(D, 20) + 2 * Max(0, Jeu.Joueurs().Length - 1)
             for (N := 1..Nombre):
@@ -250,7 +253,7 @@ horde_vivante := class:
                         C.Damage(999999.0)
                     break
         if (Perdu?):
-            Jeu.Annonces.Show(TexteLibre("Le repaire tient toujours. Reviens mieux armé"), ?DisplayTime := 4.0)
+            Jeu.Dire(TexteLibre("Le repaire tient toujours. Reviens mieux armé"), 4.0)
         else:
             Recompenser(Rang, R)
         set RepaireEnCours = false
@@ -266,7 +269,8 @@ horde_vivante := class:
             Jeu.Univers().DonnerButin(Joueur, Region.Id, if (Premiere?) then 5 else 2)
             Jeu.GagnerXp(Joueur, if (Premiere?) then 100 + 8 * Region.Danger else 40 + 2 * Region.Danger)
         Compte := CombienVides(Region.Id)
-        Jeu.Annonces.Show(TexteLibre("Repaire vidé : 1 point spécial\n{Region.Nom} : {Compte(0)} repaires vidés sur {Compte(1)}"), ?DisplayTime := 6.0)
+        Jeu.Dire(TexteLibre("Repaire vidé : 1 point spécial\n{Region.Nom} : {Compte(0)} repaires vidés sur {Compte(1)}"), 6.0)
+        Jeu.SonNiveau.Play()
 
 disque_lu := class:
     Vivante:horde_vivante

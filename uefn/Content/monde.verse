@@ -330,7 +330,7 @@ monde := class:
                 if (Avant <> R.Id):
                     if (set DerniereRegion[Joueur] = R.Id) {}
                     if (Avant <> ""):
-                        Jeu.Annonces.Show(Joueur, TexteLibre("{R.Nom}{Avertir(Joueur, R)}"), ?DisplayTime := 4.0)
+                        Jeu.Dire(Joueur, TexteLibre("{R.Nom}{Avertir(Joueur, R)}"), 4.0)
             OublierLesLoin()
             # Ce qui traîne trop loin de tout le monde disparaît et laisse la place ailleurs.
             var Reste:[]objet_pose = array{}
@@ -389,7 +389,8 @@ monde := class:
                 set Liste += "{if (T > 1) then ", " else ""}{O.Nombre} {NomObjet(O.Id)}"
             for (R : Regions, R.Id = Region):
                 Jeu.Donner(Joueur, "piece", 4 * Tirages + R.Danger)
-            Jeu.Annonces.Show(Joueur, TexteLibre("Coffre : {Liste}, et des pièces"), ?DisplayTime := 4.0)
+            Jeu.Dire(Joueur, TexteLibre("Coffre : {Liste}, et des pièces"), 4.0)
+            Jeu.SonPieces.Play(Joueur)
 
     # ---------- Plans ----------
 
@@ -417,7 +418,8 @@ monde := class:
             if (not Connait[Sac, Id]):
                 if (EcrireSauvegarde[Autre, AvecTechno(Sac, Id)]) {}
                 Jeu.GagnerXp(Autre, 150)
-        Jeu.Annonces.Show(TexteLibre("Plan trouvé : {NomObjet(Id)}"), ?DisplayTime := 4.0)
+        Jeu.Dire(TexteLibre("Plan trouvé : {NomObjet(Id)}"), 4.0)
+        Jeu.SonRare.Play()
 
     # ---------- Boss ----------
 
@@ -437,7 +439,7 @@ monde := class:
 
     Affronter(Joueur:player, B:boss, Ici:vector3):void =
         if (BossEnCours?):
-            Jeu.Annonces.Show(Joueur, TexteLibre("Un boss est déjà réveillé"), ?DisplayTime := 2.0)
+            Jeu.Dire(Joueur, TexteLibre("Un boss est déjà réveillé"), 2.0)
         else:
             set BossEnCours = option{B}
             spawn { Combat(B, Ici) }
@@ -449,13 +451,14 @@ monde := class:
         Oui
 
     Combat(B:boss, Ici:vector3)<suspends>:void =
-        Jeu.Annonces.Show(TexteLibre("{B.Nom}\n{B.Annonce}"), ?DisplayTime := 5.0)
+        Jeu.Dire(TexteLibre("{B.Nom}\n{B.Annonce}"), 5.0)
+        Jeu.SonAlerte.Play()
         Sleep(3.0)
         Equipe := Max(1, Jeu.Joueurs().Length)
         Vie := B.Vie * (0.6 + 0.4 * Equipe)
         Invention := ALInvention(B)
         if (not Invention?):
-            Jeu.Annonces.Show(TexteLibre("Il se soigne tout seul. Il faut son point faible : {NomObjet(B.Invention)}"), ?DisplayTime := 6.0)
+            Jeu.Dire(TexteLibre("Il se soigne tout seul. Il faut son point faible : {NomObjet(B.Invention)}"), 6.0)
         Apparu := Jeu.Generer(B.Espece, Ici + vector3{Left := 350.0, Up := 140.0, Forward := 0.0}, Vie)
         if (Zombie := Apparu?, Corps := Zombie.GetFortCharacter[]):
             set BossAgent = option{Zombie}
@@ -482,7 +485,7 @@ monde := class:
                 if (LoinDeTous(Lui) > 14000.0):
                     Corps.Damage(999999.0)
                     set BossEnCours = false
-                    Jeu.Annonces.Show(TexteLibre("{B.Nom} s'est rendormi"), ?DisplayTime := 3.0)
+                    Jeu.Dire(TexteLibre("{B.Nom} s'est rendormi"), 3.0)
                     return
             Vaincu(B)
         set BossEnCours = false
@@ -505,7 +508,8 @@ monde := class:
                 Perso.SetLinearVelocity(vector3{Left := Vers.Left * 900.0, Up := 500.0, Forward := Vers.Forward * 900.0})
 
     Vaincu(B:boss):void =
-        Jeu.Annonces.Show(TexteLibre(B.Fin), ?DisplayTime := 8.0)
+        Jeu.Dire(TexteLibre(B.Fin), 8.0)
+        Jeu.SonNiveau.Play()
         for (Joueur : Jeu.Joueurs()):
             Sac := LireSauvegarde(Joueur)
             Premiere := if (Connait[Sac, B.Id]) then false else true
@@ -516,7 +520,7 @@ monde := class:
             if (Premiere?):
                 Sac2 := LireSauvegarde(Joueur)
                 if (EcrireSauvegarde[Joueur, AvecTechno(Sac2, B.Recompense)]) {}
-                Jeu.Annonces.Show(Joueur, TexteLibre("Nouveau plan : {NomObjet(B.Recompense)}"), ?DisplayTime := 5.0)
+                Jeu.Dire(Joueur, TexteLibre("Nouveau plan : {NomObjet(B.Recompense)}"), 5.0)
 
     # ---------- Sièges ----------
 
@@ -530,7 +534,8 @@ monde := class:
         if (CestUnSiege[], Jeu.Base().Pieces.Length > 0):
             set Siege = true
             Jeu.HordeVivante().DebutDuSiege()
-            Jeu.Annonces.Show(TexteLibre("Nuit de siège : ils vont tous à la base"), ?DisplayTime := 6.0)
+            Jeu.Dire(TexteLibre("Nuit de siège : ils vont tous à la base"), 6.0)
+            Jeu.SonAlerte.Play()
 
     NoterMort(Joueur:player):void =
         if (Siege?):
@@ -541,12 +546,13 @@ monde := class:
             set Siege = false
             Vivants := for (J : Jeu.Joueurs(), not MortsDuSiege[J]?) do J
             if (Vivants.Length > 0):
-                Jeu.Annonces.Show(TexteLibre("Siège repoussé ! Un coffre et de l'expérience pour tout le monde"), ?DisplayTime := 6.0)
+                Jeu.Dire(TexteLibre("Siège repoussé ! Un coffre et de l'expérience pour tout le monde"), 6.0)
+                Jeu.SonNiveau.Play()
                 for (Joueur : Jeu.Joueurs()):
                     DonnerButin(Joueur, MeilleureRegion(Joueur), 4)
                     Jeu.GagnerXp(Joueur, 200 + 20 * Jeu.NumeroJour)
             else:
-                Jeu.Annonces.Show(TexteLibre("La base a été pillée : un tiers des matériaux est perdu"), ?DisplayTime := 6.0)
+                Jeu.Dire(TexteLibre("La base a été pillée : un tiers des matériaux est perdu"), 6.0)
                 for (Joueur : Jeu.Joueurs(), Combien(LireSauvegarde(Joueur), "coffre_blinde") = 0, Jeu.Base().Nombre("coffre_blinde") = 0):
                     Piller(Joueur)
 
@@ -589,13 +595,13 @@ monde := class:
 
     Aborder(Joueur:player, Rang:int, R:rescape):void =
         if (Sauve[R.Id]):
-            Jeu.Annonces.Show(Joueur, TexteLibre("{R.Nom}, {NomMetier(R.Metier)} : {R.Aide}"), ?DisplayTime := 4.0)
+            Jeu.Dire(Joueur, TexteLibre("{R.Nom}, {NomMetier(R.Metier)} : {R.Aide}"), 4.0)
         else if (CombienSauves() >= Places()):
-            Jeu.Annonces.Show(Joueur, TexteLibre("{R.Nom} veut bien venir, mais il n'y a plus de lit. Construis des lits superposés."), ?DisplayTime := 5.0)
+            Jeu.Dire(Joueur, TexteLibre("{R.Nom} veut bien venir, mais il n'y a plus de lit. Construis des lits superposés."), 5.0)
         else if (Hote := Jeu.Base().Hote?):
             if (EcrireSauvegarde[Hote, AvecTechno(LireSauvegarde(Hote), R.Id)]) {}
             Jeu.GagnerXp(Joueur, 120)
-            Jeu.Annonces.Show(TexteLibre("{R.Nom} rejoint la base. {NomMetier(R.Metier)} : {R.Aide}"), ?DisplayTime := 6.0)
+            Jeu.Dire(TexteLibre("{R.Nom} rejoint la base. {NomMetier(R.Metier)} : {R.Aide}"), 6.0)
             Installer(Rang)
 
     NomMetier(M:string):string =
@@ -659,7 +665,7 @@ monde := class:
     Sortir(Joueur:player, V:vehicule):void =
         Gratuit := if (AMetier["mecano"] or V.Essence = 0) then true else false
         if (not Gratuit?, Combien(LireSauvegarde(Joueur), "essence") < V.Essence):
-            Jeu.Annonces.Show(Joueur, TexteLibre("Il faut {V.Essence} essence pour sortir ce véhicule"), ?DisplayTime := 3.0)
+            Jeu.Dire(Joueur, TexteLibre("Il faut {V.Essence} essence pour sortir ce véhicule"), 3.0)
         else if (Appareil := Jeu.VehiculeDe[V.Appareil], Garage := Jeu.Base().LePlusPresDe["garage"]):
             if (not Gratuit?):
                 Jeu.Donner(Joueur, "essence", -V.Essence)
@@ -758,7 +764,7 @@ commerce := class:
         Rang := Jeu.Reste0(Dernier + GetRandomInt(1, LesMarchands.Length - 1), LesMarchands.Length)
         set Dernier = Rang
         if (Qui := LesMarchands[Rang]):
-            Jeu.Annonces.Show(TexteLibre("{Qui.Nom}, {Qui.Metier}, arrive à la base"), ?DisplayTime := 5.0)
+            Jeu.Dire(TexteLibre("{Qui.Nom}, {Qui.Metier}, arrive à la base"), 5.0)
             var Corps:?fort_character = false
             var Tete:?zombie_comportement = false
             if (G := Jeu.Marchands[Rang]):
@@ -782,7 +788,7 @@ commerce := class:
             Remplir(Qui)
             set Present = option{Qui}
             Chariot := Deballer(Qui)
-            Jeu.Annonces.Show(TexteLibre("{Qui.Nom} a ouvert son étal devant la base, jusqu'au soir"), ?DisplayTime := 5.0)
+            Jeu.Dire(TexteLibre("{Qui.Nom} a ouvert son étal devant la base, jusqu'au soir"), 5.0)
             loop:
                 Sleep(1.0)
                 if (Jeu.Nuit? or Jeu.ResteDuJour < Duree * 0.1) then break
@@ -854,7 +860,7 @@ coffre_ouvert := class:
         if (Joueur := player[Agent], Objet.GetParent[]):
             Sac := LireSauvegarde(Joueur)
             if (Ferme?, Combien(Sac, "crochets") = 0):
-                Jeu.Annonces.Show(Joueur, TexteLibre("Fermé à clé. Les crochets se débloquent au niveau 18."), ?DisplayTime := 3.0)
+                Jeu.Dire(Joueur, TexteLibre("Fermé à clé. Les crochets se débloquent au niveau 18."), 3.0)
             else:
                 Objet.RemoveFromParent()
                 if (set Jeu.Univers().CoffresOuverts[Rang] = true) {}
@@ -870,7 +876,7 @@ plan_trouve := class:
     Quand(Agent:agent):void =
         if (Joueur := player[Agent]):
             if (Connait[LireSauvegarde(Joueur), Id]):
-                Jeu.Annonces.Show(Joueur, TexteLibre("Tu connais déjà ce plan : {NomObjet(Id)}"), ?DisplayTime := 2.0)
+                Jeu.Dire(Joueur, TexteLibre("Tu connais déjà ce plan : {NomObjet(Id)}"), 2.0)
             else:
                 Jeu.Univers().Apprendre(Joueur, Id)
 

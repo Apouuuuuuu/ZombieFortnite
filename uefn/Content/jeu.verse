@@ -84,6 +84,23 @@ jeu_zombie_device := class(creative_device):
     Ciel:day_sequence_device = day_sequence_device{}
     @editable
     Annonces:hud_message_device = hud_message_device{}
+    # Les sons des grands moments. Les cinq premiers ne s'entendent que par le joueur concerné.
+    @editable
+    SonPieces:audio_player_device = audio_player_device{}
+    @editable
+    SonObjectif:audio_player_device = audio_player_device{}
+    @editable
+    SonNiveau:audio_player_device = audio_player_device{}
+    @editable
+    SonDebloque:audio_player_device = audio_player_device{}
+    @editable
+    SonRare:audio_player_device = audio_player_device{}
+    @editable
+    SonNuit:audio_player_device = audio_player_device{}
+    @editable
+    SonMatin:audio_player_device = audio_player_device{}
+    @editable
+    SonAlerte:audio_player_device = audio_player_device{}
 
     # Commandes. Tirer, viser et s'accroupir existent chez tout le monde, à la souris,
     # à la manette et sur mobile. Celles qu'on ajoute (« personnalisées ») peuvent n'avoir aucune touche.
@@ -131,6 +148,7 @@ jeu_zombie_device := class(creative_device):
     var SacTexte:[player]text_block = map{}
     var MissionTexte:[player]text_block = map{}
     var GainsTexte:[player]text_block = map{}
+    var XpBarre:[player]color_block = map{}
     # Ce qu'on vient de gagner, affiché quelques secondes à droite de l'écran.
     var Gains:[player][]tuple(string, float) = map{}
     var XpRecent:[player]tuple(int, float) = map{}
@@ -212,12 +230,35 @@ jeu_zombie_device := class(creative_device):
         spawn { Univers().BoucleGardes() }
         BoucleJourNuit()
 
+    # ---------- Annonces ----------
+
+    # Nos annonces sont un texte à nous, en haut de l'écran : l'appareil de messages de Fortnite
+    # gardait parfois une phrase une minute entière, au milieu de la vue.
+    var AnnonceTexte:[player]text_block = map{}
+    var AnnonceDe:[player]int = map{}
+
+    Dire(Texte:message, Duree:float):void =
+        for (Joueur : Joueurs()):
+            Dire(Joueur, Texte, Duree)
+
+    Dire(Agent:agent, Texte:message, Duree:float):void =
+        if (Joueur := player[Agent], Bloc := AnnonceTexte[Joueur]):
+            Bloc.SetText(Texte)
+            Numero := (if (N := AnnonceDe[Joueur]) then N else 0) + 1
+            if (set AnnonceDe[Joueur] = Numero) {}
+            spawn { EffacerAnnonce(Joueur, Numero, Duree) }
+
+    EffacerAnnonce(Joueur:player, Numero:int, Duree:float)<suspends>:void =
+        Sleep(Duree)
+        if (AnnonceDe[Joueur] = Numero, Bloc := AnnonceTexte[Joueur]):
+            Bloc.SetText(TexteLibre(""))
+
     # ---------- Jour et nuit ----------
 
     BoucleJourNuit()<suspends>:void =
         loop:
             set Nuit = false
-            Annonces.Show(TexteLibre("Jour {NumeroJour} : fouille et prépare-toi"), ?DisplayTime := 5.0)
+            Dire(TexteLibre(if (NumeroJour = 1) then "Jour 1 : le jour, ta base est sûre. Fouille autour et prépare la nuit" else "Jour {NumeroJour} : fouille et prépare-toi"), 6.0)
             set ResteDuJour = DureeJour
             if (NumeroJour >= 2):
                 spawn { Commerce().Visite(DureeJour) }
@@ -225,7 +266,8 @@ jeu_zombie_device := class(creative_device):
 
             set Nuit = true
             set Dormi = false
-            Annonces.Show(TexteLibre("La nuit tombe, ils arrivent"), ?DisplayTime := 5.0)
+            Dire(TexteLibre("La nuit tombe, ils arrivent"), 5.0)
+            SonNuit.Play()
             Univers().DebutDeNuit()
             HordeVivante().DebutDeNuit()
             Compter(DureeNuit, 20.0, 29.0, "Nuit {NumeroJour}, lever du jour dans ")
@@ -235,6 +277,7 @@ jeu_zombie_device := class(creative_device):
                 Sac := LireSauvegarde(Joueur)
                 if (EcrireSauvegarde[Joueur, AvecNuitDePlus(Sac)]) {}
                 GagnerXp(Joueur, 60)
+            SonMatin.Play()
             if (Univers().Siege?):
                 spawn { HordeVivante().FinDuSiege() }
             Univers().FinDeNuit()
@@ -495,7 +538,7 @@ jeu_zombie_device := class(creative_device):
             Sleep(0.15)
             for (Joueur : Joueurs(), Perso := Joueur.GetFortCharacter[], Perso.IsActive[]):
                 Pieds := Perso.GetGlobalViewTransform().Translation + vector3{Left := 0.0, Up := -110.0, Forward := 0.0}
-                Univers().ToutRamasser(Joueur, Pieds, if (Combien(LireSauvegarde(Joueur), "aimant_de_recolte") > 0) then 800.0 else 230.0)
+                Univers().ToutRamasser(Joueur, Pieds, if (Combien(LireSauvegarde(Joueur), "aimant_de_recolte") > 0) then 800.0 else 300.0)
 
     # Faux quand le sac est déjà plein de ce matériau : l'objet reste par terre.
     PeutPrendre(Sac:sauvegarde_joueur, Id:string)<transacts><decides>:void =
@@ -509,6 +552,14 @@ jeu_zombie_device := class(creative_device):
         set Forme.Queryable = true
         set Forme.CanAffectNavigation = false
         Objet.AddComponents(array{Forme})
+        # Une colonne de lumière, de la couleur de la rareté, pour repérer l'objet de loin.
+        Lueur := entity{}
+        Halo := ModeleLueur(Lueur, RareteDe(Id))
+        set Halo.Collidable = false
+        set Halo.Queryable = false
+        set Halo.CanAffectNavigation = false
+        Lueur.AddComponents(array{Halo})
+        Objet.AddEntities(array{Lueur})
         if (Monde := GetSimulationEntity[]):
             Monde.AddEntities(array{Objet})
         Objet.SetGlobalTransform(transform{Translation := Position, Rotation := MakeRotationFromYawPitchRollDegrees(GetRandomFloat(0.0, 360.0), 0.0, 0.0), Scale := vector3{Left := 1.5, Up := 1.5, Forward := 1.5}})
@@ -557,7 +608,7 @@ jeu_zombie_device := class(creative_device):
     UtiliserPiece(Joueur:player, Piece:piece_vivante):void =
         if (T := Piece.Tourelle?, T.Munition <> ""):
             Combat().RechargerAvec(Joueur, Piece, T)
-            Annonces.Show(Joueur, TexteLibre("{Piece.Genre.Nom} : {Piece.Balles} tirs ({NomObjet(T.Munition)})"), ?DisplayTime := 2.5)
+            Dire(Joueur, TexteLibre("{Piece.Genre.Nom} : {Piece.Balles} tirs ({NomObjet(T.Munition)})"), 2.5)
         else if (Piece.Battant?):
             Base().OuvrirPorte(Piece)
         else if (Action := ActionsDe[Piece.Donnee.Id]):
@@ -579,7 +630,7 @@ jeu_zombie_device := class(creative_device):
         case (Action):
             "garage" => OuvrirMenu(Joueur, page_menu.Garage)
             "voyage" =>
-                if (Combat().Allume?) then OuvrirMenu(Joueur, page_menu.Voyage) else Annonces.Show(Joueur, TexteLibre("Le téléporteur a besoin de courant"), ?DisplayTime := 2.5)
+                if (Combat().Allume?) then OuvrirMenu(Joueur, page_menu.Voyage) else Dire(Joueur, TexteLibre("Le téléporteur a besoin de courant"), 2.5)
             "coffres" => spawn { Univers().Marquer(Piece.Position, 60000.0, 40.0, false, true) }
             "soigner" =>
                 if (Perso := Joueur.GetFortCharacter[]):
@@ -587,12 +638,12 @@ jeu_zombie_device := class(creative_device):
                 if (set Infectes[Joueur] = 0.0) {}
             "dormir" => Dormir(Joueur)
             "reposer" => SeReposer(Joueur)
-            "radio" => Annonces.Show(Joueur, TexteLibre(Nouvelles()), ?DisplayTime := 6.0)
-            "entrainer" => Annonces.Show(Joueur, TexteLibre("Les gardes tirent une fois et demie plus fort. Ils sont {Univers().CombienSauves()} rescapés dans la base."), ?DisplayTime := 4.0)
-            "etat" => Annonces.Show(Joueur, TexteLibre(EtatDeLaBase()), ?DisplayTime := 8.0)
+            "radio" => Dire(Joueur, TexteLibre(Nouvelles()), 6.0)
+            "entrainer" => Dire(Joueur, TexteLibre("Les gardes tirent une fois et demie plus fort. Ils sont {Univers().CombienSauves()} rescapés dans la base."), 4.0)
+            "etat" => Dire(Joueur, TexteLibre(EtatDeLaBase()), 8.0)
             "manivelle" =>
                 set Combat().ManivelleJusqua = Maintenant + 600.0
-                Annonces.Show(Joueur, TexteLibre("La manivelle tourne pour 10 minutes"), ?DisplayTime := 2.5)
+                Dire(Joueur, TexteLibre("La manivelle tourne pour 10 minutes"), 2.5)
             "envol" =>
                 if (Perso := Joueur.GetFortCharacter[], Perso.IsActive[]):
                     Face := NouvelleRotation(Piece.Donnee.Quart).GetLeftAxis()
@@ -616,7 +667,7 @@ jeu_zombie_device := class(creative_device):
         AppliquerEquipement(Joueur, false)
         if (Perso := Joueur.GetFortCharacter[]):
             Perso.Heal(20.0)
-        Annonces.Show(Joueur, TexteLibre("Reposé : 20 points de vie de plus pendant 10 minutes"), ?DisplayTime := 3.0)
+        Dire(Joueur, TexteLibre("Reposé : 20 points de vie de plus pendant 10 minutes"), 3.0)
 
     Nouvelles():string =
         Reste := if (NumeroJour < 3) then 3 - NumeroJour else if (M := Mod[NumeroJour - 3, 5]) then (if (M = 0) then 0 else 5 - M) else 0
@@ -670,9 +721,9 @@ jeu_zombie_device := class(creative_device):
     Dormir(Joueur:player):void =
         Proches := for (Z : Horde, Corps := Z.GetFortCharacter[], Ici := Corps.GetGlobalViewTransform().Translation, Abs(Ici.Left) < 3400.0, Abs(Ici.Forward) < 3400.0) do 1
         if (not Nuit?):
-            Annonces.Show(Joueur, TexteLibre("On ne dort que la nuit. Tu reviendras ici si tu meurs."), ?DisplayTime := 3.0)
+            Dire(Joueur, TexteLibre("On ne dort que la nuit. Tu reviendras ici si tu meurs."), 3.0)
         else if (Proches.Length > 0):
-            Annonces.Show(Joueur, TexteLibre("Impossible de dormir, {Proches.Length} zombie(s) près de la base"), ?DisplayTime := 3.0)
+            Dire(Joueur, TexteLibre("Impossible de dormir, {Proches.Length} zombie(s) près de la base"), 3.0)
         else:
             set Dormi = true
 
@@ -766,7 +817,8 @@ jeu_zombie_device := class(creative_device):
         Sac := LireSauvegarde(Joueur)
         for (T : ToutesTechnos, T.Id = Id, T.Niveau > 0, T.Pret?, not Connait[Sac, Id], T.Niveau <= NiveauDe(Sac.Xp), T.Points <= (if (T.Special?) then SpeciauxRestants(Sac) else PointsRestants(Sac))):
             if (EcrireSauvegarde[Joueur, AvecTechno(Sac, Id)]):
-                Annonces.Show(Joueur, TexteLibre("Débloqué : {T.Nom}"), ?DisplayTime := 2.0)
+                Dire(Joueur, TexteLibre("Débloqué : {T.Nom}"), 2.0)
+                SonDebloque.Play(Joueur)
         Rafraichir(Joueur)
 
     # Ce qui se fabrique dans le menu : le reste se pose dans la base. Et les flèches avec l'arc.
@@ -849,7 +901,7 @@ jeu_zombie_device := class(creative_device):
                     if (EstUnEffet[Id]):
                         ChoisirEffet(Joueur, Id)
                     AppliquerEquipement(Joueur, true)
-                    Annonces.Show(Joueur, TexteLibre("Fabriqué : {T.Nom}{if (Nombre > 1) then " x{Nombre}" else ""}"), ?DisplayTime := 2.0)
+                    Dire(Joueur, TexteLibre("Fabriqué : {T.Nom}{if (Nombre > 1) then " x{Nombre}" else ""}"), 2.0)
                     GagnerXp(Joueur, if (UnSeul[Id]) then 15 + T.Niveau else Min(60, 4 * Fait))
         Rafraichir(Joueur)
 
@@ -903,7 +955,7 @@ jeu_zombie_device := class(creative_device):
         if (Joueur := player[Agent], NumeroJour >= 4, GetRandomInt(1, 100) <= 10):
             if (not (Infectes[Joueur] > GetSimulationElapsedTime())):
                 if (set Infectes[Joueur] = GetSimulationElapsedTime() + 90.0) {}
-                Annonces.Show(Joueur, TexteLibre("Infecté ! Prends un antidote, ou tiens 90 secondes."), ?DisplayTime := 4.0)
+                Dire(Joueur, TexteLibre("Infecté ! Prends un antidote, ou tiens 90 secondes."), 4.0)
 
     BoucleInfection()<suspends>:void =
         loop:
@@ -966,7 +1018,10 @@ jeu_zombie_device := class(creative_device):
             Points := PointsGagnes(Apres) - PointsGagnes(Avant)
             Neuves := for (T : ToutesTechnos, T.Niveau > Avant, T.Niveau <= Apres) do 1
             Age := if (A := Ages[Apres]) then "\n{A} : une nouvelle époque commence" else ""
-            Annonces.Show(Joueur, TexteLibre("NIVEAU {Apres} !{Age}\n+{Points} points de technologie, {Neuves.Length} nouveautés à débloquer\nVie et bouclier rechargés"), ?DisplayTime := 6.0)
+            Dire(Joueur, TexteLibre("NIVEAU {Apres} !{Age}\n+{Points} points de technologie, {Neuves.Length} nouveautés à débloquer\nVie et bouclier rechargés"), 6.0)
+            SonNiveau.Play(Joueur)
+            # Le menu cache les annonces : on le redit à droite, là où rien ne le couvre.
+            Toast(Joueur, "NIVEAU {Apres} ! +{Points} points de technologie")
             # Monter de niveau remet d'aplomb : ça récompense, et ça sauve parfois la mise.
             if (Perso := Joueur.GetFortCharacter[], Perso.IsActive[]):
                 Perso.SetHealth(Perso.GetMaxHealth())
@@ -1098,25 +1153,42 @@ jeu_zombie_device := class(creative_device):
 
     QuandJoueurArrive(Joueur:player):void =
         if (not SacTexte[Joueur], Interface := GetPlayerUI[Joueur]):
-            Heure := text_block{DefaultTextColor := NamedColors.White, DefaultTextSize := 30.0}
-            Sac := text_block{DefaultTextColor := NamedColors.White, DefaultTextSize := 20.0}
-            Aide := text_block{DefaultTextColor := NamedColors.White, DefaultTextSize := 26.0}
-            Boussole := text_block{DefaultTextColor := NamedColors.Gold, DefaultTextSize := 22.0}
-            Objectif := text_block{DefaultTextColor := NamedColors.Gold, DefaultTextSize := 22.0}
-            Gagne := text_block{DefaultTextColor := NamedColors.LightGreen, DefaultTextSize := 26.0}
+            Heure := text_block{DefaultTextColor := NamedColors.White, DefaultTextSize := 30.0, DefaultShadowOffset := option{(/UnrealEngine.com/Temporary/UI:)vector2{X := 1.5, Y := 1.5}}, DefaultShadowColor := NamedColors.Black, DefaultShadowOpacity := 0.85}
+            Sac := text_block{DefaultTextColor := NamedColors.White, DefaultTextSize := 20.0, DefaultShadowOffset := option{(/UnrealEngine.com/Temporary/UI:)vector2{X := 1.5, Y := 1.5}}, DefaultShadowColor := NamedColors.Black, DefaultShadowOpacity := 0.85}
+            Aide := text_block{DefaultTextColor := NamedColors.White, DefaultTextSize := 26.0, DefaultShadowOffset := option{(/UnrealEngine.com/Temporary/UI:)vector2{X := 1.5, Y := 1.5}}, DefaultShadowColor := NamedColors.Black, DefaultShadowOpacity := 0.85}
+            Boussole := text_block{DefaultTextColor := NamedColors.Gold, DefaultTextSize := 22.0, DefaultShadowOffset := option{(/UnrealEngine.com/Temporary/UI:)vector2{X := 1.5, Y := 1.5}}, DefaultShadowColor := NamedColors.Black, DefaultShadowOpacity := 0.85}
+            Objectif := text_block{DefaultTextColor := NamedColors.Gold, DefaultTextSize := 22.0, DefaultShadowOffset := option{(/UnrealEngine.com/Temporary/UI:)vector2{X := 1.5, Y := 1.5}}, DefaultShadowColor := NamedColors.Black, DefaultShadowOpacity := 0.85}
+            Gagne := text_block{DefaultTextColor := NamedColors.LightGreen, DefaultTextSize := 26.0, DefaultShadowOffset := option{(/UnrealEngine.com/Temporary/UI:)vector2{X := 1.5, Y := 1.5}}, DefaultShadowColor := NamedColors.Black, DefaultShadowOpacity := 0.85}
+            Annonce := text_block{DefaultTextColor := NamedColors.White, DefaultTextSize := 30.0, DefaultJustification := text_justification.Center, DefaultShadowOffset := option{(/UnrealEngine.com/Temporary/UI:)vector2{X := 2.0, Y := 2.0}}, DefaultShadowColor := NamedColors.Black, DefaultShadowOpacity := 0.9}
+            if (set AnnonceTexte[Joueur] = Annonce) {}
+            Fond := color_block{DefaultColor := NamedColors.Black, DefaultOpacity := 0.55, DefaultDesiredSize := (/UnrealEngine.com/Temporary/UI:)vector2{X := 268.0, Y := 16.0}}
+            Barre := color_block{DefaultColor := NamedColors.Gold, DefaultOpacity := 1.0, DefaultDesiredSize := (/UnrealEngine.com/Temporary/UI:)vector2{X := 1.0, Y := 10.0}}
+            if (set XpBarre[Joueur] = Barre) {}
             if (set HeureTexte[Joueur] = Heure, set SacTexte[Joueur] = Sac, set AideTexte[Joueur] = Aide, set BoussoleTexte[Joueur] = Boussole, set MissionTexte[Joueur] = Objectif, set GainsTexte[Joueur] = Gagne) {}
             if (set Menus[Joueur] = menu_joueur{Jeu := Self, Joueur := Joueur}) {}
             Interface.AddWidget(canvas{Slots := array{
                 PlacerTexte(Heure, 0.5, 0.0, 14.0),
                 PlacerTexte(Objectif, 0.0, 0.0, 150.0),
-                PlacerTexte(Sac, 0.0, 0.0, 260.0),
+                PlacerBloc(Fond, 40.0, 246.0),
+                PlacerBloc(Barre, 43.0, 249.0),
+                PlacerTexte(Sac, 0.0, 0.0, 268.0),
                 PlacerTexte(Gagne, 0.985, 0.38, 0.0),
                 PlacerTexte(Boussole, 0.5, 0.0, 56.0),
+                PlacerTexte(Annonce, 0.5, 0.0, 118.0),
                 PlacerTexte(Aide, 0.5, 1.0, -230.0)}})
         Base().Accueillir(Joueur)
         Univers().InstallerLesSauves()
         Rafraichir(Joueur)
         spawn { Equiper(Joueur) }
+
+    PlacerBloc(Bloc:color_block, Gauche:float, Haut:float):canvas_slot =
+        Coin := (/UnrealEngine.com/Temporary/UI:)vector2{X := 0.0, Y := 0.0}
+        canvas_slot{
+            Anchors := anchors{Minimum := Coin, Maximum := Coin},
+            Offsets := margin{Left := Gauche, Top := Haut},
+            Alignment := Coin,
+            SizeToContent := true,
+            Widget := Bloc}
 
     PlacerTexte(Texte:text_block, X:float, Y:float, Haut:float):canvas_slot =
         Ancre := (/UnrealEngine.com/Temporary/UI:)vector2{X := X, Y := Y}
@@ -1184,7 +1256,7 @@ jeu_zombie_device := class(creative_device):
             Toast(Joueur, "+{Nombre} {NomObjet(Id)}")
         Voulu := if (Dans[Bruts, Id] or Dans[Composants, Id], Nombre > 0) then Max(Avant, Min(Avant + Nombre, Capacite(Sac))) else Max(0, Avant + Nombre)
         if (Voulu = Avant, Nombre > 0):
-            Annonces.Show(Joueur, TexteLibre("Sac plein : {NomObjet(Id)}. Il faut un coffre de plus."), ?DisplayTime := 2.0)
+            Dire(Joueur, TexteLibre("Sac plein : {NomObjet(Id)}. Il faut un coffre de plus."), 2.0)
         if (EcrireSauvegarde[Joueur, Copie(Sac, ?Objets := Ajouter(Sac.Objets, Id, Voulu - Avant))]):
             Rafraichir(Joueur)
 
@@ -1214,6 +1286,12 @@ jeu_zombie_device := class(creative_device):
             set Rang += 1
         if (Texte := SacTexte[Joueur]):
             Texte.SetText(TexteLibre(Ligne))
+        # La barre d'expérience : pleine, on monte de niveau.
+        if (Barre := XpBarre[Joueur]):
+            Niveau := NiveauDe(Sac.Xp)
+            Entier := XpPourMonter(Niveau)
+            Fait := if (Niveau >= 80) then 1.0 else 1.0 - (XpManquante(Sac.Xp) * 1.0) / (Entier * 1.0)
+            Barre.SetDesiredSize((/UnrealEngine.com/Temporary/UI:)vector2{X := Max(1.0, 262.0 * Fait), Y := 10.0})
         Carnet().Verifier(Joueur)
         if (Texte := MissionTexte[Joueur]):
             Texte.SetText(TexteLibre(Carnet().Ligne(Joueur)))
@@ -1239,8 +1317,13 @@ objet_au_sol := class:
         # GetParent évite que deux joueurs prennent le même objet.
         if (Joueur := player[Agent], Objet.GetParent[], Jeu.PeutPrendre[LireSauvegarde(Joueur), Id]):
             Objet.RemoveFromParent()
-            Jeu.Donner(Joueur, Id, Jeu.QuantiteRamassee(LireSauvegarde(Joueur), Id))
-            Jeu.GagnerXp(Joueur, 2)
+            Pris := Jeu.QuantiteRamassee(LireSauvegarde(Joueur), Id)
+            Jeu.Carnet().Ramasse(Joueur, Id, Pris)
+            Jeu.Donner(Joueur, Id, Pris)
+            if (RareteDe(Id) >= 3):
+                Jeu.SonRare.Play(Joueur)
+            # Plus c'est rare, plus ça rapporte.
+            Jeu.GagnerXp(Joueur, if (Gain := array{1, 1, 2, 4, 8}[RareteDe(Id)]) then Gain else 1)
             if (Lieu >= 0):
                 spawn { Jeu.FaireRevenir(Lieu) }
 

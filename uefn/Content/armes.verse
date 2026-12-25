@@ -232,16 +232,16 @@ arsenal := class:
                     else:
                         spawn { Vol(Joueur, Perso.GetGlobalViewTransform(), Arme) }
                 else:
-                    Jeu.Annonces.Show(Joueur, TexteLibre("Plus de munitions : {NomObjet(Arme.Munition)}"), ?DisplayTime := 1.5)
+                    Jeu.Dire(Joueur, TexteLibre("Plus de munitions : {NomObjet(Arme.Munition)}"), 1.5)
         else if (Sac.ArmeDeJet = ""):
-            Jeu.Annonces.Show(Joueur, TexteLibre("Choisis une arme de jet dans l'équipement"), ?DisplayTime := 2.0)
+            Jeu.Dire(Joueur, TexteLibre("Choisis une arme de jet dans l'équipement"), 2.0)
 
     SoufflerDansLeCor(Perso:fort_character):void =
         Ici := Perso.GetGlobalViewTransform().Translation
         for (Zombie : Jeu.Horde, Corps := Zombie.GetFortCharacter[], Distance(Corps.GetGlobalViewTransform().Translation, Ici) < 3500.0):
             if (Comportement := zombie_comportement[Zombie.GetNPCBehavior[]]):
                 Comportement.Fuir(Ici, 8.0)
-        Jeu.Annonces.Show(TexteLibre("Le cor de guerre fait fuir la horde"), ?DisplayTime := 3.0)
+        Jeu.Dire(TexteLibre("Le cor de guerre fait fuir la horde"), 3.0)
 
     Vol(Joueur:player, Depart:transform, Arme:arme_de_jet)<suspends>:void =
         Objet := entity{}

@@ -428,7 +428,7 @@ base_du_joueur := class:
             set P.Vie -= Degats * Champ
             if (P.Vie <= 0.0):
                 Retirer(P)
-                Jeu.Annonces.Show(TexteLibre("Détruit : {P.Genre.Nom}"), ?DisplayTime := 2.5)
+                Jeu.Dire(TexteLibre("Détruit : {P.Genre.Nom}"), 2.5)
 
     # Une fois par minute, l'établi de réparation remet la base en état.
     Reparer(Part:float):void =
@@ -466,7 +466,7 @@ base_du_joueur := class:
             if (Nombre("cloche_d_alarme") > 0):
                 Proches := for (Z : Jeu.Horde, Corps := Z.GetFortCharacter[], Ici := Corps.GetGlobalViewTransform().Translation, Abs(Ici.Left) < 3400.0, Abs(Ici.Forward) < 3400.0) do 1
                 if (Proches.Length > 0):
-                    Jeu.Annonces.Show(TexteLibre("La cloche sonne : {Proches.Length} zombie(s) près de la base"), ?DisplayTime := 3.0)
+                    Jeu.Dire(TexteLibre("La cloche sonne : {Proches.Length} zombie(s) près de la base"), 3.0)
                     Sleep(40.0)
 
     LePlusPresDe(Id:string)<transacts><decides>:piece_vivante =

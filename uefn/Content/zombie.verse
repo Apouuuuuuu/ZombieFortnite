@@ -130,6 +130,12 @@ zombie_comportement := class(npc_behavior):
                     else if (Distance(Position(Corps), Avant) < 70.0, BloqueJusqua < GetSimulationElapsedTime(), J := Jeu?, P := J.Base().PieceProche[Position(Corps)]):
                         J.Base().Abimer(P, Casse)
                         Sleep(1.2)
+                    # Rien ne le bloque et il n'avance plus : le joueur est sur un rebord ou un socle. Il l'atteint quand même, de justesse.
+                    else if (not Fuyard?, Distance(Position(Corps), Avant) < 70.0, BloqueJusqua < GetSimulationElapsedTime(), Distance(Position(Corps), Position(Cible(1))) <= Portee + 170.0, Cible(1).IsActive[], not Tranquille[Cible(1), 9999.0]):
+                        Cible(1).Damage(Degats)
+                        if (J := Jeu?):
+                            J.Mordu(Cible(0))
+                        Sleep(Max(0.8, 2.1 - 0.5 * Rage))
                 else if (Guet?):
                     Actions.StopNavigation()
                     Sleep(0.5)
@@ -155,10 +161,22 @@ zombie_comportement := class(npc_behavior):
         var Mini:float = if (AveugleJusqua > GetSimulationElapsedTime()) then 150.0 else if (FacheJusqua > GetSimulationElapsedTime()) then Max(Vue, 7000.0) else Vue
         for (Joueur : Espace.GetPlayers(), Perso := Joueur.GetFortCharacter[], Perso.IsActive[]):
             Ecart := Distance(Position(Corps), Position(Perso))
-            if (Ecart < Mini):
+            if (Ecart < Mini, not Tranquille[Perso, Ecart]):
                 set Mini = Ecart
                 set Meilleur = option{(Joueur, Perso)}
         Meilleur?
+
+    # Le jour, personne ne vient chercher un joueur dans sa base : seul un zombie fâché, ou collé à lui, s'en prend à lui.
+    # C'est là qu'on lit le menu, qu'on fabrique et qu'on construit sans se faire mordre dans le dos.
+    Tranquille(Perso:fort_character, Ecart:float)<transacts><decides>:void =
+        J := Jeu?
+        not J.Nuit?
+        not J.Univers().BossEnCours?
+        FacheJusqua < GetSimulationElapsedTime()
+        Ecart > 420.0
+        Ici := Position(Perso)
+        Abs(Ici.Left) < 2900.0
+        Abs(Ici.Forward) < 2900.0
 
 (Corps:fort_character).GetPlayspaceDuZombie()<transacts><decides>:fort_playspace =
     Agent := Corps.GetAgent[]

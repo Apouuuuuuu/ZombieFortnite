@@ -141,8 +141,9 @@ Payer(Objets:[string]int, Cout:[]ingredient)<transacts><decides>:[string]int =
 
 # ---------- Niveaux et points ----------
 
-# Expérience pour passer du niveau donné au suivant : court au début, plus long ensuite.
-XpPourMonter(Niveau:int)<transacts>:int = 20 + 10 * Niveau
+# Expérience pour passer du niveau donné au suivant : 45 au niveau 1, 257 au niveau 9, 2 477 au niveau 39, 8 937 au niveau 79.
+# En tout 255 950 : les dix premiers niveaux en une demi-heure, le niveau 80 après 60 à 70 heures.
+XpPourMonter(Niveau:int)<transacts>:int = 30 + 14 * Niveau + (if (Q := Quotient[5 * Niveau * Niveau, 4]) then Q else 0)
 
 NiveauDe(Xp:int)<transacts>:int =
     var Niveau:int = 1

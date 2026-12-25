@@ -6,7 +6,7 @@ using { /Verse.org/Simulation }
 using { /Verse.org/SpatialMath }
 
 mission := struct<computes>:
-    # avoir, techno, plan, piece, invention, tuer, coffres, commerce, nuits, niveau, zone, boss, repaires, rescapes
+    # ramasser, avoir, techno, plan, piece, invention, tuer, coffres, commerce, nuits, niveau, zone, boss, repaires, rescapes
     Genre:string
     Cible:string
     Nombre:int
@@ -16,11 +16,11 @@ mission := struct<computes>:
 
 LesMissions:[]mission = array:
     # ----- Banlieue : apprendre à ramasser, bâtir et tenir -----
-    mission{Genre := "avoir", Cible := "bois", Nombre := 10, Texte := "Ramasse 10 bois : approche les objets qui brillent au sol", Xp := 20, Pieces := 5}
-    mission{Genre := "avoir", Cible := "pierre", Nombre := 10, Texte := "Ramasse 10 pierres", Xp := 20, Pieces := 5}
+    mission{Genre := "ramasser", Cible := "bois", Nombre := 10, Texte := "Ramasse 10 bois : marche sur les objets qui brillent", Xp := 20, Pieces := 5}
+    mission{Genre := "ramasser", Cible := "pierre", Nombre := 10, Texte := "Ramasse 10 pierres (lueur blanche, près des rochers)", Xp := 20, Pieces := 5}
     mission{Genre := "techno", Cible := "etabli", Nombre := 1, Texte := "Ouvre le menu (2 appuis rapides sur s'accroupir) et débloque l'Établi", Xp := 25, Pieces := 5}
     mission{Genre := "piece", Cible := "etabli", Nombre := 1, Texte := "Pose l'Établi dans ta base : menu, page Bâtir", Xp := 30, Pieces := 10}
-    mission{Genre := "avoir", Cible := "batte", Nombre := 1, Texte := "Débloque la Batte et fabrique-la près de l'établi : page Craft", Xp := 30, Pieces := 10}
+    mission{Genre := "avoir", Cible := "batte", Nombre := 1, Texte := "Débloque la Batte et fabrique-la : menu, page Craft", Xp := 30, Pieces := 10}
     mission{Genre := "tuer", Cible := "", Nombre := 3, Texte := "Élimine 3 zombies", Xp := 40, Pieces := 15}
     mission{Genre := "techno", Cible := "construction_en_bois", Nombre := 1, Texte := "Débloque la Construction en bois (niveau 2)", Xp := 30, Pieces := 10}
     mission{Genre := "piece", Cible := "mur_bois", Nombre := 4, Texte := "Pose 4 murs en bois autour de ton établi", Xp := 40, Pieces := 15}
@@ -128,12 +128,19 @@ carnet := class:
                         set Paye = option{M}
                 if (M := Paye?):
                     set Fois += 1
-                    Jeu.Annonces.Show(Joueur, TexteLibre("Objectif accompli !\n+{M.Xp} XP et {M.Pieces} pièces"), ?DisplayTime := 3.5)
+                    Jeu.Dire(Joueur, TexteLibre("Objectif accompli !\n+{M.Xp} XP et {M.Pieces} pièces"), 3.5)
+                    Jeu.SonObjectif.Play(Joueur)
                     Jeu.Donner(Joueur, "piece", M.Pieces)
                     Jeu.GagnerXp(Joueur, M.Xp)
                 else:
                     break
             if (set Occupe[Joueur] = false) {}
+
+    # Ce qu'on ramasse compte même si on le dépense aussitôt.
+    Ramasse(Joueur:player, Id:string, Nombre:int):void =
+        Sac := LireSauvegarde(Joueur)
+        if (M := LesMissions[Sac.Mission], M.Genre = "ramasser", M.Cible = Id):
+            if (EcrireSauvegarde[Joueur, AvecMission(Sac, Sac.Mission, Sac.MissionCompte + Nombre)]) {}
 
     # Un zombie tué, un coffre ouvert, un achat : ce qui se compte.
     Compter(Joueur:player, Genre:string):void =
@@ -157,6 +164,7 @@ carnet := class:
         var Ou:?vector3 = false
         if (M := LesMissions[Sac.Mission]):
             case (M.Genre):
+                "ramasser" => set Ou = PlusPres(Ici, for (O : Jeu.Univers().ParTerre, O.Id = M.Cible, O.Objet.GetParent[]) do O.Ici)
                 "zone" =>
                     for (R : Regions, R.Id = M.Cible):
                         set Ou = option{vector3{Left := -R.Y * 100.0, Up := 0.0, Forward := R.X * 100.0}}
@@ -190,7 +198,8 @@ carnet := class:
         if (But := Cible(Joueur, Vue.Translation)?):
             Direction := vector3{Left := But.Left - Vue.Translation.Left, Up := 0.0, Forward := But.Forward - Vue.Translation.Forward}
             Loin := Sqrt(Direction.Left * Direction.Left + Direction.Forward * Direction.Forward)
-            if (Loin > 1200.0, Metres := Floor[Loin / 100.0]):
+            Pres := if (M := LesMissions[LireSauvegarde(Joueur).Mission], M.Genre = "ramasser") then 300.0 else 1200.0
+            if (Loin > Pres, Metres := Floor[Loin / 100.0]):
                 Devant := DotProduct(Direction, Vue.Rotation.GetForwardAxis()) / Loin
                 Gauche := DotProduct(Direction, Vue.Rotation.GetLeftAxis()) / Loin
                 Sens := if (Devant > 0.9) then "tout droit" else if (Devant < -0.7) then "derrière toi" else if (Gauche > 0.0) then "à gauche" else "à droite"

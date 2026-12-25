@@ -89,7 +89,7 @@ Menu : Technos, Craft, Bâtir, Équiper, Sac. D'autres pages s'ouvrent depuis un
 
 ### Progression
 
-- **Expérience :** 20 + 10 × niveau pour passer au suivant, jusqu'au niveau 80.
+- **Expérience :** 30 + 14 × niveau + 1,25 × niveau² pour passer au suivant (45 au niveau 1, 8 937 au niveau 79), 255 950 en tout jusqu'au niveau 80 : les dix premiers niveaux en une demi-heure, le dernier après 60 à 70 heures.
 - **Points de technologie :** 6 au départ, puis 6 à 25 par niveau. Les Porteurs et les disques durs en donnent en plus.
 - **Points spéciaux :** 1 par repaire vidé, 5 par premier boss, puis 1. Ils paient les 16 technologies spéciales (76 points en tout).
 - **8 âges :** pierre (1), fer (10), poudre (23), électricité (28), acier (35), pétrole (47), militaire (60), futur (70).
