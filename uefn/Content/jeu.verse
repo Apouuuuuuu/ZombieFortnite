@@ -546,8 +546,8 @@ jeu_zombie_device := class(creative_device):
         loop:
             Sleep(0.15)
             for (Joueur : Joueurs(), Perso := Joueur.GetFortCharacter[], Perso.IsActive[]):
-                Pieds := Perso.GetGlobalViewTransform().Translation + vector3{Left := 0.0, Up := -110.0, Forward := 0.0}
-                Univers().ToutRamasser(Joueur, Pieds, if (Combien(LireSauvegarde(Joueur), "aimant_de_recolte") > 0) then 800.0 else 300.0)
+                Pieds := PositionCorps(Perso) + vector3{Left := 0.0, Up := -90.0, Forward := 0.0}
+                Univers().ToutRamasser(Joueur, Pieds, if (Combien(LireSauvegarde(Joueur), "aimant_de_recolte") > 0) then 800.0 else 280.0)
 
     # Faux quand le sac est déjà plein de ce matériau : l'objet reste par terre.
     PeutPrendre(Sac:sauvegarde_joueur, Id:string)<transacts><decides>:void =
@@ -1133,7 +1133,9 @@ jeu_zombie_device := class(creative_device):
             Sleep(0.4)
             for (Joueur : Joueurs(), Texte := BoussoleTexte[Joueur], Perso := Joueur.GetFortCharacter[], Perso.IsActive[]):
                 Sac := LireSauvegarde(Joueur)
-                Vue := Perso.GetGlobalViewTransform()
+                Camera := Perso.GetGlobalViewTransform()
+                # La distance se compte depuis le corps, la direction depuis le regard.
+                Vue := transform{Translation := PositionCorps(Perso), Rotation := Camera.Rotation, Scale := Camera.Scale}
                 var Ligne:string = Carnet().Guide(Joueur, Vue)
                 if (B := Univers().BossEnCours?, Vie := Floor[Univers().BossVie]):
                     set Ligne += "{B.Nom} : {Vie} points de vie     "

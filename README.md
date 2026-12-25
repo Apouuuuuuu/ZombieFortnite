@@ -60,7 +60,7 @@ Menu : Technos, Craft, Bâtir, Équiper, Sac. D'autres pages s'ouvrent depuis un
 
 ### Le jour et la nuit
 
-- Une journée : 14 minutes de jour et 6 de nuit dans le vrai jeu. **Pour les tests, c'est réglé à 4 min et 1 min 30** (`DureeJour` et `DureeNuit` sur l'appareil `JeuZombie`). À remettre à 840 et 360 avant de publier.
+- Une journée : 14 minutes de jour et 6 de nuit (`DureeJour` = 840 et `DureeNuit` = 360 sur l'appareil `JeuZombie`). Pour essayer une nuit sans attendre, mettre 300 et 120 le temps du test.
 - **Siège** la 3e nuit, puis toutes les 5 nuits (3, 8, 13, 18...). Repoussé : coffre et expérience. Perdu (tous les joueurs sont morts dans la nuit) : un tiers des matériaux disparaît, sauf avec un coffre blindé.
 - **Nuit rouge** : 18 % de chances à partir du jour 4, hors siège. Plus de zombies, butin doublé.
 - **Migration** : certains jours, 9 zombies traversent la zone.
@@ -171,6 +171,7 @@ Les personnages sont dans `Personnages/NPC_*`. Pour changer la définition d'un 
 ### Pièges connus
 
 - **Axes :** Left = −Y de l'éditeur, Forward = X, Up = Z.
+- **`GetGlobalViewTransform()` d'un joueur donne sa caméra**, 2,5 m derrière lui. Pour une distance courte (coup de zombie, ramassage), prendre `PositionCorps(Perso)`. Avant cette correction, un zombie placé devant le joueur ne le touchait jamais.
 - **Un calcul trop long arrête le jeu** (`ErrRuntime_InfiniteLoop`). Découper avec `Sleep(0.0)`.
 - Dans un `if`, une condition qui échoue annule les écritures faites juste avant. `EcrireSauvegarde` doit être seul dans son `if`.
 - Un nouveau fichier `.verse` copié à la main peut ne pas être vu : le créer depuis l'éditeur.
@@ -187,11 +188,16 @@ Les personnages sont dans `Personnages/NPC_*`. Pour changer la définition d'un 
 ### Vu en jeu
 
 - Niveaux 1 à 17 : ramassage, fabrication, construction, sauvegarde de la base (sur l'ancienne petite carte).
-- La nouvelle carte se charge. Mémoire : 248 Mo sur 315.
+- La nouvelle carte se charge. Mémoire : 255 Mo sur 300 (315 millions d'octets), avec l'ambiance et le décor ajoutés le 25 décembre.
 - On peut aller dans les 9 zones. Les zombies y apparaissent, disparaissent quand on s'éloigne, et sont plus forts selon la zone.
 - La version complète démarre, avec les repaires, les disques durs et la horde qui apprend.
 - Test automatique au niveau 80 : 121 machines et défenses posées, toutes utilisées une fois sans erreur ; 308 recettes fabriquées ; 94 armes sur 95 arrivent dans l'inventaire.
 - Gaspard et Mona viennent, l'étal s'installe, l'achat et la vente fonctionnent, le marchand repart.
+
+- **Nuit du 25 décembre, joué au clavier et à la souris :** objectifs qui s'enchaînent, butin ramassé en marchant, menu, déblocage, fabrication de la Batte (elle arrive dans la barre d'armes), pose de l'Établi, zombie tué à la pioche, mort et retour au départ, première nuit, lever du jour.
+- **Un repaire** (trois vagues, récompense, point spécial), **le premier boss** (annonce, soin sans la Baliste, renforts, victoire, récompense, noyau) et **un siège perdu** (la 3e nuit, zombies sur la base, pillage d'un tiers des matériaux) : vus avec un essai qui tue les zombies à la place du joueur.
+- Images par seconde sur le PC de Théo, éditeur ouvert à côté : 73 en moyenne, processeur graphique à 5 à 7 ms par image.
+- Les 249 modèles 3D ont été regardés un par un sur des planches ; l'atelier d'armes et le chauffage électrique ont été refaits.
 
 ### Écrit, mais jamais vu en jeu
 
@@ -199,8 +205,8 @@ Les personnages sont dans `Personnages/NPC_*`. Pour changer la définition d'un 
 
 1. **L'arbalète à acide** (niveau 40) : la seule recette que le test n'a pas pu fabriquer. Elle demande une arbalète dans le sac, vérifier si c'est seulement ça.
 2. **Les niveaux 18 à 80, manette ou souris en main :** les armes tirent et font les bons dégâts, leurs munitions se rechargent, chaque machine fait ce que dit sa description. Le test vérifie que les objets existent, pas qu'ils sont utiles ou agréables. Les murs et sols en métal, acier et blindé n'ont pas été posés.
-3. **Les 7 boss :** apparition, point faible, onde de choc, renforts, récompense.
-4. **Un siège complet**, gagné puis perdu, et ce que la horde retient.
+3. **Les 6 autres boss** (le Livreur est vu), et un boss battu **avec** son invention.
+4. **Un siège gagné**, et ce que la horde retient (le siège perdu est vu).
 5. **Les véhicules :** ils sortent devant le garage, dans le bon sens. Vérifier que rien n'apparaît sous la carte.
 6. **Le courant et les tourelles** quand il en manque.
 
@@ -208,19 +214,22 @@ Les personnages sont dans `Personnages/NPC_*`. Pour changer la définition d'un 
 
 7. L'agressivité : un employé en banlieue doit être mou, un irradié en zone contaminée doit foncer.
 8. Épouvantail et alligator immobiles, Porteur qui fuit et brille.
-9. Repaires, disques durs, nuits rouges, migrations.
+9. Disques durs, nuits rouges, migrations (un repaire est vu).
 10. Rescapés : lits, installation dans la base, gardes qui tirent.
 11. Téléporteur, canon à joueurs, réacteur dorsal, bottes à ressort, parachute, cape optique.
 12. Froid, air toxique, repas, antidote, broyeur.
 13. **Le jeu à 2, 3 et 4 joueurs**, jamais essayé.
-14. **La fluidité**, surtout sur console et mobile. Le nombre d'images par seconde n'a pas été mesuré.
-15. L'équilibre : vitesse de montée de niveau, prix des marchands, difficulté par zone.
+14. **La fluidité sur console et mobile** (sur PC : 73 images par seconde).
+15. L'équilibre : la courbe d'expérience a été recalculée pour 60 à 70 heures, **à confirmer en jouant** ; prix des marchands et difficulté par zone à regarder.
+16. Les animaux de l'ambiance (loups qui attaquent, sangliers, poules) et les lucioles à ramasser : posés, pas encore croisés en jeu.
 
 ### Défauts déjà repérés
 
 - 14 morceaux de sol dépassent 30 000 points : UEFN affiche un avertissement. À alléger avant de publier.
 - Deux sortes de pièces ont le même rôle dans le code selon leur âge : `ToutesPieces` (niveaux 1 à 17, écrites à la main dans `base.verse`) et `PiecesNouvelles` (générées).
 - Un marchand peut se coincer en route. Au bout de 40 secondes, il est placé à son étal.
+- Un zombie qui frappe n'a pas d'animation de coup (Verse n'en donne pas pour les PNJ) : le jeu montre seulement d'où vient le coup.
+- L'effet de neige de Fortnite tombe sur toute la carte : il a été retiré. Le brouillard vert de la zone contaminée n'a pas pris la couleur (brume blanche).
 - Les couleurs de deux eaux se touchent entre le marais et le lac, et des rectangles clairs se voient dans les collines depuis la zone militaire.
 - La planche de surf et le caddie sont des véhicules Fortnite : leur comportement est à regarder.
 - Une arme qu'on tient garde l'apparence de l'arme Fortnite utilisée, pas la nôtre.

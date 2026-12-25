@@ -725,6 +725,11 @@ monde := class:
                 if (Perso.TeleportTo[vector3{Left := -N.Y + 900.0, Up := N.Z + 250.0, Forward := N.X}, NouvelleRotation(0)]) {}
 
 # Où se trouve un appareil, dans les axes du jeu.
+# Le milieu du corps d'un joueur ou d'un zombie (et non sa caméra).
+PositionCorps(Perso:fort_character)<transacts>:vector3 =
+    C := CoordonneesCorps(Perso)
+    vector3{Left := -C(1), Up := C(2), Forward := C(0)}
+
 PositionAppareil(Appareil:creative_object)<transacts>:vector3 =
     C := CoordonneesAppareil(Appareil)
     vector3{Left := -C(1), Up := C(2), Forward := C(0)}

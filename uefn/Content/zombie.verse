@@ -14,8 +14,8 @@ zombie_comportement := class(npc_behavior):
     # Dégâts sur les murs, et ce que ce zombie fait en plus en touchant : acide, électricité, froid.
     var Casse:float = 20.0
     var Effet:string = ""
-    # Un zombie collé au joueur est à environ 200 unités (épaisseur des deux corps).
-    Portee:float = 270.0
+    # De milieu de corps à milieu de corps : collés, ils sont à environ 1 m.
+    Portee:float = 200.0
     # Réglés par le jeu juste après l'apparition.
     var Vitesse:float = 0.6
     var Vue:float = 2500.0
@@ -133,7 +133,7 @@ zombie_comportement := class(npc_behavior):
                         J.Base().Abimer(P, Casse)
                         Sleep(1.2)
                     # Rien ne le bloque et il n'avance plus : le joueur est sur un rebord ou un socle. Il l'atteint quand même, de justesse.
-                    else if (not Fuyard?, Distance(Position(Corps), Avant) < 70.0, BloqueJusqua < GetSimulationElapsedTime(), Distance(Position(Corps), Position(Cible(1))) <= Portee + 170.0, Cible(1).IsActive[], not Tranquille[Cible(1), 9999.0]):
+                    else if (not Fuyard?, Distance(Position(Corps), Avant) < 70.0, BloqueJusqua < GetSimulationElapsedTime(), Distance(Position(Corps), Position(Cible(1))) <= Portee + 130.0, Cible(1).IsActive[], not Tranquille[Cible(1), 9999.0]):
                         Cible(1).Damage(damage_args{Instigator := option{Corps}, Source := option{Corps}, Amount := Degats})
                         if (J := Jeu?):
                             J.Mordu(Cible(0))
@@ -150,7 +150,8 @@ zombie_comportement := class(npc_behavior):
                         Sleep(3.0)
                     Sleep(1.0)
 
-    Position(Corps:fort_character)<transacts>:vector3 = Corps.GetGlobalViewTransform().Translation
+    # Le milieu du corps. La vue d'un joueur est sa caméra, 3 m derrière lui : avec elle, un zombie en face ne touchait jamais.
+    Position(Corps:fort_character)<transacts>:vector3 = PositionCorps(Corps)
 
     JoueurColle(Corps:fort_character)<transacts><decides>:void =
         Cible := PlusProche[Corps]
