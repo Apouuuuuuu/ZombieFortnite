@@ -685,18 +685,37 @@ monde := class:
         if (not Gratuit?, Combien(LireSauvegarde(Joueur), "essence") < V.Essence):
             Jeu.Dire(Joueur, TexteLibre("Il faut {V.Essence} essence pour sortir ce véhicule"), 3.0)
         else if (Appareil := Jeu.VehiculeDe[V.Appareil], Garage := Jeu.Base().LePlusPresDe["garage"]):
-            if (not Gratuit?):
-                Jeu.Donner(Joueur, "essence", -V.Essence)
-            spawn { Garer(Joueur, V, Appareil, Garage) }
+            Paye := if (Gratuit?) then 0 else V.Essence
+            if (Paye > 0):
+                Jeu.Donner(Joueur, "essence", -Paye)
+            spawn { Garer(Joueur, V, Appareil, Garage, Paye) }
 
-    Garer(Joueur:player, V:vehicule, Appareil:vehicle_spawner_device, Garage:piece_vivante)<suspends>:void =
-        Face := NouvelleRotation(Garage.Donnee.Quart).GetLeftAxis()
-        Place := Garage.Position + Face * -650.0 + vector3{Left := 0.0, Up := 30.0, Forward := 0.0}
+    # Un gros véhicule met jusqu'à 4 secondes à apparaître : on attend 5 secondes avant de régler sa vie et ses armes
+    # (avant, on regardait au bout d'une seconde, et 12 véhicules sur 19 gardaient la vie de Fortnite, sans leurs armes).
+    # S'il n'apparaît pas, on essaie les trois autres côtés du garage, puis on rend l'essence et on le dit au joueur.
+    Garer(Joueur:player, V:vehicule, Appareil:vehicle_spawner_device, Garage:piece_vivante, Paye:int)<suspends>:void =
+        Tourne := NouvelleRotation(Garage.Donnee.Quart)
+        Face := Tourne.GetLeftAxis()
+        Long := Tourne.GetForwardAxis()
+        Cotes := array{Face * -650.0, Face * 650.0, Long * 800.0, Long * -800.0}
         Appareil.Enable()
-        DeplacerAppareil(Appareil, Place.Forward, Place.Left, Place.Up, 90.0 * Garage.Donnee.Quart)
-        Sleep(0.3)
-        Appareil.RespawnVehicle()
-        Sleep(1.0)
+        var Essai:int = 0
+        var Sorti:logic = false
+        loop:
+            if (Sorti? or Essai >= Cotes.Length) then break
+            if (Decalage := Cotes[Essai]):
+                Place := Garage.Position + Decalage + vector3{Left := 0.0, Up := 30.0, Forward := 0.0}
+                DeplacerAppareil(Appareil, Place.Forward, Place.Left, Place.Up, 90.0 * Garage.Donnee.Quart)
+                Sleep(0.3)
+                Appareil.RespawnVehicle()
+                var Attente:int = 0
+                loop:
+                    Sleep(0.5)
+                    set Attente += 1
+                    if (Appareil.Vehicle?):
+                        set Sorti = true
+                    if (Sorti? or Attente >= 10) then break
+            set Essai += 1
         if (Auto := Appareil.Vehicle?):
             Sac := LireSauvegarde(Joueur)
             Blinde := if (Combien(Sac, "blindage") > 0) then 2.0 else 1.0
@@ -705,6 +724,11 @@ monde := class:
             Auto.SetMaxHealth(V.Vie * Blinde * Cote + Champ)
             Auto.SetHealth(V.Vie * Blinde * Cote + Champ)
             spawn { Rouler(Joueur, Auto) }
+        else:
+            Appareil.Disable()
+            if (Paye > 0):
+                Jeu.Donner(Joueur, "essence", Paye)
+            Jeu.Dire(Joueur, TexteLibre("Pas de place autour du garage : dégage un côté ou déplace-le"), 4.0)
 
     # Les armes du véhicule tirent tant que quelqu'un est dedans.
     Rouler(Joueur:player, Auto:fort_vehicle)<suspends>:void =
