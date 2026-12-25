@@ -290,6 +290,8 @@ Les personnages sont dans `Personnages/NPC_*`. Pour changer la définition d'un 
 4. **Le test remplace la sauvegarde du joueur, puis la remet à la fin.** S'il est coupé au milieu, elle est perdue.
 5. Retirer les deux ajouts ensuite.
 
+Les autres essais de `tools/` se lancent de la même façon (copier le fichier sous le nom `essai.verse`) : `essai_armes.verse` (armes en main, avec le robot `tools/editeur/tir.py` qui tire à la place du joueur), `essai_vehicules_boss.verse` (les 19 véhicules et les 6 boss après le Livreur), `essai_garage.verse` (temps de sortie des véhicules), `essai_fin_de_lot.verse` (arme consommée par une recette, pioches, pages Broyeur, Défis, Garage). Ceux qui touchent à la sauvegarde la remettent à la fin.
+
 ## 5. Prévu dans le cahier des charges, pas encore fait
 
 - Les 5 qualités d'équipement (commune à légendaire) et la fusion de technologies
