@@ -72,6 +72,10 @@ for o in out:
 par = collections.Counter(o["niv"] for o in out if o.get("points"))
 assert all(par[n] == PAR_NIVEAU for n in range(1, 81)), par
 gains = [POINTS_DEPART] + [points_niveau(n) for n in range(2, 81)]
+# Le nom affiché suit l'objet Fortnite prêté (noms_fortnite.py) ; « cle » garde le nom d'origine, celui des recettes.
+from noms_fortnite import NOMS
+for o in out:
+    o["nom"] = NOMS.get(o["nom"], o["nom"])
 f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "objets.json")
 open(f, "w", encoding="utf-8").write('{"gains":' + json.dumps(gains) + ',"ages":' + json.dumps(AGES, ensure_ascii=False) + ',"objets":[\n' + ",\n".join(json.dumps(o, ensure_ascii=False, separators=(",", ":")) for o in out) + "\n]}\n")
 print(len(out), collections.Counter(o["tag"] for o in out), os.path.getsize(f))

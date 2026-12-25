@@ -90,11 +90,11 @@ ModeleObjet(E:entity, Id:string)<transacts>:mesh_component =
 # Ce qui vole quand on lance une arme.
 ModeleProjectile(E:entity, Id:string)<transacts>:mesh_component =
     case (Id):
-        "hachette_de_lancer" => Modeles.SM_p_hachette{Entity := E}
+        "hachette_de_lancer" => Modeles.SM_p_caillou{Entity := E}
         "javelot" => Modeles.SM_p_javelot{Entity := E}
-        "bolas" => Modeles.SM_p_bolas{Entity := E}
+        "bolas" => Modeles.SM_p_grenade{Entity := E}
+        "couteaux_de_lancer" => Modeles.SM_p_caillou{Entity := E}
         "sarbacane" => Modeles.SM_p_flechette{Entity := E}
-        "couteaux_de_lancer" => Modeles.SM_p_couteau{Entity := E}
         "p_grenade" => Modeles.SM_p_grenade{Entity := E}
         "p_bouteille" => Modeles.SM_p_bouteille{Entity := E}
         "p_energie" => Modeles.SM_p_energie{Entity := E}

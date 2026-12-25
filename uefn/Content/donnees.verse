@@ -1104,3 +1104,57 @@ Articles:[]article = array:
     article{Id := "lingot_irradie", Genre := "metal", Niveau := 70, Lot := 2, Achat := 265, Vente := 66}
     article{Id := "lentille", Genre := "technique", Niveau := 72, Lot := 5, Achat := 275, Vente := 68}
     article{Id := "puce_ia", Genre := "technique", Niveau := 73, Lot := 1, Achat := 2660, Vente := 665}
+
+# Ce qui existe dans Fortnite garde l'image de Fortnite : armes à lancer, repas, soins, munitions.
+ImageFortniteDe(Id:string)<transacts><decides>:entity =
+    case (Id):
+        "fleche" => AmmoArrows_BR_CH2S6_Common{}
+        "bandage" => Bandage_BR_PreSeason_Common{}
+        "legumes_grilles" => Corn_BR_CH2S3_Common{}
+        "viande_grillee" => Meat_BR_CH2S6_Uncommon{}
+        "soupe" => Cabbage_BR_CH2S3_Common{}
+        "petite_potion_de_bouclier" => SmallShieldPotion_BR_CH1S2_Uncommon{}
+        "balle_legere" => AmmoLightBullets_BR_PreSeason_Common{}
+        "balle_grossiere" => AmmoMediumBullets_BR_PreSeason_Common{}
+        "balle_lourde" => AmmoHeavyBullets_BR_PreSeason_Common{}
+        "cartouche" => AmmoShells_BR_PreSeason_Common{}
+        "mitraille" => AmmoShells_BR_PreSeason_Common{}
+        "roquette" => AmmoRockets_BR_PreSeason_Common{}
+        "fronde" => Stone_BR_PreSeason_Common{}
+        "sarbacane" => PoisonDartTrap_BR_CH1S8_Uncommon{}
+        "hachette_de_lancer" => LumpOfCoal_BR_CH2S1_Common{}
+        "javelot" => BottleRockets_BR_CH1S7_Uncommon{}
+        "bolas" => Flashbang_Ballistic_V1_Common{}
+        "cor_de_guerre" => BassBoost_BR_CH6S3_Epic{}
+        "couteaux_de_lancer" => RustyCan_BR_CH2S1_Common{}
+        "leurre_sonore" => BoomBox_BR_CH1S7_Epic{}
+        "cocktail_incendiaire" => FireflyJar_BR_CH2S3_Rare{}
+        "bombe_a_clous" => Dynamite_BR_CH1S6_Uncommon{}
+        "fumigene" => SmokeGrenade_BR_CH1S1_Uncommon{}
+        "grenade" => Grenade_BR_PreSeason_Common{}
+        "grenade_electrique" => ShieldBreakerEMP_BR_CH4S4_Rare{}
+        "grenade_incendiaire" => FireGrenade_Ballistic_V1_Common{}
+        "bombe_collante" => Clinger_BR_CH1S3_Uncommon{}
+        "grenade_givrante" => ChillerGrenade_BR_CH1S7_Common{}
+        "grenade_ii" => FragGrenade_Ballistic_V1_Common{}
+        "grenade_tesla" => OverdriveGrenade_BR_CH7S2_Rare{}
+        "grenade_a_impulsion" => ImpulseGrenade_BR_CH1S2_Rare{}
+        "grenade_toxique" => StinkBomb_BR_CH1S4_Rare{}
+        "grenade_a_implosion" => ShockwaveGrenade_BR_CH1S5_Epic{}
+        "disque_a_energie" => UnstableBounceGrenade_BR_CH6S3_Exotic{}
+        "balise_de_frappe" => AirStrike_BR_CH1S9_Legendary{}
+        "ragout" => RoastedChicken_Creative_V1_Uncommon{}
+        "pain" => Banana_BR_CH1S8_Common{}
+        "barre_energetique" => Pepper_BR_CH1S8_Common{}
+        "trousse_de_soin" => MedKit_BR_PreSeason_Uncommon{}
+        "potion_de_bouclier" => ShieldPotion_BR_PreSeason_Rare{}
+        "festin" => PizzaParty_BR_CH3S1_Epic{}
+        "stimulant" => SpicyFish_BR_CH2S4_Rare{}
+        "pizza" => PizzaSlice_BR_CH3S1_Rare{}
+        "seringue_de_combat" => MedMist_BR_CH3S1_Uncommon{}
+        "chocolat_chaud" => ThermalFish_BR_CH2S4_Legendary{}
+        "grande_potion_de_bouclier" => SlurpJuice_BR_CH1S1_Legendary{}
+        "ration_militaire" => BananaOfTheGods_BR_CH5S2_Legendary{}
+        "pilule_antitoxique" => Herb_Creative_V1_Common{}
+        "banquet_du_survivant" => ChugJug_BR_CH1S2_Legendary{}
+        _ => ItemNouveau[Id]

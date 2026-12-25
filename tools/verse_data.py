@@ -75,7 +75,8 @@ RangTechno:[string]int = map:
 TechnoDe(Id:string)<transacts><decides>:techno = ToutesTechnos[RangTechno[Id]]
 '''
 f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "uefn", "Content", "technologies.verse")
-open(f, "w", encoding="utf-8").write(out); print(len(T), "technologies")
+from noms_fortnite import NOMS, IMAGES, afficher
+open(f, "w", encoding="utf-8").write(afficher(out)); print(len(T), "technologies")
 
 # ---------- donnees.verse : ce que font les objets ----------
 DIM = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "dimensions.json"))); IDS = {ident(t[2]) for t in T}
@@ -293,4 +294,7 @@ article := struct<computes>:
 
 Articles:[]article = array:
 """ + "\n".join(articles) + "\n"
-open(os.path.join(os.path.dirname(f), "donnees.verse"), "w", encoding="utf-8").write(txt); print(len(armes), "armes,", len(pieces), "pièces,", len(rec), "munitions")
+# L'objet Fortnite dont on prend l'image, pour ce qui n'est pas une arme portée (noms_fortnite.py).
+txt += "\n# Ce qui existe dans Fortnite garde l'image de Fortnite : armes à lancer, repas, soins, munitions.\nImageFortniteDe(Id:string)<transacts><decides>:entity =\n    case (Id):\n"
+txt += "".join(f'        "{ident(n)}" => {o}{{}}\n' for n, o in IMAGES.items()) + "        _ => ItemNouveau[Id]\n"
+open(os.path.join(os.path.dirname(f), "donnees.verse"), "w", encoding="utf-8").write(afficher(txt)); print(len(armes), "armes,", len(pieces), "pièces,", len(rec), "munitions")

@@ -378,7 +378,7 @@ menu_joueur := class:
         Retirer.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.Porter, Id := Id}.Quand)
         var Cases:[]canvas_slot = array:
             Poser(Image(Icones.T_case, MakeColorFromSRGBValues(34, 40, 49)), -590.0, Y, 280.0, 113.0, 1)
-            Poser(Image(Icones.T_bord, if (SePorte[Id]) then NamedColors.Gold else Teinte), -590.0, Y, 280.0, 113.0, 2)
+            Poser(Image(Icones.T_bord, if (Jeu.Dans[Bruts, Id] or Jeu.Dans[Composants, Id]) then Teinte else NamedColors.Gold), -590.0, Y, 280.0, 113.0, 2)
             Poser(TexteAligne("{Touche}", 15.0, NamedColors.Gold, text_justification.Left), -580.0, Y + 6.0, 20.0, 20.0, 5)
             Poser(TexteAligne(Couper(NomForge(Sac, Id, NomObjet(Id)), 20, 2), 16.0, NamedColors.White, text_justification.Left), -488.0, Y + 12.0, 172.0, 46.0, 4)
             # Un bouton plus étroit que 96 ne montre plus son texte.
@@ -395,8 +395,9 @@ menu_joueur := class:
     # Une case du sac. Sans image pour l'objet, sa première lettre dans un carré de couleur.
     CaseObjet(Sac:sauvegarde_joueur, Id:string, Contenance:int, Libre:logic, X:float, Y:float):[]canvas_slot =
         Nombre := Combien(Sac, Id)
-        Teinte := CouleurRarete(RareteDe(Id))
         Matiere := if (Jeu.Dans[Bruts, Id] or Jeu.Dans[Composants, Id]) then true else false
+        # La couleur de rareté est celle des matériaux ; le reste a un contour gris, et l'or dit « dans la barre ».
+        Teinte := CouleurRarete(if (Matiere?) then RareteDe(Id) else 0)
         Plein := if (Matiere?, Nombre >= Contenance) then true else false
         DansBarre := if (Jeu.Dans[Sac.Equipement, Id]) then true else false
         Mettre := button_quiet{DefaultText := TexteLibre("+")}

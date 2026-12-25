@@ -791,42 +791,10 @@ jeu_zombie_device := class(creative_device):
     ImageDe(Id:string)<transacts><decides>:texture =
         if (T := IconeDe[Id]) then T else if (T := ImagesFortnite[Id]) then T else ImageFortnite[Id]
 
-    # Ce qui existe déjà dans Fortnite garde l'image de Fortnite : armes, soins, repas, munitions.
+    # Ce qui existe déjà dans Fortnite garde l'image de Fortnite : les armes portées (ItemDe), et ce que liste
+    # tools/noms_fortnite.py (ImageFortniteDe, généré) : armes à lancer, repas, soins, munitions.
     ObjetFortnite(Id:string)<transacts><decides>:entity =
-        case (Id):
-            "fleche" => AmmoArrows_BR_CH2S6_Common{}
-            "bandage" => Bandage_BR_PreSeason_Common{}
-            "legumes_grilles" => Corn_BR_CH2S3_Common{}
-            "viande_grillee" => Meat_BR_CH2S6_Uncommon{}
-            "soupe" => Cabbage_BR_CH2S3_Common{}
-            "petite_potion_de_bouclier" => SmallShieldPotion_BR_CH1S2_Uncommon{}
-            "balle_legere" => AmmoLightBullets_BR_PreSeason_Common{}
-            "balle_grossiere" => AmmoMediumBullets_BR_PreSeason_Common{}
-            "balle_lourde" => AmmoHeavyBullets_BR_PreSeason_Common{}
-            "cartouche" => AmmoShells_BR_PreSeason_Common{}
-            "mitraille" => AmmoShells_BR_PreSeason_Common{}
-            "roquette" => AmmoRockets_BR_PreSeason_Common{}
-            "trousse_de_soin" => MedKit_BR_PreSeason_Uncommon{}
-            "potion_de_bouclier" => ShieldPotion_BR_PreSeason_Rare{}
-            "grande_potion_de_bouclier" => SlurpJuice_BR_CH1S1_Legendary{}
-            "pizza" => PizzaSlice_BR_CH3S1_Rare{}
-            # Nos armes de jet : on les lance nous-mêmes, mais Fortnite a déjà une image pour elles.
-            "grenade" => Grenade_BR_PreSeason_Common{}
-            "grenade_ii" => Grenade_BR_CH7S1_Common{}
-            "fumigene" => SmokeGrenade_BR_CH1S1_Uncommon{}
-            "grenade_givrante" => ChillerGrenade_BR_CH1S7_Common{}
-            "grenade_a_impulsion" => ImpulseGrenade_BR_CH1S2_Rare{}
-            "grenade_a_implosion" => ShockwaveGrenade_BR_CH1S5_Epic{}
-            "grenade_toxique" => StinkBomb_BR_CH1S4_Rare{}
-            "grenade_incendiaire" => FireGrenade_Ballistic_V1_Common{}
-            "cocktail_incendiaire" => FireflyJar_BR_CH2S3_Rare{}
-            "bombe_collante" => Clinger_BR_CH1S3_Uncommon{}
-            "bombe_a_clous" => Dynamite_BR_CH1S6_Uncommon{}
-            "leurre_sonore" => Decoy_BR_CH2S2_Rare{}
-            "balise_de_frappe" => AirStrike_BR_CH1S9_Legendary{}
-            "stimulant" => Pepper_BR_CH1S8_Common{}
-            "barre_energetique" => PepperMint_BR_CH2S4_Common{}
-            _ => ItemDe[Id]
+        if (E := ImageFortniteDe[Id]) then E else ItemDe[Id]
 
     ImageFortnite(Id:string)<transacts><decides>:texture =
         Item := ObjetFortnite[Id]

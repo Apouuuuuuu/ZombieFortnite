@@ -20,7 +20,7 @@ LesMissions:[]mission = array:
     mission{Genre := "ramasser", Cible := "pierre", Nombre := 10, Texte := "Ramasse 10 pierres (lueur blanche, près des rochers)", Xp := 20, Pieces := 5}
     mission{Genre := "techno", Cible := "etabli", Nombre := 1, Texte := "Ouvre le menu (2 appuis rapides sur s'accroupir) et débloque l'Établi", Xp := 25, Pieces := 5}
     mission{Genre := "piece", Cible := "etabli", Nombre := 1, Texte := "Pose l'Établi dans ta base : menu, page Bâtir", Xp := 30, Pieces := 10}
-    mission{Genre := "avoir", Cible := "batte", Nombre := 1, Texte := "Débloque la Batte et fabrique-la : menu, page Craft", Xp := 30, Pieces := 10}
+    mission{Genre := "avoir", Cible := "batte", Nombre := 1, Texte := "Débloque le Marteau en bois et fabrique-le : menu, page Craft", Xp := 30, Pieces := 10}
     mission{Genre := "tuer", Cible := "", Nombre := 3, Texte := "Élimine 3 zombies", Xp := 40, Pieces := 15}
     mission{Genre := "techno", Cible := "construction_en_bois", Nombre := 1, Texte := "Débloque la Construction en bois (niveau 2)", Xp := 30, Pieces := 10}
     mission{Genre := "piece", Cible := "mur_bois", Nombre := 4, Texte := "Pose 4 murs en bois autour de ton établi", Xp := 40, Pieces := 15}
@@ -28,7 +28,7 @@ LesMissions:[]mission = array:
     mission{Genre := "nuits", Cible := "", Nombre := 1, Texte := "Survis à ta première nuit", Xp := 60, Pieces := 25}
     mission{Genre := "piece", Cible := "coffre_en_bois", Nombre := 1, Texte := "Construis un Coffre en bois : ton sac passe de 200 à 400", Xp := 45, Pieces := 15}
     mission{Genre := "piece", Cible := "lit", Nombre := 1, Texte := "Construis un Lit : tu réapparaîtras dans ta base", Xp := 45, Pieces := 15}
-    mission{Genre := "avoir", Cible := "arc", Nombre := 1, Texte := "Fabrique un Arc pour tuer de loin", Xp := 50, Pieces := 20}
+    mission{Genre := "avoir", Cible := "arc", Nombre := 1, Texte := "Fabrique un Arc de fortune pour tuer de loin", Xp := 50, Pieces := 20}
     mission{Genre := "commerce", Cible := "", Nombre := 1, Texte := "Un marchand s'installe chaque jour devant la base : achète ou vends-lui quelque chose", Xp := 50, Pieces := 30}
     mission{Genre := "coffres", Cible := "", Nombre := 2, Texte := "Ouvre 2 coffres (suis la boussole)", Xp := 60, Pieces := 25}
     mission{Genre := "repaires", Cible := "", Nombre := 1, Texte := "Vide un repaire de zombies : trois vagues à tenir", Xp := 80, Pieces := 40}
@@ -43,7 +43,7 @@ LesMissions:[]mission = array:
     mission{Genre := "piece", Cible := "forge", Nombre := 1, Texte := "Construis la Forge", Xp := 90, Pieces := 40}
     mission{Genre := "avoir", Cible := "lingot_de_fer", Nombre := 10, Texte := "Forge 10 lingots de fer avec de la ferraille", Xp := 90, Pieces := 40}
     mission{Genre := "piece", Cible := "etabli_renforce", Nombre := 1, Texte := "Construis l'Établi renforcé", Xp := 90, Pieces := 40}
-    mission{Genre := "avoir", Cible := "batte_cloutee", Nombre := 1, Texte := "Fabrique une Batte cloutée", Xp := 90, Pieces := 40}
+    mission{Genre := "avoir", Cible := "batte_cloutee", Nombre := 1, Texte := "Fabrique un Marteau clouté", Xp := 90, Pieces := 40}
     mission{Genre := "zone", Cible := "foret", Nombre := 1, Texte := "Traverse la Grande forêt", Xp := 80, Pieces := 40}
     mission{Genre := "repaires", Cible := "", Nombre := 4, Texte := "Vide 4 repaires en tout", Xp := 150, Pieces := 80}
     mission{Genre := "nuits", Cible := "", Nombre := 3, Texte := "Tiens jusqu'à la 3e nuit : c'est ton premier siège", Xp := 150, Pieces := 80}
@@ -56,7 +56,7 @@ LesMissions:[]mission = array:
     mission{Genre := "invention", Cible := "grappin", Nombre := 1, Texte := "Fabrique le Grappin : le point faible de la Chorale", Xp := 160, Pieces := 80}
     mission{Genre := "boss", Cible := "boss_chorale", Nombre := 1, Texte := "Bats la Chorale", Xp := 500, Pieces := 250}
     mission{Genre := "piece", Cible := "garage", Nombre := 1, Texte := "Construis un Garage", Xp := 170, Pieces := 80}
-    mission{Genre := "avoir", Cible := "mousquet", Nombre := 1, Texte := "Fabrique un Mousquet : ta première arme à feu", Xp := 180, Pieces := 90}
+    mission{Genre := "avoir", Cible := "mousquet", Nombre := 1, Texte := "Fabrique un Fusil de chasse rouillé : ta première arme à feu", Xp := 180, Pieces := 90}
     mission{Genre := "avoir", Cible := "moto", Nombre := 1, Texte := "Fabrique une Moto et sors-la du garage", Xp := 190, Pieces := 90}
     mission{Genre := "piece", Cible := "generateur_a_manivelle", Nombre := 1, Texte := "Installe un Générateur à manivelle : le courant arrive", Xp := 200, Pieces := 100}
     # ----- Marais -----
