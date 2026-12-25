@@ -142,6 +142,9 @@ jeu_zombie_device := class(creative_device):
     # Le bouclier revient tout seul après ce temps sans être touché, en secondes.
     @editable
     AttenteBouclier:float = 10.0
+    # Pour essayer les armes : chaque joueur qui arrive reçoit un jeu d'armes et leurs munitions. À décocher avant de publier.
+    @editable
+    ArmesDeTest:logic = false
 
     var Nuit:logic = false
     var NumeroJour:int = 1
@@ -1333,6 +1336,29 @@ jeu_zombie_device := class(creative_device):
         for (Chacun : Joueurs()):
             Rafraichir(Chacun)
         spawn { Equiper(Joueur) }
+        if (ArmesDeTest?):
+            spawn { KitDeTest(Joueur) }
+
+    # Le jeu d'armes de test : une arme de chaque sorte dans le sac, 300 munitions pour chacune, quatre déjà dans la barre.
+    # Rien n'est donné en double : ce qu'on a déjà reste tel quel.
+    KitDeTest(Joueur:player)<suspends>:void =
+        loop:
+            if (Perso := Joueur.GetFortCharacter[], Perso.IsActive[]) then break
+            Sleep(0.5)
+        Sleep(6.0)
+        LeKit := array{"pistolet", "fusil_a_pompe", "fusil_d_assaut", "fusil_de_precision", "arc", "arbalete", "mousquet", "tromblon", "mitraillette_bricolee", "revolver", "mitraillette", "tronconneuse", "katana", "lance_flammes", "fusil_laser", "lance_roquettes", "canon_a_plasma", "fusil_a_plasma", "batte", "machette"}
+        for (Id : LeKit):
+            if (Combien(LireSauvegarde(Joueur), Id) <= 0):
+                Donner(Joueur, Id, 1)
+            if (A := ArmePorteeDe[Id], A.Munition <> "", Combien(LireSauvegarde(Joueur), A.Munition) < 300):
+                Donner(Joueur, A.Munition, 300)
+        for (Id : array{"pistolet", "fusil_a_pompe", "fusil_d_assaut", "fusil_de_precision"}):
+            Sac := LireSauvegarde(Joueur)
+            if (not Dans[Sac.Equipement, Id], Sac.Equipement.Length < Emplacements(Sac)):
+                Arsenal().Basculer(Joueur, Id)
+        Rafraichir(Joueur)
+        Dire(Joueur, TexteLibre("Armes de test dans ton sac, avec 300 munitions chacune"), 5.0)
+        Print("KIT DE TEST donne")
 
     QuandJoueurPart(Joueur:player):void =
         for (Chacun : Joueurs(), Chacun <> Joueur):

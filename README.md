@@ -206,6 +206,8 @@ Les personnages sont dans `Personnages/NPC_*`. Pour changer la définition d'un 
 
 ### Pièges connus
 
+- **`ArmesDeTest`** (case à cocher sur l'appareil du jeu, cochée le 25 décembre pour les essais de Théo) : chaque joueur qui arrive reçoit 20 armes dans son sac avec 300 munitions chacune, dont 4 dans la barre (`KitDeTest` dans `jeu.verse`). **À décocher avant de publier.**
+
 - **Axes :** Left = −Y de l'éditeur, Forward = X, Up = Z.
 - **`GetGlobalViewTransform()` d'un joueur donne sa caméra**, 2,5 m derrière lui. Pour une distance courte (coup de zombie, ramassage), prendre `PositionCorps(Perso)`. Avant cette correction, un zombie placé devant le joueur ne le touchait jamais.
 - **Un calcul trop long arrête le jeu** (`ErrRuntime_InfiniteLoop`). Découper avec `Sleep(0.0)`.
