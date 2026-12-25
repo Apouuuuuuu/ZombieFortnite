@@ -343,6 +343,9 @@ arsenal := class:
                         Jeu.Blesser(Autre, Total * 0.7 + 10.0, option{Joueur})
             else if (Plus > 0.0):
                 Jeu.Blesser(Zombie, Fait * Plus, option{Joueur})
+            # La pioche de combat : rien de nous en main et un coup au contact, c'est la pioche de Fortnite.
+            if (Arme = "", Loin < 450.0, Bonus := Jeu.BonusDePioche(Sac0), Bonus > 0.0):
+                Jeu.Blesser(Zombie, Bonus, option{Joueur})
             # La forge : chaque amélioration et la qualité ajoutent leur part aux dégâts de l'arme tenue.
             Force := ForceDe(Sac0, Arme)
             if (Force > 0.0):

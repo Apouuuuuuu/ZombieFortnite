@@ -46,11 +46,20 @@ NOMS = {
     "Trousse de soin": "Kit de soins", "Festin": "Pizza party", "Stimulant": "Poisson épicé", "Pizza": "Part de pizza",
     "Seringue de combat": "Brume de soin", "Chocolat chaud": "Poisson thermique", "Grande potion de bouclier": "Jus Slurp",
     "Ration militaire": "Banane des dieux", "Pilule antitoxique": "Herbes", "Banquet du survivant": "Jarre à gogo",
+    # Il n'y a plus de haches : on mine avec la pioche de Fortnite, et on l'améliore. Deux lignes d'améliorations.
+    "Pioche en pierre": "Pioche de récolte I", "Pioche en fer": "Pioche de récolte II", "Pioche en acier": "Pioche de récolte III",
+    "Hache en pierre": "Pioche de combat I", "Hache en fer": "Pioche de combat II", "Hache en acier": "Pioche de combat III",
     # Munitions des armes à lancer
     "Caillou taillé": "Éclat de brique", "Fléchette": "Dard",
 }
 # Les descriptions qui parlaient de l'ancien objet (pour le site).
 DESCRIPTIONS = {
+    "Pioche en pierre": "Une amélioration de ta pioche : tu ramasses 10 bois ou 10 pierres d'un coup.",
+    "Pioche en fer": "Ta pioche ramasse deux fois plus de bois, de pierre et de ferraille.",
+    "Pioche en acier": "Ta pioche ramasse 35 bois ou pierres d'un coup, et bien plus de ferraille.",
+    "Hache en pierre": "Une amélioration de ta pioche : chaque coup fait 20 dégâts de plus aux zombies.",
+    "Hache en fer": "Chaque coup de pioche fait 45 dégâts de plus aux zombies.",
+    "Hache en acier": "Chaque coup de pioche fait 90 dégâts de plus aux zombies.",
     "Couteau en silex": "Petite et rapide. Dans le dos d'un zombie, un seul coup suffit.",
     "Lance en pierre": "Une épée taillée dans la pierre. Elle frappe d'un peu plus loin que celle en silex.",
     "Lance en os": "La meilleure lame avant le métal. Elle touche deux zombies en ligne.",

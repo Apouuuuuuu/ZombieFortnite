@@ -393,11 +393,11 @@ OUTFIT = """
 """
 
 TOOLS = """
-Récolte|1|1|Hache en pierre|À la main|5 bois, 5 pierres|Bois
-Récolte|1|1|Pioche en pierre|À la main|5 bois, 5 pierres|Pierre et ferraille
+Récolte|1|1|Hache en pierre|À la main|5 bois, 5 pierres|La pioche frappe plus fort
+Récolte|1|1|Pioche en pierre|À la main|5 bois, 5 pierres|Plus de bois, de pierre et de ferraille
 Récolte|11|2|Pioche en fer|Établi renforcé|20 bois, 15 lingots de fer|Récolte 2 fois plus
-Récolte|12|2|Hache en fer|Établi renforcé|20 bois, 15 lingots de fer|Récolte 2 fois plus
-Récolte|39|2|Hache en acier|Chaîne d'assemblage|20 lingots d'acier, 3 planches|Récolte 3 fois plus
+Récolte|12|2|Hache en fer|Établi renforcé|20 bois, 15 lingots de fer|La pioche frappe 2 fois plus fort
+Récolte|39|2|Hache en acier|Chaîne d'assemblage|20 lingots d'acier, 3 planches|La pioche frappe 4 fois plus fort
 Récolte|40|2|Pioche en acier|Chaîne d'assemblage|20 lingots d'acier, 3 planches|Récolte 3 fois plus
 Récolte|52|2|Marteau-piqueur|Chaîne d'assemblage II|30 lingots magnétiques, 1 moteur électrique|Récolte 5 fois plus
 Récolte|62|4|Découpeuse à plasma|Chaîne d'assemblage II|50 lingots magnétiques, 50 aciers composites, 20 batteries haute capacité, 4 ordinateurs|Coupe tout, bois et pierre

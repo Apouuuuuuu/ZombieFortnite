@@ -6,6 +6,7 @@ using { /Fortnite.com/AI }
 using { /Fortnite.com/Characters }
 using { /Fortnite.com/Devices }
 using { /Fortnite.com/Game }
+using { /Fortnite.com/Itemization }
 using { /Fortnite.com/Items }
 using { /Fortnite.com/Playspaces }
 using { /Fortnite.com/UI }
@@ -506,7 +507,7 @@ jeu_zombie_device := class(creative_device):
     QuantiteRamassee(Sac:sauvegarde_joueur, Id:string)<transacts>:int =
         Fort := if (Combien(Sac, "extracteur_portatif") > 0) then 100 else if (Combien(Sac, "decoupeuse_a_plasma") > 0) then 70 else if (Combien(Sac, "marteau_piqueur") > 0) then 50 else 0
         case (Id):
-            "bois" => if (Fort > 0) then Fort else if (Combien(Sac, "hache_en_acier") > 0) then 35 else if (Combien(Sac, "hache_en_fer") > 0) then 20 else if (Combien(Sac, "hache_en_pierre") > 0) then 10 else 5
+            "bois" => if (Fort > 0) then Fort else if (Combien(Sac, "pioche_en_acier") > 0) then 35 else if (Combien(Sac, "pioche_en_fer") > 0) then 20 else if (Combien(Sac, "pioche_en_pierre") > 0) then 10 else 5
             "pierre" => if (Fort > 0) then Fort else if (Combien(Sac, "pioche_en_acier") > 0) then 35 else if (Combien(Sac, "pioche_en_fer") > 0) then 20 else if (Combien(Sac, "pioche_en_pierre") > 0) then 10 else 5
             "ferraille" => if (Fort > 0) then Quotient0(Fort, 3) else if (Combien(Sac, "pioche_en_acier") > 0) then 14 else if (Combien(Sac, "pioche_en_fer") > 0) then 8 else 4
             "fibre" => 5
@@ -790,6 +791,22 @@ jeu_zombie_device := class(creative_device):
     var ImagesFortnite:[string]texture = map{}
     ImageDe(Id:string)<transacts><decides>:texture =
         if (T := IconeDe[Id]) then T else if (T := ImagesFortnite[Id]) then T else if (T := ImageFortnite[Id]) then T else Picto[Id]
+
+    # Les améliorations de la pioche montrent la pioche du joueur, celle de son casier.
+    EstPioche(Id:string)<transacts><decides>:void =
+        Id = "pioche_en_pierre" or Id = "pioche_en_fer" or Id = "pioche_en_acier" or Id = "hache_en_pierre" or Id = "hache_en_fer" or Id = "hache_en_acier"
+
+    ImagePour(Joueur:player, Id:string)<transacts><decides>:texture =
+        if (T := ImageDe[Id]) then T else ImagePioche[Joueur, Id]
+
+    ImagePioche(Joueur:player, Id:string)<transacts><decides>:texture =
+        EstPioche[Id]
+        Vues := for (Rangement : Joueur.FindDescendantComponents(fort_inventory_harvest_tool_component), Outil : Rangement.GetItems(), Image := Outil.GetComponent[icon_component]) do Image.Icon
+        Vues[0]
+
+    # Ce que la pioche de combat ajoute à chaque coup de pioche.
+    BonusDePioche(Sac:sauvegarde_joueur)<transacts>:float =
+        if (Combien(Sac, "hache_en_acier") > 0) then 90.0 else if (Combien(Sac, "hache_en_fer") > 0) then 45.0 else if (Combien(Sac, "hache_en_pierre") > 0) then 20.0 else 0.0
 
     # Les boucliers et les tenues n'ont pas d'image à eux : le bouclier est la barre bleue de Fortnite, qui se remplit
     # toute seule, et une tenue donne de la vie en plus. Ils montrent le picto du bouclier et celui de la vie.
