@@ -354,6 +354,17 @@ base_du_joueur := class:
                     if (Reserve = 0):
                         Jeu.GagnerXp(Joueur, if (G.Place = place_piece.Objet) then 10 else 1)
                     Jeu.Rafraichir(Joueur)
+                    # Plus rien à poser de ce genre : on sort du chantier, au lieu de laisser un fantôme rouge sur ce qu'on vient de bâtir.
+                    Sac2 := LireSauvegarde(Joueur)
+                    var Fini:logic = false
+                    # Un atelier ou une machine se pose rarement deux fois de suite ; un mur ou un piège, si.
+                    if (Nombre(G.Id) >= G.Maxi or (G.Place = place_piece.Objet and G.Maxi <= 6)):
+                        set Fini = true
+                    if (Combien(Sac2, G.Id) = 0, not Payer[Sac2.Objets, CoutDe(G)]):
+                        set Fini = true
+                    if (Fini?, C := Jeu.Chantiers[Joueur]):
+                        C.Fin.Signal()
+                        Jeu.Toast(Joueur, "Posé : {G.Nom}")
 
     Demonter(Joueur:player, P:piece_vivante):void =
         if (P.Objet.GetParent[]):

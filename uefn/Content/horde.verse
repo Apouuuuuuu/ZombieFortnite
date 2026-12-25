@@ -269,7 +269,7 @@ horde_vivante := class:
             Jeu.Univers().DonnerButin(Joueur, Region.Id, if (Premiere?) then 5 else 2)
             Jeu.GagnerXp(Joueur, if (Premiere?) then 100 + 8 * Region.Danger else 40 + 2 * Region.Danger)
         Compte := CombienVides(Region.Id)
-        Jeu.Dire(TexteLibre("Repaire vidé : 1 point spécial\n{Region.Nom} : {Compte(0)} repaires vidés sur {Compte(1)}"), 6.0)
+        Jeu.Dire(TexteLibre("Repaire vidé : 1 point spécial\n{Region.Nom} : {Compte(0)} sur {Compte(1)} repaires vidés"), 6.0)
         Jeu.SonNiveau.Play()
 
 disque_lu := class:

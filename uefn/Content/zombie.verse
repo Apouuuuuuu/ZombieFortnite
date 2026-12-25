@@ -2,6 +2,7 @@
 
 using { /Fortnite.com/AI }
 using { /Fortnite.com/Characters }
+using { /Fortnite.com/Game }
 using { /Fortnite.com/Playspaces }
 using { /Verse.org/Random }
 using { /Verse.org/SceneGraph }
@@ -120,7 +121,8 @@ zombie_comportement := class(npc_behavior):
                         Sleep(1.0)
                     if (not Fuyard?, BloqueJusqua < GetSimulationElapsedTime(), Distance(Position(Corps), Position(Cible(1))) <= Portee, Cible(1).IsActive[]):
                         Trop := if (J := Jeu?) then J.Univers().TropFort(Cible(0), Danger) else 0
-                        Cible(1).Damage(Degats * (1.0 + 0.06 * Trop))
+                        # En nommant l'auteur du coup, le jeu montre au joueur d'où il vient.
+                        Cible(1).Damage(damage_args{Instigator := option{Corps}, Source := option{Corps}, Amount := Degats * (1.0 + 0.06 * Trop)})
                         if (J := Jeu?):
                             J.Mordu(Cible(0))
                             J.Univers().ToucheParZombie(Cible(0), Cible(1), Effet)
@@ -132,7 +134,7 @@ zombie_comportement := class(npc_behavior):
                         Sleep(1.2)
                     # Rien ne le bloque et il n'avance plus : le joueur est sur un rebord ou un socle. Il l'atteint quand même, de justesse.
                     else if (not Fuyard?, Distance(Position(Corps), Avant) < 70.0, BloqueJusqua < GetSimulationElapsedTime(), Distance(Position(Corps), Position(Cible(1))) <= Portee + 170.0, Cible(1).IsActive[], not Tranquille[Cible(1), 9999.0]):
-                        Cible(1).Damage(Degats)
+                        Cible(1).Damage(damage_args{Instigator := option{Corps}, Source := option{Corps}, Amount := Degats})
                         if (J := Jeu?):
                             J.Mordu(Cible(0))
                         Sleep(Max(0.8, 2.1 - 0.5 * Rage))

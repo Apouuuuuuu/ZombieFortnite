@@ -258,7 +258,11 @@ jeu_zombie_device := class(creative_device):
     BoucleJourNuit()<suspends>:void =
         loop:
             set Nuit = false
-            Dire(TexteLibre(if (NumeroJour = 1) then "Jour 1 : le jour, ta base est sûre. Fouille autour et prépare la nuit" else "Jour {NumeroJour} : fouille et prépare-toi"), 6.0)
+            # Au matin, le bilan de la nuit (siège, horde) passe d'abord : le message du jour attend son tour.
+            if (NumeroJour = 1):
+                Dire(TexteLibre("Jour 1 : le jour, ta base est sûre. Fouille autour et prépare la nuit"), 6.0)
+            else:
+                spawn { DireLeJour(NumeroJour) }
             set ResteDuJour = DureeJour
             if (NumeroJour >= 2):
                 spawn { Commerce().Visite(DureeJour) }
@@ -289,6 +293,11 @@ jeu_zombie_device := class(creative_device):
             set ZombiesVivants = Horde.Length
             set MesCoups = map{}
             set NumeroJour += 1
+
+    DireLeJour(Jour:int)<suspends>:void =
+        Sleep(7.0)
+        if (not Nuit?):
+            Dire(TexteLibre("Jour {Jour} : {Jour - 1} nuit{if (Jour > 2) then "s" else ""} de tenue{if (Jour > 2) then "s" else ""}. Fouille et prépare la suivante"), 6.0)
 
     ReprendreAuJour(Jour:int):void =
         set NumeroJour = Max(NumeroJour, Jour)

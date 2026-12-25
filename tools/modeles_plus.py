@@ -65,7 +65,7 @@ def ajouter(g):
             if o == "vitre": boite("Eau", (L * .8, .03, H * .5), (0, -P / 2 - .01, H * .6), bev=0)
             if o == "plan": boite("BoisClair", (L + .16, P + .16, .08), (0, 0, H + .04)); boite("Metal", (.3, .2, .2), (L / 4, 0, H + .18)); boite("Metal", (.5, .08, .08), (-L / 5, .05, H + .12), (0, 0, 25))
     for nom, a in {
-        "marmite": None, "atelier_d_armes": (1.9, .9, .95, "BoisFonce", "Metal", "outils", "plan"), "garage": None, "laboratoire": (1.9, .8, .95, "Blanc2", "Metal", "vitre", "tuyaux", "ecran"),
+        "marmite": None, "atelier_d_armes": None, "garage": None, "laboratoire": (1.9, .8, .95, "Blanc2", "Metal", "vitre", "tuyaux", "ecran"),
         "chaine_d_assemblage": (2.6, .9, 1.4, "Jaune", "Metal", "tapis", "ecran", "bras"), "forge_a_acier": (2.0, 1.5, 1.7, "PierreFoncee", "Acier", "feu", "cheminee", "tuyaux"), "chaine_d_armement": (2.6, .9, 1.4, "Militaire", "Metal", "tapis", "ecran", "bras"),
         "chaine_d_assemblage_ii": (2.8, 1.0, 1.7, "Orange", "Acier", "tapis", "ecran", "bras", "energie"), "four_electrique": (1.7, 1.4, 1.7, "Acier", "Metal", "feu", "energie", "ecran"), "table_de_soins_electrique": (1.9, .85, 1.0, "Blanc2", "Acier", "ecran", "energie", "vitre"),
         "cuisiniere_electrique": (1.3, .8, 1.0, "Blanc2", "Metal", "feu", "ecran"), "raffinerie": (2.2, 1.4, 2.0, "Metal", "Rouille", "cuve", "tuyaux", "cheminee", "ecran"), "chaine_d_armement_ii": (2.8, 1.0, 1.7, "Militaire", "Acier", "tapis", "ecran", "bras", "energie"),
@@ -74,9 +74,42 @@ def ajouter(g):
         "batterie_de_stockage": (1.2, .7, 1.4, "Acier", "Metal", "energie", "ecran"), "grand_generateur": (3.0, 1.6, 2.0, "Jaune", "Acier", "ventil", "cheminee", "cuve", "ecran"), "generateur_a_noyau": (2.0, 2.0, 1.4, "Acier", "Metal", "plasma", "energie", "ecran"),
         "pompe_a_eau": (1.1, .8, 1.0, "Bleu", "Metal", "cuve", "tuyaux", "roue"), "armurerie": (1.6, .6, 2.0, "Militaire", "Metal", "outils", "ecran"), "refrigerateur": (1.0, .8, 2.0, "Blanc2", "Metal", "ecran"),
         "duplicateur": (1.6, 1.6, 1.2, "Acier", "Metal", "plasma", "energie", "ecran", "tuyaux"), "infirmerie_de_pointe": (2.2, 1.0, 1.4, "Blanc2", "Acier", "energie", "ecran", "vitre", "antenne"), "centre_de_commande": (2.6, .9, 1.1, "Acier", "Metal", "ecran", "energie", "antenne"),
-        "radio": (.8, .5, .6, "BoisFonce", "Metal", "ecran", "antenne"), "chauffage_electrique": (1.0, .5, .9, "Orange", "Metal", "feu"), "ventilateur": (1.2, .5, 1.5, "Acier", "Metal", "ventil"), "coffre_en_acier": (1.4, .8, 1.0, "Acier", "Metal", "roue"),
+        "radio": (.8, .5, .6, "BoisFonce", "Metal", "ecran", "antenne"), "chauffage_electrique": None, "ventilateur": (1.2, .5, 1.5, "Acier", "Metal", "ventil"), "coffre_en_acier": (1.4, .8, 1.0, "Acier", "Metal", "roue"),
         "coffre_blinde": (1.5, .95, 1.3, "Militaire", "Acier", "roue", "ecran"), "coffre_quantique": (1.4, .95, 1.1, "Acier", "Metal", "energie", "plasma"), "purificateur_d_air": (2.4, 2.0, 2.4, "Blanc2", "Acier", "ventil", "cuve", "tuyaux", "energie"), "teleporteur": None}.items():
         if a: fais(nom, lambda a=a: machine(*a))
+    @dec("atelier_d_armes")
+    def _():
+        # Un établi d'armurier : étau, fusils au râtelier, caisse de munitions, meule et obus.
+        boite("BoisFonce", (2.3, 1.0, .10), (0, 0, .95)); boite("Acier", (2.34, 1.04, .04), (0, 0, 1.01))
+        for x in (-1.0, 1.0):
+            for y in (-.4, .4): boite("Acier", (.14, .14, .92), (x, y, .46))
+        boite("Metal", (2.0, .8, .05), (0, 0, .30)); boite("BoisFonce", (2.3, .08, 1.3), (0, .50, 1.65)); boite("Acier", (2.34, .12, .08), (0, .50, 2.32))
+        # le râtelier : trois fusils
+        for i in range(3):
+            z = 1.35 + i * .32
+            boite("BoisFonce", (.50, .05, .13), (-.75, .43, z - .03)); boite("Charbon", (1.05, .05, .07), (-.02, .43, z)); boite("Charbon", (.22, .05, .16), (-.38, .43, z - .09)); rond("Metal", .022, .5, (.72, .43, z + .005), (0, 90, 0), 6)
+            for x in (-.6, .45): boite("Acier", (.05, .10, .09), (x, .42, z - .07))
+        # l'étau
+        boite("Acier", (.34, .26, .10), (.72, -.22, 1.08)); boite("Acier", (.10, .26, .26), (.62, -.22, 1.24)); boite("Acier", (.10, .26, .26), (.82, -.22, 1.24)); rond("Metal", .025, .5, (.72, -.42, 1.2), (90, 0, 0), 6); boite("Rouille", (.26, .04, .04), (.72, -.66, 1.2))
+        # un canon serré dans l'étau, la caisse de munitions, des obus
+        rond("Charbon", .035, .7, (.72, -.2, 1.34), (0, 90, 30), 8)
+        boite("Militaire", (.55, .34, .30), (-.72, -.12, 1.18), bev=.03); boite("Jaune", (.30, .02, .10), (-.72, -.30, 1.2), bev=0); boite("Acier", (.58, .37, .05), (-.72, -.12, 1.35))
+        for i in range(5): rond("Jaune", .035, .16, (-.2 + i * .09, -.28, 1.11), n=7); rond("Cuivre", .035, .07, (-.2 + i * .09, -.28, 1.225), n=7, r2=.005)
+        # la meule
+        boite("Acier", (.26, .2, .22), (.1, .12, 1.14)); rond("Pierre", .17, .07, (.1, -.02, 1.3), (90, 0, 0), 12); rond("Metal", .04, .1, (.1, -.02, 1.3), (90, 0, 0), 8)
+        boite("Rouge", (.5, .4, .34), (-.6, 0, .50), bev=.03); boite("Metal", (.14, .03, .03), (-.6, -.21, .52))
+    @dec("chauffage_electrique")
+    def _():
+        # Un radiateur à ailettes sur pieds, avec ses résistances rougeoyantes et son câble.
+        for s in (-1, 1): boite("Acier", (.10, .46, .08), (s * .5, 0, .04)); boite("Acier", (.07, .07, .22), (s * .5, 0, .17))
+        boite("Acier", (1.3, .26, .10), (0, 0, .30)); boite("Acier", (1.3, .26, .08), (0, 0, 1.10))
+        for i in range(11): boite("Blanc2", (.07, .30, .72), (-.6 + i * .12, 0, .70), bev=.02)
+        for i in range(10): boite("Feu", (.035, .16, .62), (-.54 + i * .12, 0, .70), bev=0)
+        boite("Charbon", (.20, .30, .90), (.78, 0, .70), bev=.03); rond("Rouge", .045, .04, (.78, -.16, .95), (90, 0, 0), 10); rond("Metal", .035, .04, (.78, -.16, .78), (90, 0, 0), 8); boite("Vert", (.05, .02, .05), (.78, -.155, .62), bev=0)
+        for s in (-1, 1): rond("Metal", .02, 1.3, (0, s * .15, 1.17), (0, 90, 0), 6)
+        boite("Metal", (.5, .04, .04), (0, 0, 1.24)); 
+        for i, (x, y) in enumerate(((.95, .1), (1.1, .22), (1.2, .1), (1.32, .2))): rond("Charbon", .025, .2, (x, y, .03), (0, 90, 40 if i % 2 else -40), 6)
+        boite("Charbon", (.1, .07, .06), (1.42, .15, .03))
     @dec("marmite")
     def _():
         for a in (0, 120, 240): buche(.04, 1.7, (.45 * math.cos(math.radians(a)), .45 * math.sin(math.radians(a)), .8), (28 * math.sin(math.radians(a)), -28 * math.cos(math.radians(a)), 0), 6)

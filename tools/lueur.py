@@ -6,7 +6,7 @@ for nom in ("Blanc", "Vert", "Bleu", "Violet", "Or"):
     n = 10; H = 1.7 if nom in ("Blanc", "Vert") else 2.4 if nom == "Bleu" else 3.4
     def anneau(r, z): return [bm.verts.new((r * math.cos(2 * math.pi * i / n), r * math.sin(2 * math.pi * i / n), z)) for i in range(n)]
     # Colonne qui s'efface vers le haut, et halo au sol.
-    for r0, r1, z0, z1, v0, v1 in ((.09, .03, .02, H, .25, 1.0), (.05, .30, .03, .03, .1, 1.0), (.16, .05, .02, H * .45, .55, 1.0)):
+    for r0, r1, z0, z1, v0, v1 in ((.055, .02, .02, H, .3, 1.0), (.04, .24, .03, .03, .25, 1.0), (.09, .03, .02, H * .3, .6, 1.0)):
         a, b = anneau(r0, z0), anneau(r1, z1)
         for i in range(n):
             f = bm.faces.new((a[i], a[(i + 1) % n], b[(i + 1) % n], b[i]))

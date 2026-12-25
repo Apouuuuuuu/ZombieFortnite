@@ -48,6 +48,16 @@ La différence avec Palworld : il n'y a pas de créatures. Les machines travaill
 
 Menu : Technos, Craft, Bâtir, Équiper, Sac. D'autres pages s'ouvrent depuis un objet de la base ou un étal : Broyeur, Garage, Voyage, Marchand.
 
+### Ce que le joueur voit et entend
+
+- **Objectifs :** 70 objectifs à la suite, du premier bout de bois au dernier boss (`missions.verse`). Un seul à la fois, en haut à gauche, avec sa récompense ; la boussole dit « Objectif : 40 m, à gauche ».
+- **Butin :** on ramasse en marchant dessus (3 m, 8 m avec l'aimant). Chaque objet a une colonne de lumière de la couleur de sa rareté : blanc (courant), vert (se mange), bleu, violet (matière d'une région), or (butin de zombie spécial). Plus c'est rare, plus ça donne d'expérience (1, 1, 2, 4, 8).
+- **Gains :** chaque gain s'affiche à droite (« +5 Bois », « +15 XP ») ; la barre dorée sous l'objectif est la barre d'expérience.
+- **Annonces :** un texte à nous en haut de l'écran (`Dire` dans `jeu.verse`). L'appareil de messages de Fortnite gardait une phrase jusqu'à deux minutes : il n'est plus utilisé.
+- **Sons :** huit lecteurs audio (objectif, niveau, déblocage, butin rare, pièces, nuit, matin, alerte), reliés à `JeuZombie`.
+- **Base sûre le jour :** tant qu'il fait jour, un zombie qui n'a pas été frappé ne s'en prend pas à un joueur qui est dans la base. C'est là qu'on lit le menu sans se faire mordre.
+- **Ambiance :** 130 appareils dans le dossier `Ambiance` (`tools/ambiance.py`) : poules, sangliers, loups, grenouilles, lucioles la nuit, feux, braises, brume, mouches, feuilles, cendres, neige, yeux dans le noir.
+
 ### Le jour et la nuit
 
 - Une journée : 14 minutes de jour et 6 de nuit dans le vrai jeu. **Pour les tests, c'est réglé à 4 min et 1 min 30** (`DureeJour` et `DureeNuit` sur l'appareil `JeuZombie`). À remettre à 840 et 360 avant de publier.
@@ -127,6 +137,7 @@ En équipe, tout le monde joue dans la base du premier joueur arrivé (l'hôte).
 | `armes.verse` | Armes Fortnite portées, armes de jet, dégâts en plus |
 | `base.verse` | Construction, pièges, portes, sauvegarde de la base |
 | `menu.verse` | Toutes les pages du menu |
+| `missions.verse` | Les 70 objectifs, leur avancement et la boussole |
 | `sauvegarde.verse` | Ce qui est gardé pour chaque joueur, niveaux et points |
 | `editeur.verse` | Le seul fichier qui utilise les anciens axes X, Y, Z |
 | `technologies.verse`, `donnees.verse`, `carte.verse` | **Générés, ne pas modifier à la main** |
@@ -152,6 +163,8 @@ Dossier `Appareils`, rangés sous la carte. Tous sont reliés à `JeuZombie` :
 - `Marchands` : 3 générateurs, dans l'ordre de `LesMarchands`.
 - `Survivants` : 12 personnages, dans l'ordre de `Rescapes`.
 - 19 appareils de véhicules, et `Rapide` pour les accélérations.
+
+- 8 lecteurs audio `Son*` et le dossier `Ambiance` (voir plus haut). La mémoire de la carte est recalculée à chaque envoi : 253 Mo sur 300 avec l'ambiance.
 
 Les personnages sont dans `Personnages/NPC_*`. Pour changer la définition d'un générateur, passer par le composant `NPCCharacterDefinitionComponent` : l'option classique refuse la valeur.
 
