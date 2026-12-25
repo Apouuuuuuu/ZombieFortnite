@@ -141,6 +141,7 @@ carnet := class:
         Sac := LireSauvegarde(Joueur)
         if (M := LesMissions[Sac.Mission], M.Genre = "ramasser", M.Cible = Id):
             if (EcrireSauvegarde[Joueur, AvecMission(Sac, Sac.Mission, Sac.MissionCompte + Nombre)]) {}
+        Jeu.Defis().Compter(Joueur, "ramasser", Nombre)
 
     # Un zombie tué, un coffre ouvert, un achat : ce qui se compte.
     Compter(Joueur:player, Genre:string):void =
@@ -148,6 +149,7 @@ carnet := class:
         if (M := LesMissions[Sac.Mission], M.Genre = Genre):
             if (EcrireSauvegarde[Joueur, AvecMission(Sac, Sac.Mission, Sac.MissionCompte + 1)]) {}
             Jeu.Rafraichir(Joueur)
+        Jeu.Defis().Compter(Joueur, Genre, 1)
 
     # La ligne affichée en haut de l'écran.
     Ligne(Joueur:player)<transacts>:string =

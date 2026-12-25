@@ -39,6 +39,16 @@ sauvegarde_joueur := class<final><persistable>:
     # Le carnet de survie : numéro de l'objectif en cours, et ce qui a déjà été compté pour lui.
     Mission:int = 0
     MissionCompte:int = 0
+    # La forge : armes améliorées à l'établi (identifiant, de +1 à +5) et leur qualité (1 rare, 2 épique, 3 légendaire).
+    Ameliorations:[string]int = map{}
+    Qualites:[string]int = map{}
+    # Les défis du jour : le jour réel auquel ils appartiennent, où en est chacun des trois, ceux déjà payés (1),
+    # le nombre de jours de suite où les trois ont été faits, et le dernier jour complet.
+    DefiJour:int = 0
+    DefiCompte:[]int = array{}
+    DefiPayes:[]int = array{}
+    DefiSerie:int = 0
+    DefiDernier:int = 0
 
 var Sauvegardes:weak_map(player, sauvegarde_joueur) = map{}
 
@@ -76,6 +86,13 @@ Reprendre<constructor>(S:sauvegarde_joueur)<transacts> := sauvegarde_joueur:
     Adaptations := S.Adaptations
     Mission := S.Mission
     MissionCompte := S.MissionCompte
+    Ameliorations := S.Ameliorations
+    Qualites := S.Qualites
+    DefiJour := S.DefiJour
+    DefiCompte := S.DefiCompte
+    DefiPayes := S.DefiPayes
+    DefiSerie := S.DefiSerie
+    DefiDernier := S.DefiDernier
 
 Copie(S:sauvegarde_joueur, ?Objets:[string]int)<transacts>:sauvegarde_joueur =
     sauvegarde_joueur{Objets := Objets, Reprendre<constructor>(S)}
@@ -117,6 +134,30 @@ AvecMission(S:sauvegarde_joueur, Numero:int, Compte:int)<transacts>:sauvegarde_j
 
 AvecAdaptations(S:sauvegarde_joueur, Liste:[]string)<transacts>:sauvegarde_joueur =
     sauvegarde_joueur{Adaptations := Liste, Reprendre<constructor>(S)}
+
+AvecForge(S:sauvegarde_joueur, Objets:[string]int, Ameliorations:[string]int, Qualites:[string]int)<transacts>:sauvegarde_joueur =
+    sauvegarde_joueur{Objets := Objets, Ameliorations := Ameliorations, Qualites := Qualites, Reprendre<constructor>(S)}
+
+AvecDefis(S:sauvegarde_joueur, Jour:int, Compte:[]int, Payes:[]int, Serie:int, Dernier:int)<transacts>:sauvegarde_joueur =
+    sauvegarde_joueur{DefiJour := Jour, DefiCompte := Compte, DefiPayes := Payes, DefiSerie := Serie, DefiDernier := Dernier, Reprendre<constructor>(S)}
+
+# ---------- Forge ----------
+
+NomsDeQualite:[]string = array{"", "Rare", "Épique", "Légendaire"}
+BonusDeQualite:[]float = array{0.0, 0.15, 0.3, 0.5}
+
+RangForge(S:sauvegarde_joueur, Id:string)<transacts>:int = if (N := S.Ameliorations[Id]) then N else 0
+QualiteDe(S:sauvegarde_joueur, Id:string)<transacts>:int = if (N := S.Qualites[Id]) then N else 0
+
+# Ce que l'arme fait en plus de ses dégâts : 10 % par amélioration, puis la qualité. 0.45 veut dire +45 %.
+ForceDe(S:sauvegarde_joueur, Id:string)<transacts>:float =
+    0.1 * RangForge(S, Id) + (if (B := BonusDeQualite[QualiteDe(S, Id)]) then B else 0.0)
+
+# « Batte +3 (Épique) »
+NomForge(S:sauvegarde_joueur, Id:string, Nom:string)<transacts>:string =
+    Rang := RangForge(S, Id)
+    Q := QualiteDe(S, Id)
+    "{Nom}{if (Rang > 0) then " +{Rang}" else ""}{if (Q > 0, N := NomsDeQualite[Q]) then " ({N})" else ""}"
 
 Combien(S:sauvegarde_joueur, Id:string)<transacts>:int =
     if (N := S.Objets[Id]) then N else 0

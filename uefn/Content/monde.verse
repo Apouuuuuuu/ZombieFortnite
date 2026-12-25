@@ -897,6 +897,11 @@ coffre_ouvert := class:
                 Jeu.GagnerXp(Joueur, if (Premier?) then 50 else 25)
                 if (Premier?):
                     Jeu.Toast(Joueur, "Premier coffre du jour : butin en plus !")
+                # En équipe, les alliés à moins de 40 m ont leur part : personne ne se bat pour un coffre.
+                for (Allie : Jeu.Joueurs(), Allie <> Joueur, Lui := Allie.GetFortCharacter[], Lui.IsActive[], Distance(PositionCorps(Lui), PositionDe(Lieu)) < 4000.0):
+                    Jeu.Univers().DonnerButin(Allie, RegionDe(PositionDe(Lieu)), 2)
+                    Jeu.GagnerXp(Allie, 15)
+                    Jeu.Toast(Allie, "Coffre ouvert par un allié : ta part du butin")
                 Jeu.Carnet().Compter(Joueur, "coffres")
                 Jeu.Rafraichir(Joueur)
 

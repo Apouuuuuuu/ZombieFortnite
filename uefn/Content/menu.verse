@@ -34,7 +34,7 @@ Couper(Contenu:string, Largeur:int, Lignes:int)<transacts>:string =
         set Resultat += "{if (Faites > 0) then "\n" else ""}{Ligne}"
     Resultat
 
-page_menu := enum{Technologies, Fabrication, Construction, Equipement, Sac, Broyeur, Garage, Voyage, Marchand}
+page_menu := enum{Technologies, Fabrication, Construction, Equipement, Sac, Defis, Broyeur, Garage, Voyage, Marchand}
 
 menu_joueur := class:
     Jeu:jeu_zombie_device
@@ -66,6 +66,7 @@ menu_joueur := class:
                 page_menu.Equipement => PageEquipement()
                 page_menu.Broyeur => PageBroyeur()
                 page_menu.Sac => PageSac()
+                page_menu.Defis => PageDefis()
                 page_menu.Garage => PageGarage()
                 page_menu.Voyage => PageVoyage()
                 page_menu.Marchand => PageMarchand()
@@ -262,14 +263,17 @@ menu_joueur := class:
                 Clic := clic{Menu := Self, Action := action_menu.Porter, Id := Id}
                 Etiquette := if (Porte?) then "Ranger" else if (Place?) then "Porter" else "Plein"
                 Oui := if (Porte? or Place?) then true else false
+                Forge := (if (RangForge(Sac, Id) >= 5) then "Forge" else "+{RangForge(Sac, Id) + 1}", true, clic{Menu := Self, Action := action_menu.Ameliorer, Id := Id})
+                Prix := "{if (RangForge(Sac, Id) >= 5) then "Reforger" else "+{RangForge(Sac, Id) + 1}"} : {TexteAvoir(Sac, Jeu.CoutForge(Sac, Id))}"
                 if (A := ArmePorteeDe[Id], A.Munition <> ""):
                     Stock := Combien(Sac, A.Munition)
-                    set Cases += LigneLarge(I, NomObjet(Id), "{if (Porte?) then "Portée" else "Dans le sac"}, {Stock} {NomObjet(A.Munition)} en réserve", array{(Etiquette, Oui, Clic), ("Recharger", if (Porte?, Stock > 0) then true else false, clic{Menu := Self, Action := action_menu.Charger, Id := A.Munition})})
+                    set Cases += LigneLarge(I, NomForge(Sac, Id, NomObjet(Id)), "{Stock} {NomObjet(A.Munition)}. {Prix}", array{(Etiquette, Oui, Clic), Forge, ("Recharger", if (Porte?, Stock > 0) then true else false, clic{Menu := Self, Action := action_menu.Charger, Id := A.Munition})})
                 else:
-                    set Cases += Ligne(I, NomObjet(Id), if (Porte?) then "Portée" else "Dans le sac", Etiquette, Oui, Clic)
+                    set Cases += LigneLarge(I, NomForge(Sac, Id, NomObjet(Id)), Prix, array{(Etiquette, Oui, Clic), Forge})
             else if (Jeu.Dans[Jets, Id]):
                 Choisie := if (Sac.ArmeDeJet = Id) then true else false
-                set Cases += Ligne(I, "{NomObjet(Id)}{if (Combien(Sac, Id) > 1) then " ({Combien(Sac, Id)})" else ""}", if (Choisie?) then "Prête à lancer" else "Arme de jet", if (Choisie?) then "Choisie" else "Choisir", if (Choisie?) then false else true, clic{Menu := Self, Action := action_menu.Jet, Id := Id})
+                PrixJet := "{if (RangForge(Sac, Id) >= 5) then "Reforger" else "+{RangForge(Sac, Id) + 1}"} : {TexteAvoir(Sac, Jeu.CoutForge(Sac, Id))}"
+                set Cases += LigneLarge(I, "{NomForge(Sac, Id, NomObjet(Id))}{if (Combien(Sac, Id) > 1) then " ({Combien(Sac, Id)})" else ""}", "{if (Choisie?) then "Prête à lancer" else "Arme de jet"}. {PrixJet}", array{(if (Choisie?) then "Choisie" else "Choisir", if (Choisie?) then false else true, clic{Menu := Self, Action := action_menu.Jet, Id := Id}), (if (RangForge(Sac, Id) >= 5) then "Forge" else "+{RangForge(Sac, Id) + 1}", true, clic{Menu := Self, Action := action_menu.Ameliorer, Id := Id})})
             else if (Jeu.Dans[Fleches, Id]):
                 Choisie := if (Sac.FlecheSpeciale = Id) then true else false
                 set Cases += Ligne(I, "{NomObjet(Id)} ({Combien(Sac, Id)})", "Une par tir réussi", if (Choisie?) then "Ne plus utiliser" else "Utiliser", true, clic{Menu := Self, Action := action_menu.Fleche, Id := if (Choisie?) then "" else Id})
@@ -278,6 +282,35 @@ menu_joueur := class:
             else:
                 set Cases += Ligne(I, NomObjet(Id), "Rend 25 points de vie contre 1 eau ({Combien(Sac, "eau")} en stock)", "Boire", if (Combien(Sac, "eau") > 0) then true else false, clic{Menu := Self, Action := action_menu.Boire, Id := Id})
         set Cases += Pied(if (Numero > 1) then true else false, if (Numero < Pages) then true else false, "Page précédente", "Page suivante")
+        canvas{Slots := Cases}
+
+    # ---------- Défis du jour ----------
+
+    PageDefis():canvas =
+        Sac := LireSauvegarde(Joueur)
+        Niveau := NiveauDe(Sac.Xp)
+        Reste := MinutesAvantDemain()
+        Serie := Jeu.Defis().Serie(Sac)
+        Heures := if (H := Quotient[Reste, 60]) then H else 0
+        Minutes := if (M := Mod[Reste, 60]) then M else 0
+        var Cases:[]canvas_slot = Cadre("Défis du jour", "Les mêmes pour tout le monde. Nouveaux défis dans {Heures} h {Minutes} min.")
+        for (I -> L : Jeu.Defis().Lignes(Joueur)):
+            Haut := -290.0 + 120.0 * I
+            Fait := L(3)
+            Couleur := if (Fait?) then MakeColorFromSRGBValues(120, 220, 130) else NamedColors.White
+            Part := (L(1) * 1.0) / (Max(1, L(2)) * 1.0)
+            set Cases += array:
+                Poser(color_block{DefaultColor := MakeColorFromSRGBValues(34, 38, 44), DefaultOpacity := 1.0}, -590.0, Haut, 1180.0, 108.0, 1)
+                Poser(TexteDe(L(0), 28.0, Couleur), -570.0, Haut + 8.0, 820.0, 40.0, 2)
+                Poser(TexteDe("Récompense : {Jeu.Defis().XpDe(Niveau)} XP et {Jeu.Defis().PiecesDe(Niveau)} pièces", 20.0, MakeColorFromSRGBValues(176, 184, 194)), -570.0, Haut + 50.0, 820.0, 30.0, 2)
+                Poser(TexteDe(if (Fait?) then "FAIT" else "{L(1)} / {L(2)}", 30.0, Couleur), 300.0, Haut + 14.0, 270.0, 44.0, 2)
+                Poser(color_block{DefaultColor := MakeColorFromSRGBValues(60, 66, 74), DefaultOpacity := 1.0}, -570.0, Haut + 88.0, 1140.0, 8.0, 2)
+                Poser(color_block{DefaultColor := if (Fait?) then MakeColorFromSRGBValues(120, 220, 130) else NamedColors.Gold, DefaultOpacity := 1.0}, -570.0, Haut + 88.0, Max(1.0, 1140.0 * Part), 8.0, 3)
+        Faits := Jeu.Defis().Faits(Sac)
+        set Cases += array:
+            Poser(TexteDe("Les trois défis ({Faits}/3) : +1 point de technologie, et une prime de pièces qui grossit avec la série.", 22.0, CouleurTechno()), -590.0, 84.0, 1180.0, 34.0, 2)
+            Poser(TexteDe(if (Serie > 0) then "Série en cours : {Serie} jour{if (Serie > 1) then "s" else ""} de suite. Au 7e jour : +1 point spécial." else "Fais les trois plusieurs jours de suite : au 7e jour, +1 point spécial.", 22.0, CouleurSpeciale()), -590.0, 122.0, 1180.0, 34.0, 2)
+        set Cases += Pied(false, false, "Page précédente", "Page suivante")
         canvas{Slots := Cases}
 
     # ---------- Sac : tout ce qu'on a, en trois colonnes ----------
@@ -369,11 +402,19 @@ menu_joueur := class:
 
     # Les quatre pages, au-dessus du cadre.
     Onglets():[]canvas_slot =
-        for (I -> O : array{(page_menu.Technologies, "Technos", action_menu.VersTechnologies), (page_menu.Fabrication, "Craft", action_menu.VersFabrication), (page_menu.Construction, "Bâtir", action_menu.VersConstruction), (page_menu.Equipement, "Équiper", action_menu.VersEquipement), (page_menu.Sac, "Sac", action_menu.VersSac)}):
+        for (I -> O : array{(page_menu.Technologies, "Technos", action_menu.VersTechnologies), (page_menu.Fabrication, "Craft", action_menu.VersFabrication), (page_menu.Construction, "Bâtir", action_menu.VersConstruction), (page_menu.Equipement, "Équiper", action_menu.VersEquipement), (page_menu.Sac, "Sac", action_menu.VersSac), (page_menu.Defis, "Défis", action_menu.VersDefis)}):
             B := button_regular{DefaultText := TexteLibre(O(1))}
             B.SetEnabled(if (O(0) = Page) then false else true)
             B.OnClick().Subscribe(clic{Menu := Self, Action := O(2), Id := ""}.Quand)
-            Poser(B, -620.0 + 249.0 * I, -500.0, 244.0, 62.0, 3)
+            # La largeur suit le mot (le texte des boutons est gros) : six onglets tiennent ainsi dans la largeur du cadre.
+            Poser(B, LargeurOnglets(I), -500.0, LargeurOnglets(I + 1) - LargeurOnglets(I) - 5.0, 62.0, 3)
+
+    # Où commence l'onglet de rang donné : 54 de marge et 28,6 par lettre, pour « Technos, Craft, Bâtir, Équiper, Sac, Défis ».
+    LargeurOnglets(Rang:int)<transacts>:float =
+        var X:float = -620.0
+        for (I -> Lettres : array{7, 5, 5, 7, 3, 5}, I < Rang):
+            set X += 54.0 + 28.6 * Lettres
+        X
 
     Ligne(Rang:int, Titre:string, Detail:string, Bouton:string, Actif:logic, Clic:clic):[]canvas_slot =
         Haut := -300.0 + 96.0 * Rang
@@ -436,7 +477,7 @@ menu_joueur := class:
             ZOrder := Couche,
             Widget := Quoi}
 
-action_menu := enum{Acheter, Vendre, Debloquer, Fabriquer, FabriquerMax, Boucle, Prendre, Gadget, Effet, Charger, Sortir, Voyager, VersSac, Construire, Porter, Jet, Fleche, Boire, Antidote, Broyer, Precedent, Suivant, Fermer, VersTechnologies, VersFabrication, VersConstruction, VersEquipement}
+action_menu := enum{Acheter, Vendre, Debloquer, Fabriquer, FabriquerMax, Boucle, Prendre, Gadget, Effet, Charger, Sortir, Voyager, VersSac, Construire, Porter, Jet, Fleche, Boire, Antidote, Broyer, Precedent, Suivant, Fermer, VersTechnologies, VersFabrication, VersConstruction, VersEquipement, VersDefis, Ameliorer}
 
 clic := class:
     Menu:menu_joueur
@@ -478,10 +519,12 @@ clic := class:
             action_menu.VersFabrication => Menu.Ouvrir(page_menu.Fabrication)
             action_menu.VersConstruction => Menu.Ouvrir(page_menu.Construction)
             action_menu.VersEquipement => Menu.Ouvrir(page_menu.Equipement)
+            action_menu.VersDefis => Menu.Ouvrir(page_menu.Defis)
+            action_menu.Ameliorer => Menu.Jeu.Ameliorer(Menu.Joueur, Id)
             action_menu.Precedent => set Menu.Numero -= 1
             action_menu.Suivant => set Menu.Numero += 1
             action_menu.Fermer => Menu.Fermer()
-        if (Action = action_menu.Acheter or Action = action_menu.Vendre or Action = action_menu.Debloquer or Action = action_menu.Fabriquer or Action = action_menu.FabriquerMax or Action = action_menu.Boucle or Action = action_menu.Prendre or Action = action_menu.Effet or Action = action_menu.Charger or Action = action_menu.Porter or Action = action_menu.Jet or Action = action_menu.Fleche or Action = action_menu.Boire or Action = action_menu.Antidote or Action = action_menu.Broyer or Action = action_menu.Precedent or Action = action_menu.Suivant):
+        if (Action = action_menu.Acheter or Action = action_menu.Vendre or Action = action_menu.Debloquer or Action = action_menu.Fabriquer or Action = action_menu.FabriquerMax or Action = action_menu.Boucle or Action = action_menu.Prendre or Action = action_menu.Effet or Action = action_menu.Charger or Action = action_menu.Porter or Action = action_menu.Jet or Action = action_menu.Fleche or Action = action_menu.Boire or Action = action_menu.Antidote or Action = action_menu.Broyer or Action = action_menu.Precedent or Action = action_menu.Suivant or Action = action_menu.Ameliorer):
             Menu.Dessiner()
 
 TexteCout(Cout:[]ingredient)<transacts>:string =

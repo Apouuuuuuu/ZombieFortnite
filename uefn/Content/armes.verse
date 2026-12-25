@@ -265,7 +265,7 @@ arsenal := class:
                 if (Distance(Lui, Suivant) < 95.0 or Distance(Lui, (Ici + Suivant) * 0.5) < 95.0):
                     set Touche = true
                     if (Arme.Rayon <= 0.0):
-                        Jeu.Blesser(Zombie, Arme.Degats, option{Joueur})
+                        Jeu.Blesser(Zombie, Arme.Degats * (1.0 + ForceDe(LireSauvegarde(Joueur), Arme.Id)), option{Joueur})
                         Jeu.Combat().Appliquer(Zombie, Arme.Effet, Arme.Degats, option{Joueur})
                         if (Arme.Bloque > 0.0):
                             Jeu.Bloquer(Zombie, Arme.Bloque)
@@ -279,7 +279,7 @@ arsenal := class:
         if (Arme.Id = "balise_de_frappe"):
             Sleep(2.0)
         if (Arme.Rayon > 0.0, Arme.Degats > 0.0):
-            Jeu.Combat().Exploser(Ici, Arme.Rayon, Arme.Degats, Arme.Bloque, Arme.Effet, option{Joueur})
+            Jeu.Combat().Exploser(Ici, Arme.Rayon, Arme.Degats * (1.0 + ForceDe(LireSauvegarde(Joueur), Arme.Id)), Arme.Bloque, Arme.Effet, option{Joueur})
         if (Arme.Duree > 0.0):
             Jeu.Combat().Nuage(Ici, Arme.Rayon, Arme.Duree, Arme.Effet, Arme.Degats, option{Joueur})
 
@@ -321,6 +321,15 @@ arsenal := class:
                         Jeu.Blesser(Autre, Total * 0.7 + 10.0, option{Joueur})
             else if (Plus > 0.0):
                 Jeu.Blesser(Zombie, Fait * Plus, option{Joueur})
+            # La forge : chaque amélioration et la qualité ajoutent leur part aux dégâts de l'arme tenue.
+            Force := ForceDe(Sac0, Arme)
+            if (Force > 0.0):
+                var Propres:float = Fait
+                if (Neuve := ArmePorteeDe[Arme], Loin < Neuve.Portee):
+                    set Propres += Neuve.Degats
+                for (B : BonusDeMelee, B.Id = Arme, Loin < 600.0):
+                    set Propres += B.Degats
+                Jeu.Blesser(Zombie, Propres * Force, option{Joueur})
             # L'effet préparé au laboratoire marche avec toutes les armes.
             case (Sac0.EffetArme):
                 "effet_feu" => Jeu.Combat().Appliquer(Zombie, "feu", 24.0 + Fait, option{Joueur})

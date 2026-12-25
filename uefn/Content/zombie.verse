@@ -1,6 +1,7 @@
 # Le comportement d'un zombie : il va vers le joueur le plus proche et le frappe.
 
 using { /Fortnite.com/AI }
+using { /Fortnite.com/Animation/PlayAnimation }
 using { /Fortnite.com/Characters }
 using { /Fortnite.com/Game }
 using { /Fortnite.com/Playspaces }
@@ -46,6 +47,11 @@ zombie_comportement := class(npc_behavior):
     var Appat:?vector3 = false
     var AppatJusqua:float = 0.0
     var FuiteDepuis:vector3 = vector3{Left := 0.0, Up := 0.0, Forward := 0.0}
+
+    # Joue un des gestes de coup réglés sur l'appareil du jeu.
+    Geste(Corps:fort_character):void =
+        if (J := Jeu?, J.AnimsCoup.Length > 0, Anim := J.AnimsCoup[GetRandomInt(0, J.AnimsCoup.Length - 1)], Controleur := Corps.GetPlayAnimationController[]):
+            Controleur.Play(Anim, ?BlendInTime := 0.08, ?BlendOutTime := 0.2)
 
     Fuir(Depuis:vector3, Secondes:float):void =
         set FuiteDepuis = Depuis
@@ -121,6 +127,10 @@ zombie_comportement := class(npc_behavior):
                         Sleep(1.0)
                     if (not Fuyard?, BloqueJusqua < GetSimulationElapsedTime(), Distance(Position(Corps), Position(Cible(1))) <= Portee, Cible(1).IsActive[]):
                         Trop := if (J := Jeu?) then J.Univers().TropFort(Cible(0), Danger) else 0
+                        # Le geste d'abord : le bras part, puis le coup porte.
+                        if (J := Jeu?, J.AnimsCoup.Length > 0):
+                            Geste(Corps)
+                            Sleep(0.25)
                         # En nommant l'auteur du coup, le jeu montre au joueur d'où il vient.
                         Cible(1).Damage(damage_args{Instigator := option{Corps}, Source := option{Corps}, Amount := Degats * (1.0 + 0.06 * Trop)})
                         if (J := Jeu?):
@@ -130,6 +140,7 @@ zombie_comportement := class(npc_behavior):
                         Sleep(Max(0.6, 1.9 - 0.5 * Rage))
                     # Il n'avance plus : il frappe le mur ou la barricade devant lui.
                     else if (Distance(Position(Corps), Avant) < 70.0, BloqueJusqua < GetSimulationElapsedTime(), J := Jeu?, P := J.Base().PieceProche[Position(Corps)]):
+                        Geste(Corps)
                         J.Base().Abimer(P, Casse)
                         Sleep(1.2)
                     # Rien ne le bloque et il n'avance plus : le joueur est sur un rebord ou un socle. Il l'atteint quand même, de justesse.

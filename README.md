@@ -107,10 +107,34 @@ Menu : Technos, Craft, Bâtir, Équiper, Sac. D'autres pages s'ouvrent depuis un
 - **8 âges :** pierre (1), fer (10), poudre (23), électricité (28), acier (35), pétrole (47), militaire (60), futur (70).
 - **21 plans** se trouvent ou se gagnent. Ils n'ont pas de niveau.
 
+### La forge : améliorer ses armes
+
+- **Améliorations :** dans la base avec un établi, menu page Équiper, le bouton « +1 » d'une arme. De +1 à +5, chaque rang ajoute 10 % de dégâts. Le prix : une part de la recette de l'arme (la moitié par rang) et des pièces.
+- **Qualité :** à la fabrication et à chaque passage à la forge, l'arme a une chance de sortir Rare (+15 %), Épique (+30 %) ou Légendaire (+50 %). Elle garde la meilleure qualité obtenue. À +5, le bouton devient « Forge » : on repaie pour retenter. Les chances : 23 % en tout avec un établi, 35 % avec l'établi renforcé, 46 % avec l'atelier d'armes.
+- Le nom de l'arme le montre : « Batte +3 (Épique) ». Les armes de jet se forgent aussi.
+- Les éléments (feu, acide, électricité, froid) existaient déjà : ce sont les effets du laboratoire, page Équiper.
+- Code : `Ameliorer`, `Forger`, `CoutAmelioration` dans `jeu.verse`, `ForceDe` dans `sauvegarde.verse`, appliqué dans `QuandTouche` et `Vol` (`armes.verse`).
+
+### Les défis du jour
+
+- Trois défis par **jour réel**, les mêmes pour tout le monde, tirés de huit sortes (tuer, coffres, ramasser, fabriquer, tenir une nuit, expérience, améliorer une arme, gagner des pièces). Le but grandit avec le niveau (avant 10, avant 30, après).
+- Ils changent à minuit en temps universel (1 h du matin à Paris en hiver). L'heure vient de `GetSecondsSinceEpoch`.
+- Chaque défi : 40 + 12 × niveau d'expérience et 20 + 2 × niveau pièces. Les trois : **+1 point de technologie** et une prime de pièces (25 × la série, jusqu'à 7).
+- **Série :** les trois défis plusieurs jours de suite. Au 7e jour (puis 14e...), +1 point spécial. Un jour manqué remet la série à zéro.
+- Menu, onglet Défis ; l'écran de jeu rappelle « Défis du jour : 1/3 ».
+- Code : `defis.verse`. Les compteurs passent par `Carnet().Compter` et `Ramasse`, `Fabriquer`, `GagnerXp`, `Donner` et `Ameliorer`.
+
+### En équipe
+
+- **Réanimation :** un joueur vaincu tombe à terre tant qu'un allié est debout, et peut être relevé ou porté (réglage de l'île « État K.-O. » sur Classique).
+- **Coffres :** les alliés à moins de 40 m de celui qui ouvre touchent leur part (2 tirages et 15 d'expérience).
+- **Zombies :** les alliés à moins de 40 m du tueur gagnent la moitié de l'expérience.
+
 ### La base
 
 - Grille de cases de 4 m, étages de 3,2 m, 350 pièces au maximum. Murs en bois, pierre, métal, acier et blindé.
-- Les machines produisent toutes seules, chaque minute.
+- Les machines produisent toutes seules, chaque minute, directement dans le sac de chacun (les coffres de la base en augmentent la contenance). Une ligne à droite de l'écran dit ce que la base vient de rapporter.
+- Fabriquer en nombre : le bouton « Max » fait tout ce que les matériaux permettent, « Auto » demande à la station de refaire l'objet chaque minute (quatre recettes à la fois).
 - **Courant :** les générateurs produisent, les machines et tourelles consomment. S'il en manque, tout ce qui est électrique s'arrête.
 - **Rescapés :** ils viennent s'il y a un lit, et donnent un bonus selon leur métier (fermier, médecin, forgeron, garde...).
 - **Marchands :** un par jour à partir du jour 2. Gaspard (métal), Mona (bois, tissu, nourriture), Viktor (électronique, chimie). Ils viennent à pied, installent un étal, repartent avant la nuit. On paie en pièces, laissées par les zombies et les coffres. On peut aussi leur vendre.
@@ -140,6 +164,7 @@ En équipe, tout le monde joue dans la base du premier joueur arrivé (l'hôte).
 | `base.verse` | Construction, pièges, portes, sauvegarde de la base |
 | `menu.verse` | Toutes les pages du menu |
 | `missions.verse` | Les 70 objectifs, leur avancement et la boussole |
+| `defis.verse` | Les défis du jour : tirage, compteurs, récompenses, série |
 | `sauvegarde.verse` | Ce qui est gardé pour chaque joueur, niveaux et points |
 | `editeur.verse` | Le seul fichier qui utilise les anciens axes X, Y, Z |
 | `technologies.verse`, `donnees.verse`, `carte.verse` | **Générés, ne pas modifier à la main** |
@@ -230,7 +255,7 @@ Les personnages sont dans `Personnages/NPC_*`. Pour changer la définition d'un 
 - 14 morceaux de sol dépassent 30 000 points : UEFN affiche un avertissement. À alléger avant de publier.
 - Deux sortes de pièces ont le même rôle dans le code selon leur âge : `ToutesPieces` (niveaux 1 à 17, écrites à la main dans `base.verse`) et `PiecesNouvelles` (générées).
 - Un marchand peut se coincer en route. Au bout de 40 secondes, il est placé à son étal.
-- Un zombie qui frappe n'a pas d'animation de coup (Verse n'en donne pas pour les PNJ) : le jeu montre seulement d'où vient le coup.
+- Les gestes de coup des zombies sont à nous : Fortnite refuse qu'un projet utilise ses propres animations (« the project's asset reference rules refuse it », essayé sur 916 dossiers). `tools/editeur/anim.py` fabrique trois gestes (griffe droite, griffe gauche, deux bras) os par os sur le squelette des personnages, dans `Content/Animations`, et les range dans `AnimsCoup` sur l'appareil du jeu. `zombie.verse` en joue un au hasard à chaque coup (`Geste`).
 - L'effet de neige de Fortnite tombe sur toute la carte : il a été retiré. Le brouillard vert de la zone contaminée n'a pas pris la couleur (brume blanche).
 - Les couleurs de deux eaux se touchent entre le marais et le lac, et des rectangles clairs se voient dans les collines depuis la zone militaire.
 - La planche de surf et le caddie sont des véhicules Fortnite : leur comportement est à regarder.

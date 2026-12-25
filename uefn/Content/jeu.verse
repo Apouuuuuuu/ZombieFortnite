@@ -13,6 +13,7 @@ using { /Fortnite.com/Vehicles }
 using { /Fortnite.com/Weapons }
 using { /UnrealEngine.com/Itemization }
 using { /UnrealEngine.com/Temporary/UI }
+using { /Verse.org/Assets }
 using { /Verse.org/Colors }
 using { /Verse.org/Random }
 using { /Verse.org/SceneGraph }
@@ -102,6 +103,10 @@ jeu_zombie_device := class(creative_device):
     @editable
     SonAlerte:audio_player_device = audio_player_device{}
 
+    # Les gestes d'un zombie qui frappe : un au hasard à chaque coup. Vide : pas de geste.
+    @editable
+    AnimsCoup:[]animation_sequence = array{}
+
     # Commandes. Tirer, viser et s'accroupir existent chez tout le monde, à la souris,
     # à la manette et sur mobile. Celles qu'on ajoute (« personnalisées ») peuvent n'avoir aucune touche.
     @editable
@@ -186,6 +191,8 @@ jeu_zombie_device := class(creative_device):
     Commerce()<transacts>:commerce = if (C := LeCommerce?) then C else commerce{Jeu := Self}
     var LeCarnet:?carnet = false
     Carnet()<transacts>:carnet = if (C := LeCarnet?) then C else carnet{Jeu := Self}
+    var LesDefisVivants:?defis_du_jour = false
+    Defis()<transacts>:defis_du_jour = if (D := LesDefisVivants?) then D else defis_du_jour{Jeu := Self}
     var LaHorde:?horde_vivante = false
     HordeVivante()<transacts>:horde_vivante = if (H := LaHorde?) then H else horde_vivante{Jeu := Self}
     # Ce qui a blessé chaque zombie en dernier : arme, piege, tourelle, feu, electricite, explosion.
@@ -207,6 +214,7 @@ jeu_zombie_device := class(creative_device):
         set LeCommerce = option{commerce{Jeu := Self}}
         set LaHorde = option{horde_vivante{Jeu := Self}}
         set LeCarnet = option{carnet{Jeu := Self}}
+        set LesDefisVivants = option{defis_du_jour{Jeu := Self}}
         for (I -> G : Generateurs):
             G.EliminatedEvent.Subscribe(zombie_elimine{Jeu := Self, Rang := I}.Quand)
         BoutonMenu.PressedEvent.Subscribe(ToucheMenu)
@@ -287,6 +295,7 @@ jeu_zombie_device := class(creative_device):
                 Sac := LireSauvegarde(Joueur)
                 if (EcrireSauvegarde[Joueur, AvecNuitDePlus(Sac)]) {}
                 GagnerXp(Joueur, 60)
+                Defis().Compter(Joueur, "nuits", 1)
             SonMatin.Play()
             if (Univers().Siege?):
                 spawn { HordeVivante().FinDuSiege() }
@@ -426,6 +435,9 @@ jeu_zombie_device := class(creative_device):
             APied := vector3{Left := Ici.Left, Up := Ici.Up - 160.0, Forward := Ici.Forward}
             if (Joueur := Tueur?):
                 GagnerXp(Joueur, 15 + LaRegion(Ici).Danger)
+                # En équipe, les alliés à moins de 40 m touchent la moitié de l'expérience.
+                for (Allie : Joueurs(), Allie <> Joueur, Lui := Allie.GetFortCharacter[], Lui.IsActive[], Distance(PositionCorps(Lui), Ici) < 4000.0):
+                    GagnerXp(Allie, Quotient0(15 + LaRegion(Ici).Danger, 2))
                 Donner(Joueur, "piece", GetRandomInt(2, 4) + Quotient0(LaRegion(Ici).Danger, 5))
                 PoserObjet(ButinDeZombie(), APied, -1)
                 HordeVivante().PorteurTue(Zombie, Joueur)
@@ -820,6 +832,14 @@ jeu_zombie_device := class(creative_device):
                         else:
                             break
                 if (EcrireSauvegarde[Joueur, Copie(Sac, ?Objets := Objets)]) {}
+                # On dit ce que la base vient de rapporter : sinon on ne voit pas qu'elle travaille.
+                var Produit:string = ""
+                var Sortes:int = 0
+                for (Id : Bruts + Composants, Sortes < 4, Apres := Objets[Id], Plus := Apres - Combien(Sac, Id), Plus > 0):
+                    set Produit += "{if (Sortes > 0) then ", " else ""}+{Plus} {NomObjet(Id)}"
+                    set Sortes += 1
+                if (Sortes > 0):
+                    Toast(Joueur, "Ta base : {Produit}")
                 Rafraichir(Joueur)
             if (Univers().AMetier["macon"]):
                 Base().Reparer(0.15)
@@ -918,6 +938,79 @@ jeu_zombie_device := class(creative_device):
                     AppliquerEquipement(Joueur, true)
                     Dire(Joueur, TexteLibre("Fabriqué : {T.Nom}{if (Nombre > 1) then " x{Nombre}" else ""}"), 2.0)
                     GagnerXp(Joueur, if (UnSeul[Id]) then 15 + T.Niveau else Min(60, 4 * Fait))
+                    Defis().Compter(Joueur, "fabriquer", Fait)
+                    # Une arme sort parfois meilleure que prévu.
+                    if (SePorte[Id] or ArmeDeJetDe[Id]):
+                        Forger(Joueur, Id, T.Nom)
+        Rafraichir(Joueur)
+
+    # ---------- Forge : qualité et améliorations ----------
+
+    # La qualité tirée au sort : 0 normale, 1 rare, 2 épique, 3 légendaire. Un meilleur atelier donne plus de chances.
+    TirerQualite()<transacts>:int =
+        Tirage := GetRandomInt(1, 100)
+        Chances := if (Base().Nombre("atelier_d_armes") > 0) then array{4, 16, 46} else if (Base().Nombre("etabli_renforce") > 0) then array{2, 10, 35} else array{1, 5, 23}
+        if (L := Chances[0], Tirage <= L) then 3 else if (E := Chances[1], Tirage <= E) then 2 else if (R := Chances[2], Tirage <= R) then 1 else 0
+
+    # Garde la meilleure qualité obtenue pour cette arme, et le dit.
+    Forger(Joueur:player, Id:string, Nom:string):void =
+        Sac := LireSauvegarde(Joueur)
+        Tiree := TirerQualite()
+        if (Tiree > QualiteDe(Sac, Id)):
+            var Qualites:[string]int = Sac.Qualites
+            if (set Qualites[Id] = Tiree) {}
+            if (EcrireSauvegarde[Joueur, AvecForge(Sac, Sac.Objets, Sac.Ameliorations, Qualites)]) {}
+            AnnoncerQualite(Joueur, Nom, Tiree)
+
+    AnnoncerQualite(Joueur:player, Nom:string, Qualite:int):void =
+        if (Mot := NomsDeQualite[Qualite], Bonus := BonusDeQualite[Qualite], Pour := Round[Bonus * 100.0]):
+            Toast(Joueur, "{Nom} : qualité {Mot}, +{Pour} % de dégâts")
+            if (Qualite >= 2):
+                SonRare.Play(Joueur)
+
+    # Ce que coûte le passage au rang donné : une part de la recette de l'arme, et des pièces.
+    CoutAmelioration(Id:string, Rang:int)<transacts>:[]ingredient =
+        Niveau := if (T := RecetteDe[Id]) then T.Niveau else 1
+        Matieres := if (T := RecetteDe[Id]) then (for (C : T.Cout, not SePorte[C.Id], not ArmeDeJetDe[C.Id], C.Id <> "piece") do ingredient{Id := C.Id, Nombre := Max(1, Quotient0(C.Nombre * Rang + 1, 2))}) else array{}
+        Matieres + array{ingredient{Id := "piece", Nombre := 10 * Rang + Quotient0(Niveau * Rang, 2)}}
+
+    # Le prochain pas : +1 jusqu'à +5, puis on reforge pour tenter une meilleure qualité.
+    CoutForge(Sac:sauvegarde_joueur, Id:string)<transacts>:[]ingredient =
+        CoutAmelioration(Id, if (RangForge(Sac, Id) >= 5) then 3 else RangForge(Sac, Id) + 1)
+
+    Ameliorer(Joueur:player, Id:string):void =
+        Sac := LireSauvegarde(Joueur)
+        Rang := RangForge(Sac, Id)
+        Nom := NomObjet(Id)
+        if (not Base().StationPrete[Joueur, "etabli"]):
+            Dire(Joueur, TexteLibre("Pour améliorer une arme, il faut être dans ta base avec un établi"), 3.0)
+        else if (Combien(Sac, Id) > 0):
+            Cout := CoutForge(Sac, Id)
+            if (Reste := Payer[Sac.Objets, Cout]):
+                var Rangs:[string]int = Sac.Ameliorations
+                if (Rang < 5):
+                    if (set Rangs[Id] = Rang + 1) {}
+                # Chaque passage à la forge est aussi une chance d'améliorer la qualité.
+                Avant := QualiteDe(Sac, Id)
+                Tiree := TirerQualite()
+                var Qualites:[string]int = Sac.Qualites
+                if (Tiree > Avant):
+                    if (set Qualites[Id] = Tiree) {}
+                var Ecrit:logic = false
+                if (EcrireSauvegarde[Joueur, AvecForge(Sac, Reste, Rangs, Qualites)]):
+                    set Ecrit = true
+                if (Ecrit?):
+                    if (Rang < 5):
+                        Toast(Joueur, "{Nom} +{Rang + 1} : +{10 * (Rang + 1)} % de dégâts")
+                        SonDebloque.Play(Joueur)
+                    else if (Tiree <= Avant):
+                        Toast(Joueur, "{Nom} reforgée : la qualité ne change pas")
+                    if (Tiree > Avant):
+                        AnnoncerQualite(Joueur, Nom, Tiree)
+                    GagnerXp(Joueur, 10 + 5 * Rang)
+                    Defis().Compter(Joueur, "ameliorer", 1)
+            else:
+                Dire(Joueur, TexteLibre("Il manque : {TexteAvoir(Sac, Cout)}"), 3.0)
         Rafraichir(Joueur)
 
     EstUnEffet(Id:string)<transacts><decides>:void =
@@ -1024,6 +1117,7 @@ jeu_zombie_device := class(creative_device):
         # Séparé du test suivant : un test raté dans le même if annulerait l'écriture.
         if (EcrireSauvegarde[Joueur, AvecXp(Sac, Gain)]) {}
         if (Gain > 0):
+            Defis().Compter(Joueur, "xp", Gain)
             Maintenant := GetSimulationElapsedTime()
             Cumul := if (X := XpRecent[Joueur], X(1) > Maintenant) then X(0) + Gain else Gain
             if (set XpRecent[Joueur] = (Cumul, Maintenant + 3.0)) {}
@@ -1309,6 +1403,8 @@ jeu_zombie_device := class(creative_device):
             Dire(Joueur, TexteLibre("Sac plein : {NomObjet(Id)}. Il faut un coffre de plus."), 2.0)
         if (EcrireSauvegarde[Joueur, Copie(Sac, ?Objets := Ajouter(Sac.Objets, Id, Voulu - Avant))]):
             Rafraichir(Joueur)
+        if (Id = "piece", Nombre > 0):
+            Defis().Compter(Joueur, "or", Nombre)
 
     # Les derniers matériaux ramassés, pour l'écran. Le reste est dans la page « Sac ».
     var Recents:[player][]string = map{}
@@ -1321,7 +1417,7 @@ jeu_zombie_device := class(creative_device):
 
     Rafraichir(Joueur:player):void =
         Sac := LireSauvegarde(Joueur)
-        var Ligne:string = ""
+        var Ligne:string = "{Defis().Resume(Joueur)}\n"
         if (Ouverts := Univers().CoffresDuJour[Joueur], Ouverts > 0):
             set Ligne += "Coffres ouverts aujourd'hui : {Ouverts}\n"
         if (Sac.ArmeDeJet <> ""):
