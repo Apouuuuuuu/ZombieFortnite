@@ -87,7 +87,7 @@ menu_joueur := class:
         set Affiche = false
 
     Dessiner():void =
-        Enlever()
+        Ancien := Affiche
         Brancher(true)
         if (Interface := GetPlayerUI[Joueur]):
             Nouveau := case (Page):
@@ -102,8 +102,16 @@ menu_joueur := class:
                 page_menu.Carte => PageCarte()
             set Affiche = option{Nouveau}
             Interface.AddWidget(Nouveau, player_ui_slot{ZOrder := 10, InputMode := ui_input_mode.All})
+            # L'ancienne page ne part qu'une fois la nouvelle à l'écran, sinon le menu clignote à chaque clic.
+            if (Vieille := Ancien?):
+                spawn { Remplacer(Vieille) }
             if (Page = page_menu.Carte):
                 spawn { SuivreCarte(Nouveau) }
+
+    Remplacer(Vieille:widget)<suspends>:void =
+        Sleep(0.25)
+        if (Interface := GetPlayerUI[Joueur]):
+            Interface.RemoveWidget(Vieille)
 
     # ---------- Technologies ----------
 
@@ -249,7 +257,7 @@ menu_joueur := class:
             set Cases += array:
                 Poser(TexteAligne("Rien à fabriquer pour l'instant", 32.0, NamedColors.White, text_justification.Center), -500.0, -110.0, 1000.0, 46.0, 2)
                 Poser(TexteAligne("Chaque niveau donne des points. Dépense-les dans les technologies :\nce que tu débloques arrive ici, avec ce qu'il coûte.", 20.0, MakeColorFromSRGBValues(190, 198, 208), text_justification.Center), -500.0, -56.0, 1000.0, 60.0, 2)
-                Poser(Vers, -190.0, 34.0, 380.0, 66.0, 3)
+                Poser(Vers, -240.0, 34.0, 480.0, 66.0, 3)
         set Cases += Pied(if (Numero > 1) then true else false, if (Numero < Pages) then true else false, "Page précédente", "Page suivante")
         canvas{Slots := Cases}
 
@@ -473,12 +481,12 @@ menu_joueur := class:
         for (I := 0..4):
             Y := -294.0 + 122.0 * I
             if (Id := Sac.Equipement[I]):
-                set Cases += CaseCliquable(Sac, Id, Contenance, -598.0, Y, 114.0, 116.0, "{I + 1}")
+                set Cases += CaseCliquable(Sac, Id, Contenance, -598.0, Y, 114.0, 116.0, " ")
             else:
                 Ferme := if (I >= Places) then true else false
                 set Cases += array:
                     Poser(Image(Icones.T_case, MakeColorFromSRGBValues(24, 29, 36)), -598.0, Y, 114.0, 116.0, 1)
-                    Poser(TexteAligne(if (Ferme?) then "Étui\nen plus" else "{I + 1}", if (Ferme?) then 14.0 else 22.0, MakeColorFromSRGBValues(100, 108, 120), text_justification.Center), -594.0, Y + 40.0, 106.0, 44.0, 2)
+                    Poser(TexteAligne(if (Ferme?) then "Étui\nen plus" else "Libre", if (Ferme?) then 14.0 else 16.0, MakeColorFromSRGBValues(100, 108, 120), text_justification.Center), -594.0, Y + 40.0, 106.0, 44.0, 2)
         for (I := 0..ParPage - 1, Colonne := Mod[I, 6], Rang := Quotient[I, 6]):
             X := -468.0 + 124.0 * Colonne
             Y := -294.0 + 122.0 * Rang

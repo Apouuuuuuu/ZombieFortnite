@@ -52,8 +52,22 @@ RegionDe(Ici:vector3)<transacts>:string = LaRegion(Ici).Id
 
 # Hauteur du terrain à peu près, d'après la grille de carte.verse.
 SolConnu(Ici:vector3)<transacts>:float =
-    if (I := Floor[(Ici.Forward / 100.0 + 480.0) / PasHauteur + 0.5], J := Floor[(-Ici.Left / 100.0 + 430.0) / PasHauteur + 0.5], H := Hauteurs[Max(0, Min(LignesHauteur - 1, I)) * ColonnesHauteur + Max(0, Min(ColonnesHauteur - 1, J))]):
-        H * 10.0
+    # Entre quatre mesures, on prend la moyenne selon la distance : la pente est suivie.
+    X := Max(0.0, Min(LignesHauteur * 1.0 - 1.0, (Ici.Forward / 100.0 + 480.0) / PasHauteur))
+    Y := Max(0.0, Min(ColonnesHauteur * 1.0 - 1.0, (-Ici.Left / 100.0 + 430.0) / PasHauteur))
+    if:
+        I := Floor[X]
+        J := Floor[Y]
+        I2 := Min(LignesHauteur - 1, I + 1)
+        J2 := Min(ColonnesHauteur - 1, J + 1)
+        A := Hauteurs[I * ColonnesHauteur + J]
+        B := Hauteurs[I2 * ColonnesHauteur + J]
+        C := Hauteurs[I * ColonnesHauteur + J2]
+        D := Hauteurs[I2 * ColonnesHauteur + J2]
+    then:
+        U := X - I * 1.0
+        V := Y - J * 1.0
+        10.0 * ((A * (1.0 - U) + B * U) * (1.0 - V) + (C * (1.0 - U) + D * U) * V)
     else:
         0.0
 
@@ -217,8 +231,8 @@ monde := class:
     Voulus(Ici:vector3)<transacts>:int =
         Amis := for (J : Jeu.Joueurs(), P := J.GetFortCharacter[], P.IsActive[], Distance(P.GetGlobalViewTransform().Translation, Ici) < 6000.0) do 1
         D := LaRegion(Ici).Danger
-        Seul := if (Siege?) then 30 else if (Jeu.Nuit?) then Jeu.ZombiesNuit + (Jeu.NumeroJour - 1) * Jeu.ZombiesEnPlusParNuit else Jeu.ZombiesJour + Jeu.Quotient0(D, 12)
-        # Dans la base en plein jour, on est tranquille. Près d'un repaire vidé, un peu plus aussi.
+        Seul := if (Siege?) then 30 else if (Jeu.Nuit?) then Jeu.ZombiesNuit + (Jeu.NumeroJour - 1) * Jeu.ZombiesEnPlusParNuit else if (Jeu.NumeroJour = 1, D = 0) then 3 else Jeu.ZombiesJour + Jeu.Quotient0(D, 12)
+        # Le tout premier jour, la banlieue est calme : le temps d'apprendre. Dans la base en plein jour, on est tranquille. Près d'un repaire vidé, un peu plus aussi.
         Calme := if (not Jeu.Nuit?, Abs(Ici.Left) < 2700.0, Abs(Ici.Forward) < 2700.0) then 2 else if (not Jeu.Nuit?, Jeu.HordeVivante().Liberee[Ici]) then Jeu.Quotient0(Seul, 2) else if (Jeu.HordeVivante().Rouge?) then Seul + 8 else Seul
         Min(Jeu.ZombiesMaxi - 2, Calme + 3 * Max(0, Amis.Length - 1))
 

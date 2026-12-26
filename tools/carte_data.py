@@ -76,9 +76,9 @@ for k in R:
 pris = {p[1:4] for p in plans} | {tuple(c) for c in coffres} | {c[1:4] for c in caisses}; disques = []
 for k in R: disques += espacer([p for p in dedans[k] if tuple(p) not in pris], 2 if k in ("campagne", "foret") else 3, 4000)
 ZONES = sorted({p[0] for p in L}); assert len(ZONES) <= 10, ZONES
-P = 20; col = len(range(-430, 431, P)); lig = len(range(-480, 481, P)); G = [round(h(x, y) * 10) for x in range(-480, 481, P) for y in range(-430, 431, P)]
+P = 10; col = len(range(-430, 431, P)); lig = len(range(-480, 481, P)); G = [round(float(v) * 10) for v in ndimage.maximum_filter(H, size=7)[::P, ::P].flatten()]
 o = ["# Généré par tools/carte_data.py. Ne pas modifier à la main.", "", "using { /Verse.org/SpatialMath }", "", "endroit := struct<computes>:", "    Zone:string", "    X:float", "    Y:float", "    Z:float", "", "cache_de_plan := struct<computes>:", "    Id:string", "    X:float", "    Y:float", "    Z:float", "", "nid_de_boss := struct<computes>:", "    Id:string", "    X:float", "    Y:float", "    Z:float", "",
-     "# L'axe Y de l'éditeur est l'opposé de Left.", "PositionDe(E:endroit)<transacts>:vector3 = vector3{Left := -E.Y, Up := E.Z, Forward := E.X}", "", "# Hauteur du sol tous les 20 m, en décimètres.", f"PasHauteur:float = {P}.0", f"LignesHauteur:int = {lig}", f"ColonnesHauteur:int = {col}", "Hauteurs:[]int = array{" + ", ".join(map(str, G)) + "}", "", "# Les endroits où un objet peut apparaître, rangés par carrés de 40 m (clé : colonne * 100 + ligne).",
+     "# L'axe Y de l'éditeur est l'opposé de Left.", "PositionDe(E:endroit)<transacts>:vector3 = vector3{Left := -E.Y, Up := E.Z, Forward := E.X}", "", "# Hauteur du sol tous les 10 m (le point le plus haut à 3 m à la ronde, pour ne jamais tomber sous le relief), en décimètres.", f"PasHauteur:float = {P}.0", f"LignesHauteur:int = {lig}", f"ColonnesHauteur:int = {col}", "Hauteurs:[]int = array{" + ", ".join(map(str, G)) + "}", "", "# Les endroits où un objet peut apparaître, rangés par carrés de 40 m (clé : colonne * 100 + ligne).",
      "# Chacun tient dans un seul nombre : des milliers de petites fiches figent le jeu une minute au lancement.",
      "# De gauche à droite : X et Y en décimètres (+5000), Z en décimètres (+100), puis le numéro de la zone.",
      "ZonesDesLieux:[]string = array{" + ", ".join(f'"{z}"' for z in ZONES) + "}", "",
