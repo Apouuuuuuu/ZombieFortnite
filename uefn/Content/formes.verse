@@ -62,7 +62,7 @@ FormeDe:[string]forme = map:
     "barricade_en_bois" => forme{Rang := 45, Avant := -67.0, Gauche := 14.0, Haut := 8.0, Taille := 1.0, Quart := 0, Debut := 686, Nombre := 10}
     "cloche_d_alarme" => forme{Rang := 46, Avant := -0.0, Gauche := 0.0, Haut := 281.6, Taille := 2.2, Quart := 0, Debut := -1, Nombre := 0}
     "douve_de_pieux" => forme{Rang := 47, Avant := -234.0, Gauche := 0.0, Haut := 0.0, Taille := 0.878, Quart := 0, Debut := 696, Nombre := 10}
-    "forge" => forme{Rang := 48, Avant := -0.5, Gauche := -2.5, Haut := 1.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "forge" => forme{Rang := 117, Avant := -2.4, Gauche := 0.8, Haut := 3.2, Taille := 1.6, Quart := 0, Debut := -1, Nombre := 0}
     "canape" => forme{Rang := 49, Avant := 1.0, Gauche := 43.0, Haut := 1.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
     "etabli_renforce" => forme{Rang := 50, Avant := -0.0, Gauche := 35.0, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
     "table_de_soins" => forme{Rang := 51, Avant := -6.5, Gauche := 0.0, Haut := 1.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
@@ -131,7 +131,7 @@ FormeDe:[string]forme = map:
     "piscine" => forme{Rang := 114, Avant := -0.0, Gauche := 0.5, Haut := 1.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
     "monument" => forme{Rang := 115, Avant := -0.0, Gauche := 9.0, Haut := 11.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
     "barricade_en_pierre" => forme{Rang := 116, Avant := -0.0, Gauche := 0.0, Haut := 0.9, Taille := 0.892, Quart := 0, Debut := 736, Nombre := 10}
-    "chaudron_d_huile" => forme{Rang := 117, Avant := -2.4, Gauche := 0.8, Haut := 3.2, Taille := 1.6, Quart := 0, Debut := -1, Nombre := 0}
+    "chaudron_d_huile" => forme{Rang := 48, Avant := -0.5, Gauche := -2.5, Haut := 1.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
     "barricade_en_metal" => forme{Rang := 118, Avant := -130.5, Gauche := 0.0, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := 746, Nombre := 10}
     "barbeles_electriques" => forme{Rang := 119, Avant := 0.9, Gauche := 0.4, Haut := 8.9, Taille := 0.889, Quart := 0, Debut := -1, Nombre := 0}
     "lames_tournantes" => forme{Rang := 120, Avant := -2.8, Gauche := -240.1, Haut := 0.0, Taille := 0.938, Quart := 0, Debut := -1, Nombre := 0}
@@ -141,11 +141,11 @@ FormeDe:[string]forme = map:
     "mur_laser" => forme{Rang := 124, Avant := 0.0, Gauche := 0.0, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
     "barricade_irradiee" => forme{Rang := 125, Avant := -0.0, Gauche := 4.5, Haut := 10.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
     "fosse" => forme{Rang := 126, Avant := -0.0, Gauche := 230.4, Haut := 27.9, Taille := 0.9, Quart := 0, Debut := 766, Nombre := 10}
-    "mine" => forme{Rang := 127, Avant := 0.1, Gauche := 66.4, Haut := 8.1, Taille := 0.26, Quart := 0, Debut := 776, Nombre := 10}
+    "mine" => forme{Rang := 131, Avant := -0.0, Gauche := 0.0, Haut := 0.0, Taille := 1.354, Quart := 0, Debut := -1, Nombre := 0}
     "mine_electrique" => forme{Rang := 128, Avant := -0.0, Gauche := 0.0, Haut := 0.0, Taille := 0.45, Quart := 0, Debut := -1, Nombre := 0}
     "mine_a_acide" => forme{Rang := 129, Avant := -0.0, Gauche := 0.0, Haut := 0.0, Taille := 0.6, Quart := 0, Debut := -1, Nombre := 0}
     "plaque_electrique" => forme{Rang := 130, Avant := -0.0, Gauche := 0.0, Haut := 4.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
-    "mine_a_fragmentation" => forme{Rang := 131, Avant := -0.0, Gauche := 0.0, Haut := 0.0, Taille := 1.354, Quart := 0, Debut := -1, Nombre := 0}
+    "mine_a_fragmentation" => forme{Rang := 127, Avant := 0.1, Gauche := 66.4, Haut := 8.1, Taille := 0.26, Quart := 0, Debut := 776, Nombre := 10}
     "catapulte" => forme{Rang := 132, Avant := -0.0, Gauche := 85.6, Haut := 1.7, Taille := 0.848, Quart := 2, Debut := -1, Nombre := 0}
     "arbalete_fixe" => forme{Rang := 133, Avant := -2.0, Gauche := -2.0, Haut := 1.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
     "canon_de_rempart" => forme{Rang := 134, Avant := -0.0, Gauche := 2.5, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
@@ -159,7 +159,7 @@ FormeDe:[string]forme = map:
     "tourelle_givrante" => forme{Rang := 142, Avant := -0.0, Gauche := -1.0, Haut := 3.9, Taille := 0.98, Quart := 2, Debut := -1, Nombre := 0}
     "tourelle_mitrailleuse" => forme{Rang := 143, Avant := -0.0, Gauche := 19.5, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
     "tourelle_lourde" => forme{Rang := 144, Avant := -0.0, Gauche := 60.0, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "nid_de_drones" => forme{Rang := 145, Avant := -0.0, Gauche := 0.0, Haut := -1.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
+    "nid_de_drones" => forme{Rang := 153, Avant := -0.0, Gauche := 0.0, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
     "tourelle_tesla" => forme{Rang := 146, Avant := -0.0, Gauche := 33.5, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
     "tourelle_laser" => forme{Rang := 147, Avant := -0.0, Gauche := 30.0, Haut := 6.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
     "tourelle_a_plasma" => forme{Rang := 148, Avant := -0.0, Gauche := 0.0, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
@@ -167,7 +167,7 @@ FormeDe:[string]forme = map:
     "sirene_leurre" => forme{Rang := 150, Avant := -0.0, Gauche := 7.5, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
     "ventilateur" => forme{Rang := 151, Avant := -0.0, Gauche := 2.5, Haut := 1.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
     "robot_de_reparation" => forme{Rang := 152, Avant := -1.6, Gauche := 10.4, Haut := 0.0, Taille := 1.6, Quart := 0, Debut := -1, Nombre := 0}
-    "drone_de_surveillance" => forme{Rang := 153, Avant := -0.0, Gauche := 0.0, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "drone_de_surveillance" => forme{Rang := 145, Avant := -0.0, Gauche := 0.0, Haut := -1.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
     "champ_de_force" => forme{Rang := 154, Avant := -0.0, Gauche := 8.5, Haut := 2.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
     "canon_a_joueurs" => forme{Rang := 155, Avant := -0.0, Gauche := 0.7, Haut := 207.4, Taille := 0.36, Quart := 0, Debut := -1, Nombre := 0}
     "teleporteur" => forme{Rang := 156, Avant := 7.0, Gauche := 6.0, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
@@ -250,7 +250,7 @@ TailleDe:[string]tuple(float, float, float) = map:
     "barricade_en_bois" => (1.58, 0.4, 1.69)
     "cloche_d_alarme" => (0.57, 0.53, 3.21)
     "douve_de_pieux" => (4.8, 0.58, 1.21)
-    "forge" => (4.13, 4.35, 3.48)
+    "forge" => (1.14, 0.88, 1.34)
     "canape" => (2.58, 0.86, 1.22)
     "etabli_renforce" => (2.56, 0.7, 0.88)
     "table_de_soins" => (2.43, 1.3, 1.08)
@@ -319,7 +319,7 @@ TailleDe:[string]tuple(float, float, float) = map:
     "piscine" => (2.22, 2.21, 0.62)
     "monument" => (1.96, 1.9, 3.17)
     "barricade_en_pierre" => (4.8, 2.5, 0.87)
-    "chaudron_d_huile" => (1.14, 0.88, 1.34)
+    "chaudron_d_huile" => (4.13, 4.35, 3.48)
     "barricade_en_metal" => (2.75, 0.66, 1.45)
     "barbeles_electriques" => (4.8, 0.83, 4.05)
     "lames_tournantes" => (1.76, 4.8, 1.58)
@@ -329,11 +329,11 @@ TailleDe:[string]tuple(float, float, float) = map:
     "mur_laser" => (5.12, 0.4, 3.84)
     "barricade_irradiee" => (2.44, 0.43, 1.27)
     "fosse" => (4.61, 4.61, 0.43)
-    "mine" => (1.33, 1.33, 0.12)
+    "mine" => (0.35, 0.35, 1.3)
     "mine_electrique" => (1.27, 1.17, 0.75)
     "mine_a_acide" => (0.18, 0.18, 0.77)
     "plaque_electrique" => (1.1, 0.6, 0.09)
-    "mine_a_fragmentation" => (0.35, 0.35, 1.3)
+    "mine_a_fragmentation" => (1.33, 1.33, 0.12)
     "catapulte" => (1.46, 4.8, 3.04)
     "arbalete_fixe" => (2.28, 1.32, 1.85)
     "canon_de_rempart" => (2.1, 3.61, 1.45)
@@ -347,7 +347,7 @@ TailleDe:[string]tuple(float, float, float) = map:
     "tourelle_givrante" => (2.47, 4.8, 3.36)
     "tourelle_mitrailleuse" => (1.4, 1.41, 1.87)
     "tourelle_lourde" => (3.18, 2.96, 3.44)
-    "nid_de_drones" => (1.62, 3.3, 1.68)
+    "nid_de_drones" => (1.54, 1.1, 0.67)
     "tourelle_tesla" => (1.2, 0.67, 1.7)
     "tourelle_laser" => (1.4, 1.2, 1.93)
     "tourelle_a_plasma" => (2.5, 2.5, 5.42)
@@ -355,7 +355,7 @@ TailleDe:[string]tuple(float, float, float) = map:
     "sirene_leurre" => (0.38, 0.65, 3.3)
     "ventilateur" => (0.58, 0.59, 1.68)
     "robot_de_reparation" => (0.61, 0.5, 1.12)
-    "drone_de_surveillance" => (1.54, 1.1, 0.67)
+    "drone_de_surveillance" => (1.62, 3.3, 1.68)
     "champ_de_force" => (1.6, 1.45, 2.97)
     "canon_a_joueurs" => (3.83, 1.04, 2.44)
     "teleporteur" => (1.86, 0.7, 1.6)

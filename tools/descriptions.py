@@ -13,7 +13,6 @@ soufre|Poudre jaune des mines. Avec du charbon, il donne la poudre des munitions
 plastique|Bidons, jouets, boîtiers. On en trouve partout au début, puis la raffinerie en fabrique avec du pétrole.
 verre|Fragile mais utile : lampes, viseurs, panneaux solaires et serre.
 caoutchouc|Vient surtout des pneus. Il sert aux roues, aux bottes et aux joints.
-eau|Pour la cuisine, le ciment et la glacière.
 graine|À planter au potager. Elle sert aussi aux repas.
 légume|Se mange dans les repas et sert à l'antidote.
 conserve|Nourriture qui ne se fabrique pas : il faut fouiller les cuisines et les supermarchés.
@@ -105,11 +104,11 @@ Générateur à noyau|Utilise des noyaux de boss et n'a jamais besoin de carbura
 Potager|On y plante des graines et les légumes poussent tout seuls.
 Camp de bûcherons|Donne du bois en continu, sans courant et sans personne. Il s'arrête seulement quand le coffre est plein.
 Carrière de pierre|Donne de la pierre en continu, sans courant et sans personne.
-Collecteur d'eau|Récupère un peu d'eau en continu, et plus quand il pleut.
-Pompe à eau|Tire l'eau du sol, bien plus vite que le collecteur. Utile pour le ciment et les repas.
+Collecteur d'eau|Décoration : Un vieux puits en pierre pour décorer la cour. Elle ne sert à rien d'autre.
+Pompe à eau|Décoration : Une vieille pompe de ferme. Elle ne sert à rien d'autre.
 Mine de ferraille|Donne de la ferraille en continu. Finies les tournées de voitures pour faire des lingots.
 Serre|Presque quatre fois plus de légumes que le premier potager, par tous les temps.
-Tapis roulant|Relie les machines entre elles. Le pétrole va à la raffinerie, l'essence au générateur, et le reste dans les coffres.
+Tapis roulant|Chaque minute, il envoie tout seul dans le coffre ce que les machines ont produit. Un seul suffit.
 Mine de charbon|Donne du charbon pour l'acier et pour le générateur à charbon.
 Foreuse|Remplace la mine de ferraille. Elle creuse trois fois plus vite et trouve aussi du cuivre, mais il lui faut du courant.
 Pompe à pétrole|À poser sur un gisement repéré sur la carte. Elle demande beaucoup de courant, puis sort le pétrole brut toute seule.
@@ -117,14 +116,14 @@ Mine de soufre|Donne le soufre de la poudre, donc des munitions sans fin.
 Derrick|Remplace la pompe à pétrole et en sort trois fois plus. Nécessaire pour l'acier composite.
 Foreuse chauffante|Perce la glace de la Montagne pour ouvrir la grotte du boss. La horde attaque pendant qu'elle travaille.
 Extracteur profond|Sort tous les minerais à la fois. Une seule machine nourrit toute la base.
-Ferme automatique|Plante, arrose et récolte toute seule. L'équipe ne manque plus jamais de nourriture.
-Coffre en bois|Range 500 de chaque matériau, et tout le reste. Dans la base, on fabrique avec ce qu'il contient.
-Coffre en métal|Garde 1 200 de chaque matériau. Tous les coffres de la base partagent leur contenu.
-Armurerie|Range armes et munitions. Les tourelles proches s'y rechargent toutes seules.
-Réfrigérateur|La nourriture ne pourrit plus tant qu'il a du courant.
-Coffre en acier|Quatre fois plus de place que le coffre en bois.
-Citerne|Grande cuve pour le pétrole, l'essence et l'eau. Elle évite que les machines s'arrêtent quand tout est plein.
-Coffre blindé|Même si la base tombe, rien de ce qu'il contient n'est perdu.
+Ferme automatique|Une cuve où les légumes poussent tout seuls. Va les récupérer dedans.
+Coffre en bois|Le premier coffre : 12 cases. Chaque coffre posé ajoute ses cases.
+Coffre en métal|24 cases de plus.
+Armurerie|Ajoute 16 cases à ton coffre.
+Réfrigérateur|Ajoute 10 cases à ton coffre.
+Coffre en acier|40 cases de plus.
+Citerne|Ajoute 10 cases à ton coffre.
+Coffre blindé|60 cases de plus.
 Lit|On y revient après une mort. On peut aussi y dormir pour passer la fin de la nuit si aucune horde n'attaque.
 Cloche d'alarme|Sonne dès que des zombies approchent de la base, même quand on est loin.
 Radio|Prévient de la taille de la prochaine horde et signale les survivants à sauver.
@@ -158,10 +157,10 @@ Piège à ours|Bloque un zombie quelques secondes, le temps de le viser.
 Fosse|Un trou caché. Les zombies normaux y tombent, les grands passent au-dessus.
 Mine|Explose au premier passage. À placer loin des murs.
 Mine électrique|Paralyse tout le groupe en plus d'exploser.
-Mine à acide|Laisse une flaque qui ronge les armures des zombies protégés.
+Mine à acide|Décoration : Un petit réservoir en métal. Elle ne sert à rien d'autre.
 Plaque électrique|Paralyse tous ceux qui marchent dessus tant que la base a du courant.
-Mine gelante|Gèle un groupe entier pendant quelques secondes.
-Mine à fragmentation|Projette des éclats tout autour. Efficace contre une foule serrée.
+Mine gelante|Décoration : Une grosse bouteille de gaz. Elle ne sert à rien d'autre.
+Mine à fragmentation|Décoration : Une grille d'aération à poser au sol. Elle ne sert à rien d'autre.
 Porte en bois|Ferme la première base. Elle ne tient pas longtemps.
 Porte en pierre|Plus lourde, elle tient une bonne partie de la nuit.
 Porte en métal|Résiste à une horde entière si on la répare de temps en temps.
@@ -173,20 +172,20 @@ Arbalète fixe|Une grosse arbalète sur pied. Elle tire toute seule, sans couran
 Tourelle automatique niv. 2|La même tourelle qui voit plus loin et tire de vraies balles.
 Tourelle automatique niv. 3|La même tourelle qui tire beaucoup plus vite.
 Aimant géant|Arrache l'armure du boss du Port. Sans lui, il est presque impossible à blesser.
-Tourelle à pompe|Très gros dégâts à courte portée. À mettre près des portes.
-Tourelle à acide|Fait fondre les armures pour que les autres tourelles finissent le travail.
-Tourelle lance-missiles|Tire des missiles sur les groupes éloignés. À garder pour les grosses nuits.
-Tourelle lance-flammes|Brûle les groupes serrés devant la base.
-Tourelle givrante|Souffle du froid sur toute une zone. Les zombies avancent deux fois moins vite.
-Tourelle lourde|Gros calibre fait pour les géants.
+Tourelle à pompe|Décoration : Un socle militaire en acier. Elle ne sert à rien d'autre.
+Tourelle à acide|Décoration : Un chariot avec ses bonbonnes. Elle ne sert à rien d'autre.
+Tourelle lance-missiles|Décoration : Un mât radar comme sur les plateformes. Elle ne sert à rien d'autre.
+Tourelle lance-flammes|Décoration : Une pile de bonbonnes de gaz. Elle ne sert à rien d'autre.
+Tourelle givrante|Décoration : Une grande cuve de stockage. Elle ne sert à rien d'autre.
+Tourelle lourde|Décoration : Un radar de plateforme. Elle ne sert à rien d'autre.
 Canon à impulsion|Éteint d'un coup les drones et les tourelles ennemies de la Zone militaire.
-Tourelle laser|N'a besoin d'aucune munition, mais demande énormément de courant.
-Tour de guet|Permet de tirer de haut et de voir la horde arriver.
+Tourelle laser|Une parabole qui tire un rayon. Sans munitions, mais elle demande beaucoup de courant.
+Tour de guet|Une tour-réservoir : monte dessus pour voir loin et tirer de haut.
 Projecteur|Éclaire loin et ralentit les zombies qui craignent la lumière.
-Sirène leurre|Fait du bruit pour attirer la horde vers les pièges au lieu des murs.
+Sirène leurre|Décoration : Un haut-parleur de base militaire. Elle ne sert à rien d'autre.
 Ventilateur|Fait reculer les petits zombies, par exemple dans une fosse.
 Robot de réparation|Répare murs et tourelles pendant l'attaque, sans matériau.
-Drone de surveillance|Tourne au-dessus de la base et montre les zombies à travers les murs.
+Drone de surveillance|Décoration : Un conteneur militaire fermé. Elle ne sert à rien d'autre.
 Champ de force|Dôme qui bloque tout pendant 20 secondes, puis se recharge. Il demande un générateur à noyau.
 Batte|L'arme du premier jour. Lente, mais il suffit de quelques bouts de bois.
 Lance en pierre|Frappe de loin, pour ne pas se faire mordre.
@@ -405,11 +404,11 @@ Barre magnétique|Un simple barreau de métal, lancé à une vitesse folle.
 Douve de pieux|Un fossé autour de la base. Ceux qui tombent dedans ne ressortent pas vite.
 Chausse-trappes|Des pointes jetées par terre. Peu chères, on en met partout.
 Filet tombant|Tombe sur les zombies devant la porte et les bloque 5 secondes.
-Chaudron d'huile|On le renverse sur ceux qui tapent la porte, puis on y met le feu.
-Catapulte|On tire soi-même. Un rocher écrase tout un groupe au loin.
+Chaudron d'huile|Décoration : Un établi de forgeron en bois. Elle ne sert à rien d'autre.
+Catapulte|Décoration : Une petite grue de chantier. Elle ne sert à rien d'autre.
 Canon de rempart|Un joueur tire avec depuis le mur. Il ouvre un trou dans la horde.
-Tourelle tesla|Aucune munition. Chaque éclair saute sur cinq zombies.
-Gourde|Une gorgée rend 25 points de vie contre une eau, toutes les 8 secondes.
+Tourelle tesla|Un transformateur qui envoie des éclairs en chaîne sur les zombies proches. Sans munitions, avec du courant.
+Gourde|Une gorgée rend 25 points de vie, toutes les 30 secondes.
 Corde d'escalade|S'accroche à un rebord. On entre par l'étage sans réveiller le rez-de-chaussée.
 Boussole|Indique toujours la direction et la distance de la base.
 Cape de camouflage|Accroupi avec elle, on passe à trois mètres d'un zombie.
@@ -472,12 +471,12 @@ Lance-drones|Les drones cherchent chacun un zombie et explosent dessus.
 Grenade tesla|Pendant 6 secondes, des éclairs frappent tout ce qui entre dans la zone.
 Grenade toxique|Le nuage affaiblit même les géants pendant 15 secondes.
 Balise de frappe|On la lance, on court, et dix secondes plus tard il ne reste rien.
-Tourelle mitrailleuse|La tourelle la plus rapide. Il faut une armurerie pleine à côté.
-Nid de drones|Ils tournent autour des murs et reviennent se recharger tout seuls.
-Tourelle à plasma|Une boule de plasma toutes les deux secondes, sans munition.
+Tourelle mitrailleuse|Décoration : Une petite antenne parabolique. Elle ne sert à rien d'autre.
+Nid de drones|Un drone armé qui garde la base et tire sur les zombies.
+Tourelle à plasma|Une antenne qui tire du plasma : la plus forte des défenses.
 Mur laser|Des rayons entre deux poteaux. Les joueurs passent, pas les zombies.
 Barricade irradiée|Le mur le plus solide, qui se défend tout seul.
-Mine à plasma|Une seule suffit pour un géant.
+Mine à plasma|Décoration : Une lampe à ultraviolets. Elle ne sert à rien d'autre.
 Porte à énergie|Un champ bleu que seuls les joueurs traversent.
 Scanner|Une impulsion montre coffres, plans et zombies du bâtiment.
 Planeur à réaction|Un planeur avec un petit moteur, pour traverser une région.
@@ -488,9 +487,9 @@ Banquet du survivant|Le meilleur repas du jeu, à garder pour un boss.
 Moto blindée|Des plaques protègent les jambes, et l'avant écarte les zombies.
 Char d'assaut|Lent et énorme. Un joueur conduit, un autre tire au canon.
 Bouclier de véhicule|Le même bouclier que le joueur, mais autour de la voiture.
-Centre de commande|Montre le courant, les coffres et les murs abîmés, et permet de viser avec les tourelles.
+Centre de commande|Montre l'état de toute la base : courant, machines, défenses.
 Duplicateur|Il copie la matière : un lingot irradié par minute, sans rien y mettre.
 Écran géant|Montre qui a tué le plus de zombies et combien de nuits on a tenu.
 Piscine|Dix minutes dedans donnent un bonus d'endurance pour la nuit.
-Coffre quantique|Ce qu'on met dans l'un se retrouve dans les autres.
+Coffre quantique|Le plus grand : 96 cases de plus.
 """

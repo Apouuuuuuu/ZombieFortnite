@@ -100,10 +100,12 @@ zombie_comportement := class(npc_behavior):
                 else if (Cible := PlusProche[Corps]):
                     if (Fuyard?):
                         Fuir(Position(Cible(1)), 3.0)
-                    Fache := if (FacheJusqua > GetSimulationElapsedTime()) then true else false
+                    # Il a vu quelqu'un : il ne lâche plus pendant 25 secondes, même si on sort de sa vue.
+                    Facher(25.0)
+                    Fache := true
                     # Les agressifs courent plus vite et crient pour appeler les autres.
                     if (RalentiJusqua < GetSimulationElapsedTime()):
-                        set Actions.MovementSpeedMultiplier = Min(2.0, Vitesse * (0.85 + 0.22 * Min(2.6, Rage)) * (if (Fache?) then 1.15 else 1.0))
+                        set Actions.MovementSpeedMultiplier = Min(2.0, Vitesse * (0.95 + 0.22 * Min(2.6, Rage)) * (if (Fache?) then 1.1 else 1.0))
                     if (Rage >= 1.4, GetSimulationElapsedTime() - DernierCri > 25.0, J := Jeu?):
                         set DernierCri = GetSimulationElapsedTime()
                         J.Univers().Appeler(Position(Corps), 1500.0 + 600.0 * Rage, 10.0)
@@ -244,7 +246,7 @@ zombie_comportement := class(npc_behavior):
     PlusProche(Corps:fort_character)<transacts><decides>:tuple(agent, fort_character) =
         Espace := Corps.GetPlayspaceDuZombie[]
         var Meilleur:?tuple(agent, fort_character) = false
-        var Mini:float = if (AveugleJusqua > GetSimulationElapsedTime()) then 150.0 else if (FacheJusqua > GetSimulationElapsedTime()) then Max(Vue, 7000.0) else Vue
+        var Mini:float = if (AveugleJusqua > GetSimulationElapsedTime()) then 150.0 else if (FacheJusqua > GetSimulationElapsedTime()) then Max(Vue, 9000.0) else Vue
         for (Joueur : Espace.GetPlayers(), Perso := Joueur.GetFortCharacter[], Perso.IsActive[]):
             Ecart := Distance(Position(Corps), Position(Perso))
             if (Ecart < Mini, not Tranquille[Perso, Ecart]):

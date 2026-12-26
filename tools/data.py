@@ -16,7 +16,6 @@ RAW = """
 20|plastique|plastiques|Magasins, bureaux, puis raffinerie
 12|verre|verres|Fenêtres, bouteilles
 11|caoutchouc|caoutchoucs|Pneus, garages
-1|eau|eaux|Rivières, puits, collecteur d'eau
 1|graine|graines|Jardins, fermes
 1|légume|légumes|Potager, jardins
 14|conserve|conserves|Cuisines, supermarchés
@@ -46,7 +45,7 @@ COMP = """
 11|planche|planches|1|Établi|10 bois, 5 fibres, 1 clou|
 12|roue|roues|1|Établi|3 caoutchoucs, 1 lingot de fer|Se récupère aussi sur les épaves
 15|engrenage|engrenages|2|Forge|2 lingots de fer|
-16|ciment|ciments|10|Établi renforcé|20 pierres, 2 eaux, 1 charbon|
+16|ciment|ciments|10|Établi renforcé|20 pierres, 1 charbon|
 20|canon|canons|1|Établi|2 tuyaux, 4 lingots de fer, 1 ressort|
 20|poudre|poudres|1|Établi renforcé|2 charbons, 1 soufre|
 22|mécanisme d'arme|mécanismes d'arme|1|Atelier d'armes|5 lingots de fer, 2 ressorts, 2 engrenages|
@@ -115,11 +114,11 @@ Fabrication|65|5|Établi de pointe|Chaîne d'assemblage II|50 lingots militaires
 Production|5|2|Potager|À la main|10 bois, 10 pierres, 3 graines|Fait pousser des légumes
 Production|7|2|Camp de bûcherons|Établi|50 bois, 20 pierres, 5 cordes|Donne du bois tout seul
 Production|7|2|Carrière de pierre|Établi|50 pierres, 20 bois, 5 cordes|Donne de la pierre toute seule
-Production|8|2|Collecteur d'eau|Établi|20 bois, 4 cuirs, 3 cordes|Donne un peu d'eau en continu
+Décoration|8|1|Collecteur d'eau|Établi|10 bois, 5 pierres|Décoration : ne sert à rien, juste pour faire joli
 Production|25|3|Mine de ferraille|Établi renforcé|50 pierres, 25 lingots de fer, 4 engrenages|Donne de la ferraille toute seule
-Production|30|2|Pompe à eau|Établi renforcé|40 lingots de fer, 8 tuyaux, 1 moteur simple|Beaucoup d'eau
+Décoration|30|1|Pompe à eau|Établi renforcé|8 lingots de fer|Décoration : ne sert à rien, juste pour faire joli
 Production|37|2|Serre|Établi renforcé|30 bois, 20 verres, 6 graines|Légumes par tous les temps
-Production|37|2|Tapis roulant|Chaîne d'assemblage|10 lingots de fer, 4 caoutchoucs, 2 engrenages|Relie les machines
+Production|37|2|Tapis roulant|Chaîne d'assemblage|10 lingots de fer, 4 caoutchoucs, 2 engrenages|Envoie tout seul la production des machines dans le coffre
 Production|41|4|Mine de charbon|Chaîne d'assemblage|70 pierres, 50 charbons, 20 lingots d'acier|Donne du charbon tout seul
 Production|48|4|Pompe à pétrole|Chaîne d'assemblage|60 lingots d'acier, 10 circuits avancés, 2 moteurs électriques|Sort le pétrole du sol
 Production|51|4|Foreuse|Chaîne d'assemblage|50 lingots d'acier, 100 pierres, 2 moteurs simples|Trois fois plus de ferraille et de cuivre
@@ -127,15 +126,15 @@ Production|54|4|Mine de soufre|Chaîne d'assemblage II|70 pierres, 50 soufres, 3
 Production|57|4|Derrick|Chaîne d'assemblage II|100 lingots magnétiques, 20 circuits avancés, 10 batteries haute capacité|Trois fois plus de pétrole
 Production|68|5|Extracteur profond|Établi de pointe|60 lingots militaires, 4 moteurs électriques, 2 noyaux thermiques|Tous les minerais, très vite
 Production|78|7|Duplicateur|Établi de pointe|60 lingots irradiés, 8 puces IA, 4 noyaux thermiques|Copie un matériau
-Production|79|4|Ferme automatique|Établi de pointe|40 lingots irradiés, 20 graines, 4 puces IA|Nourriture sans rien faire
-Stockage|3|1|Coffre en bois|À la main|15 bois, 5 pierres|Premier rangement
-Stockage|14|2|Coffre en métal|Établi renforcé|10 bois, 5 lingots de fer|Deux fois plus de place
-Stockage|31|2|Armurerie|Atelier d'armes|20 lingots de fer, 5 planches, 10 clous|Recharge les tourelles proches
-Stockage|43|2|Réfrigérateur|Chaîne d'assemblage|50 lingots d'acier, 20 polymères, 5 circuits avancés|Les repas ne pourrissent plus
-Stockage|49|2|Citerne|Chaîne d'assemblage|30 lingots d'acier, 6 tuyaux, 4 caoutchoucs|Garde pétrole, essence et eau
-Stockage|51|3|Coffre en acier|Chaîne d'assemblage|10 lingots d'acier, 10 clous, 10 bois|Quatre fois plus de place
-Stockage|64|4|Coffre blindé|Four géant|20 lingots militaires, 20 fibres de carbone, 2 ordinateurs|Rien n'est perdu si la base tombe
-Stockage|75|5|Coffre quantique|Établi de pointe|40 lingots irradiés, 4 puces IA|Le même contenu dans toutes les bases
+Production|79|4|Ferme automatique|Établi de pointe|40 lingots irradiés, 20 graines, 4 puces IA|Des légumes sans rien faire
+Stockage|3|1|Coffre en bois|À la main|15 bois, 5 pierres|Premier rangement : 12 cases
+Stockage|14|2|Coffre en métal|Établi renforcé|10 bois, 5 lingots de fer|24 cases
+Stockage|31|2|Armurerie|Atelier d'armes|20 lingots de fer, 5 planches, 10 clous|16 cases de coffre en plus
+Stockage|43|2|Réfrigérateur|Chaîne d'assemblage|50 lingots d'acier, 20 polymères, 5 circuits avancés|10 cases de coffre en plus
+Stockage|49|2|Citerne|Chaîne d'assemblage|30 lingots d'acier, 6 tuyaux, 4 caoutchoucs|10 cases de coffre en plus
+Stockage|51|3|Coffre en acier|Chaîne d'assemblage|10 lingots d'acier, 10 clous, 10 bois|40 cases
+Stockage|64|4|Coffre blindé|Four géant|20 lingots militaires, 20 fibres de carbone, 2 ordinateurs|60 cases
+Stockage|75|5|Coffre quantique|Établi de pointe|40 lingots irradiés, 4 puces IA|96 cases
 Vie|4|1|Lit|À la main|20 bois, 5 fibres, 2 tissus|Point de retour après une mort
 Vie|9|1|Cloche d'alarme|Établi|10 bois, 5 pierres, 2 cordes|Sonne quand des zombies approchent
 Vie|21|1|Table de cartes|Établi renforcé|10 planches, 5 clous, 3 tissus|Montre lieux et gisements
@@ -154,7 +153,7 @@ Décoration|27|1|Pots de peinture|Établi renforcé|2 plastiques, 1 huile|Couleu
 Décoration|29|1|Lampe|Établi renforcé|10 lingots de fer, 3 clous, 2 verres|Éclaire la base
 Décoration|57|1|Enseigne lumineuse|Chaîne d'assemblage II|20 lingots d'acier, 5 verres, 2 circuits avancés|Texte ou symbole visible de loin
 Décoration|65|2|Écran géant|Chaîne d'assemblage II|20 aciers composites, 10 verres, 1 ordinateur|Affiche les scores de l'équipe
-Décoration|69|2|Piscine|Établi de pointe|50 ciments, 30 eaux, 10 verres|Repose toute l'équipe
+Décoration|69|2|Piscine|Établi de pointe|50 ciments, 10 verres|Repose toute l'équipe
 Décoration|80|5|Monument|Établi de pointe|100 ciments, 50 lingots irradiés, 1 noyau de boss|Récompense du dernier niveau
 """
 
@@ -164,7 +163,7 @@ Mur|9|1|Barricade en bois|Établi|10 bois|Premier mur contre les hordes
 Mur|12|1|Barbelés|Établi|3 lingots de fer, 2 bois|Ralentissent
 Mur|16|2|Filet tombant|Établi renforcé|10 cordes, 10 bois, 5 clous|Bloque un petit groupe
 Mur|19|2|Barricade en pierre|Établi renforcé|10 pierres, 1 ciment|Bien plus solide que le bois
-Mur|21|2|Chaudron d'huile|Établi renforcé|15 lingots de fer, 5 huiles, 10 bois|Se verse du haut du mur
+Décoration|21|1|Chaudron d'huile|Établi renforcé|10 bois, 5 pierres|Décoration : ne sert à rien, juste pour faire joli
 Mur|34|2|Barricade en métal|Établi renforcé|10 lingots de fer, 1 ciment|Résiste aux démolisseurs
 Mur|36|2|Barbelés électriques|Établi renforcé|10 lingots de fer, 3 nerfs électriques|Blessent et ralentissent
 Mur|44|3|Lames tournantes|Chaîne d'assemblage|20 lingots d'acier, 4 engrenages, 1 moteur simple|Coupent tout ce qui approche
@@ -180,11 +179,11 @@ Au sol|15|1|Chausse-trappes|Établi renforcé|5 lingots de fer|Ralentissent et b
 Au sol|20|2|Fosse|Établi renforcé|20 bois, 5 cordes|Fait tomber les zombies normaux
 Au sol|34|2|Mine|Atelier d'armes|5 lingots de fer, 1 explosif|Explose une fois
 Au sol|41|2|Mine électrique|Chaîne d'armement|5 lingots de fer, 2 nerfs électriques, 1 explosif|Paralyse un groupe
-Au sol|48|2|Mine à acide|Chaîne d'armement|5 lingots de fer, 3 acides, 1 explosif|Fait fondre les armures
+Décoration|48|1|Mine à acide|Chaîne d'armement|8 lingots d'acier|Décoration : ne sert à rien, juste pour faire joli
 Au sol|49|3|Plaque électrique|Chaîne d'assemblage|20 lingots d'acier, 5 nerfs électriques, 2 circuits avancés|Paralyse sans s'user
-Au sol|56|2|Mine gelante|Chaîne d'armement II|5 lingots d'acier, 3 givres vifs, 1 explosif|Gèle un groupe
-Au sol|67|3|Mine à fragmentation|Chaîne d'armement II|5 lingots militaires, 20 clous, 2 explosifs|Touche une grande zone
-Au sol|76|4|Mine à plasma|Établi de pointe|5 lingots irradiés, 1 noyau thermique|Creuse un trou dans la horde
+Décoration|56|1|Mine gelante|Chaîne d'armement II|8 lingots d'acier|Décoration : ne sert à rien, juste pour faire joli
+Décoration|67|1|Mine à fragmentation|Chaîne d'armement II|8 lingots militaires|Décoration : ne sert à rien, juste pour faire joli
+Décoration|76|1|Mine à plasma|Établi de pointe|8 lingots irradiés|Décoration : ne sert à rien, juste pour faire joli
 Porte|1|1|Porte en bois|À la main|10 bois|Résistance faible
 Mur|2|1|Toit en bois|À la main|5 bois|Un toit pointu pour la base
 Porte|21|2|Porte en pierre|Établi renforcé|10 pierres, 1 ciment|Résistance moyenne
@@ -193,29 +192,29 @@ Porte|42|3|Herse|Chaîne d'assemblage|15 lingots d'acier, 2 engrenages, 2 cordes
 Porte|57|4|Sas blindé|Chaîne d'assemblage II|30 lingots magnétiques, 1 moteur électrique, 2 circuits avancés|Ouverture automatique
 Porte|72|5|Portail militaire|Établi de pointe|30 lingots militaires, 2 moteurs électriques|Laisse passer un camion
 Porte|76|5|Porte à énergie|Établi de pointe|30 lingots irradiés, 1 lentille, 1 puce IA|S'ouvre seulement pour l'équipe
-Tourelle|19|3|Catapulte|Établi renforcé|80 bois, 10 lingots de fer, 10 cordes|Lance des rochers
+Décoration|19|1|Catapulte|Établi renforcé|10 bois, 5 pierres|Décoration : ne sert à rien, juste pour faire joli
 Tourelle|20|2|Arbalète fixe|Établi renforcé|10 lingots de fer, 3 planches, 15 pierres, 5 clous|Tire toute seule, sans courant
 Tourelle|28|3|Canon de rempart|Atelier d'armes|2 canons, 40 lingots de fer, 10 planches|Le premier gros canon
 Tourelle|32|4|Tourelle automatique niv. 1|Établi renforcé|1 carte mère, 1 canon, 20 lingots de fer|Tire toute seule
 Tourelle|39|3|Tourelle automatique niv. 2|Chaîne d'assemblage|2 cartes mères, 20 lingots de fer|Amélioration : portée
 Tourelle|50|4|Tourelle automatique niv. 3|Chaîne d'assemblage|2 cartes mères, 30 lingots d'acier|Amélioration : cadence (5 cartes mères au total)
-Tourelle|52|4|Tourelle à pompe|Chaîne d'armement|1 canon, 30 lingots d'acier, 3 circuits avancés|Très forte de près
-Tourelle|53|4|Tourelle à acide|Chaîne d'armement|30 lingots d'acier, 10 acides, 5 solvants, 3 circuits avancés|Fait fondre les armures
-Tourelle|60|4|Tourelle lance-flammes|Chaîne d'armement II|40 lingots magnétiques, 10 aciers composites, 5 carburants lourds|Brûle les groupes
-Tourelle|61|4|Tourelle lance-missiles|Chaîne d'armement II|100 lingots d'acier, 20 circuits avancés, 50 ciments, 20 clous|Explosions sur les hordes
-Tourelle|61|5|Tourelle givrante|Chaîne d'armement II|40 lingots magnétiques, 20 givres vifs, 1 ordinateur|Ralentit tout un groupe
-Tourelle|64|5|Tourelle mitrailleuse|Chaîne d'armement II|1 canon lourd, 40 lingots militaires, 2 moteurs électriques|Vide un chargeur par seconde
-Tourelle|66|5|Tourelle lourde|Chaîne d'armement II|1 canon lourd, 40 lingots militaires, 2 ordinateurs|Contre les géants
-Tourelle|72|6|Nid de drones|Établi de pointe|50 lingots militaires, 4 moteurs électriques, 6 ordinateurs|Trois drones gardent la base
-Tourelle|73|6|Tourelle tesla|Établi de pointe|50 lingots militaires, 15 batteries haute capacité, 2 ordinateurs|Éclairs en chaîne
-Tourelle|77|7|Tourelle laser|Établi de pointe|50 lingots irradiés, 4 lentilles, 4 puces IA|Sans munitions, gros besoin de courant
-Tourelle|80|7|Tourelle à plasma|Établi de pointe|70 lingots irradiés, 5 noyaux thermiques, 5 puces IA|La plus forte des tourelles
-Soutien|13|2|Tour de guet|Établi renforcé|60 bois, 20 clous, 3 cordes|Position de tir en hauteur
+Décoration|52|1|Tourelle à pompe|Chaîne d'armement|8 lingots d'acier|Décoration : ne sert à rien, juste pour faire joli
+Décoration|53|1|Tourelle à acide|Chaîne d'armement|8 lingots d'acier|Décoration : ne sert à rien, juste pour faire joli
+Décoration|60|1|Tourelle lance-flammes|Chaîne d'armement II|8 lingots magnétiques|Décoration : ne sert à rien, juste pour faire joli
+Décoration|61|1|Tourelle lance-missiles|Chaîne d'armement II|8 lingots magnétiques|Décoration : ne sert à rien, juste pour faire joli
+Décoration|61|1|Tourelle givrante|Chaîne d'armement II|8 lingots magnétiques|Décoration : ne sert à rien, juste pour faire joli
+Décoration|64|1|Tourelle mitrailleuse|Chaîne d'armement II|8 lingots magnétiques|Décoration : ne sert à rien, juste pour faire joli
+Décoration|66|1|Tourelle lourde|Chaîne d'armement II|8 lingots magnétiques|Décoration : ne sert à rien, juste pour faire joli
+Tourelle|72|6|Nid de drones|Établi de pointe|50 lingots militaires, 4 moteurs électriques, 6 ordinateurs|Un drone armé garde la base
+Tourelle|73|6|Tourelle tesla|Établi de pointe|50 lingots militaires, 15 batteries haute capacité, 2 ordinateurs|Éclairs en chaîne sur les zombies proches
+Tourelle|77|7|Tourelle laser|Établi de pointe|50 lingots irradiés, 4 lentilles, 4 puces IA|Rayon sans munitions, gros besoin de courant
+Tourelle|80|7|Tourelle à plasma|Établi de pointe|70 lingots irradiés, 5 noyaux thermiques, 5 puces IA|La plus forte des défenses
+Soutien|13|2|Tour de guet|Établi renforcé|60 bois, 20 clous, 3 cordes|On monte dessus pour tirer de haut
 Soutien|37|2|Projecteur|Établi renforcé|20 lingots de fer, 3 verres, 4 fils de cuivre|Éclaire et ralentit certains zombies
-Soutien|37|2|Sirène leurre|Chaîne d'assemblage|20 lingots de fer, 1 carte mère, 4 fils de cuivre|Attire la horde où on veut
+Décoration|37|1|Sirène leurre|Chaîne d'assemblage|8 lingots d'acier|Décoration : ne sert à rien, juste pour faire joli
 Soutien|45|2|Ventilateur|Chaîne d'assemblage|20 lingots d'acier, 1 moteur simple|Repousse les zombies légers
 Soutien|62|5|Robot de réparation|Chaîne d'assemblage II|30 aciers composites, 2 moteurs électriques, 2 ordinateurs|Répare pendant les sièges
-Soutien|68|5|Drone de surveillance|Établi de pointe|30 lingots militaires, 1 moteur électrique, 2 ordinateurs|Voit la horde avant tout le monde
+Décoration|68|1|Drone de surveillance|Établi de pointe|8 lingots militaires|Décoration : ne sert à rien, juste pour faire joli
 Soutien|78|8|Champ de force|Établi de pointe|80 lingots irradiés, 6 lentilles, 6 puces IA|Bouclier autour de la base
 """
 
@@ -315,7 +314,7 @@ Lourde|80|8|Canon à gravité|Établi de pointe|100 lingots irradiés, 10 noyaux
 À lancer|11|2|Bombe buisson|Établi|10 fibres, 3 charbons|Des ronces qui retiennent les zombies
 À lancer|12|2|Bombe boogie|Établi|3 cuirs, 3 charbons, 2 acides|Les zombies dansent au lieu de mordre
 À lancer|39|2|Explosif à distance|Atelier d'armes|3 lingots d'acier, 3 poudres|Souffle un groupe entier
-À lancer|40|2|Grenade blizzard|Atelier d'armes|4 poudres, 2 lingots d'acier, 5 eaux|Ralentit et gèle une large zone
+À lancer|40|2|Grenade blizzard|Atelier d'armes|4 poudres, 2 lingots d'acier|Ralentit et gèle une large zone
 À lancer|5|1|Hachette de lancer|Établi|6 pierres, 3 bois|Se récupère après le lancer
 À lancer|6|1|Javelot|Établi|6 bois, 3 fibres, 2 os|Gros dégâts de loin
 À lancer|7|1|Bolas|Établi|4 pierres, 2 fibres, 1 corde|Aveugle et immobilise un zombie
@@ -359,21 +358,20 @@ AMMO = """
 24|Mitraille|10|Atelier d'armes|3 ferrailles, 1 poudre|Tromblon, canon de rempart
 30|Balle légère|20|Atelier d'armes|1 lingot de fer, 1 cuivre, 1 poudre|Pistolet, revolver, mitraillette, tourelle automatique, double pistolets
 32|Bille de ferraille|20|Établi|2 ferrailles|Tourelle automatique
-32|Cartouche|10|Atelier d'armes|1 lingot de fer, 2 poudres, 1 plastique|Fusil à pompe bricolé, fusil à double canon, fusil à pompe, tourelle à pompe
+32|Cartouche|10|Atelier d'armes|1 lingot de fer, 2 poudres, 1 plastique|Fusil à pompe bricolé, fusil à double canon, fusil à pompe
 38|Flèche explosive|5|Atelier d'armes|2 bois, 1 lingot de fer, 1 poudre|Arc, arc triple, arc long, arbalète, arbalète fixe, arbalète à répétition, arc à poulies
 42|Balle de fusil|20|Chaîne d'armement|1 lingot d'acier, 2 poudres|Fusil de précision, carabine
 43|Harpon|5|Chaîne d'armement|2 lingots d'acier, 1 corde|Lance-harpon
 45|Lame de scie|5|Chaîne d'armement|2 lingots d'acier|Lance-lames
 47|Flèche renforcée|10|Chaîne d'armement|1 lingot d'acier, 1 fibre de carbone|Arc à poulies
 52|Balle d'assaut|20|Chaîne d'armement|1 lingot d'acier, 1 cuivre, 3 poudres|Fusil d'assaut, fusil-mitrailleur
-53|Réservoir d'acide|1|Chaîne d'armement|5 acides, 1 plastique|Tourelle à acide
-59|Réservoir de flammes|10|Chaîne d'armement II|2 pétroles bruts, 1 lingot d'acier|Lance-flammes, tourelle lance-flammes
+59|Réservoir de flammes|10|Chaîne d'armement II|2 pétroles bruts, 1 lingot d'acier|Lance-flammes
 60|Cartouche laser|20|Chaîne d'armement II|2 lingots magnétiques, 1 batterie haute capacité|Fusil laser, pistolet laser, mitraillette laser, fusil à impulsion, mitrailleuse laser
-61|Missile|10|Chaîne d'armement II|3 lingots magnétiques, 1 pétrole brut, 1 circuit avancé|Tourelle lance-missiles
+61|Missile|10|Chaîne d'armement II|3 lingots magnétiques, 1 pétrole brut, 1 circuit avancé|Lance-drones
 61|Obus de lance-grenades|10|Chaîne d'armement II|2 lingots magnétiques, 3 poudres|Lance-grenades
 61|Flèche de pointe|10|Chaîne d'armement II|5 fibres de carbone, 2 aciers composites|Arc de pointe
 62|Cartouche de givre|10|Chaîne d'armement II|2 givres vifs, 1 acier composite|Fusil cryogénique
-63|Balle lourde|50|Chaîne d'armement II|1 lingot magnétique, 3 poudres|Mitrailleuse rotative, tourelle lourde, fusil anti-blindage
+63|Balle lourde|50|Chaîne d'armement II|1 lingot magnétique, 3 poudres|Mitrailleuse rotative, fusil anti-blindage
 65|Barre magnétique|5|Établi de pointe|3 lingots magnétiques, 1 batterie haute capacité|Canon électromagnétique, arbalète magnétique
 68|Cartouche à énergie|10|Établi de pointe|2 lingots militaires, 1 batterie haute capacité|Fusil à pompe à énergie
 69|Roquette|10|Établi de pointe|3 lingots militaires, 1 noyau thermique|Lance-roquettes, lance-roquettes de toit
@@ -403,7 +401,7 @@ Récolte|52|2|Marteau-piqueur|Chaîne d'assemblage II|30 lingots magnétiques, 1
 Récolte|62|4|Découpeuse à plasma|Chaîne d'assemblage II|50 lingots magnétiques, 50 aciers composites, 20 batteries haute capacité, 4 ordinateurs|Coupe tout, bois et pierre
 Récolte|74|5|Extracteur portatif|Établi de pointe|40 lingots irradiés, 2 puces IA|Récolte dix fois plus
 Exploration|2|1|Torche|À la main|2 bois, 2 pierres|Éclaire peu de temps
-Exploration|4|1|Gourde|À la main|3 cuirs, 1 fibre|Boire loin des rivières
+Exploration|4|1|Gourde|À la main|3 cuirs, 1 fibre|Une gorgée rend un peu de vie
 Exploration|6|1|Corde d'escalade|Établi|4 cordes, 4 bois|Monte aux fenêtres
 Exploration|7|2|Parachute|Établi|10 bois, 4 tissus|Freine les chutes
 Exploration|15|1|Boussole|Établi renforcé|2 lingots de fer, 1 verre|Montre la base et les amis
@@ -438,25 +436,25 @@ Bouclier|75|6|Bouclier ultime|Établi de pointe|30 lingots irradiés, 5 puces IA
 CONS = """
 Soin|4|1|Bandage|À la main|2 tissus, 2 fibres|Petit soin
 Soin|13|1|Antidote|Table de soins|2 légumes, 1 acide|Annule l'infection
-Soin|17|1|Petite potion de bouclier|Table de soins|3 légumes, 2 eaux|Rend 25 points de bouclier
+Soin|17|1|Petite potion de bouclier|Table de soins|3 légumes|Rend 25 points de bouclier
 Soin|22|2|Trousse de soin|Table de soins|5 tissus, 2 légumes, 2 huiles|Gros soin
 Soin|36|2|Potion de bouclier|Table de soins|5 légumes, 2 huiles, 1 verre|Rend 50 points de bouclier
 Soin|52|2|Stimulant|Table de soins électrique|2 viandes, 2 légumes, 1 nerf électrique|Vitesse et force pendant 1 minute
 Soin|54|3|Seringue de combat|Table de soins électrique|3 spores lumineuses, 1 solvant, 1 plastique|Soigne d'un coup, même en courant
-Soin|61|3|Grande potion de bouclier|Table de soins électrique|6 eaux, 2 spores lumineuses, 1 solvant|Remplit tout le bouclier
+Soin|61|3|Grande potion de bouclier|Table de soins électrique|2 spores lumineuses, 1 solvant|Remplit tout le bouclier
 Soin|69|4|Défibrillateur|Table de soins électrique|10 lingots militaires, 2 batteries haute capacité, 1 ordinateur|Relève un coéquipier sans revenir à la base
 Soin|74|3|Pilule antitoxique|Table de soins électrique|6 fibres, 2 cristaux toxiques, 1 filtre|Respirer sans masque un moment
 Repas|3|1|Légumes grillés|Feu de camp|2 légumes|Rend un peu de vie
 Repas|3|1|Viande grillée|Feu de camp|1 viande|Rend de la vie et de l'endurance
-Repas|6|1|Soupe|Feu de camp|3 légumes, 1 eau|Bonus de vie
-Repas|20|1|Ragoût|Marmite|3 viandes, 1 légume, 1 eau|Bonus de vie et d'endurance
-Repas|23|1|Pain|Marmite|4 graines, 1 eau|Se garde longtemps
-Repas|24|1|Barre énergétique|Marmite|4 graines, 1 eau|Bonus de vitesse
+Repas|6|1|Soupe|Feu de camp|3 légumes|Bonus de vie
+Repas|20|1|Ragoût|Marmite|3 viandes, 1 légume|Bonus de vie et d'endurance
+Repas|23|1|Pain|Marmite|4 graines|Se garde longtemps
+Repas|24|1|Barre énergétique|Marmite|4 graines|Bonus de vitesse
 Repas|46|2|Festin|Cuisinière électrique|8 graines, 5 légumes, 4 viandes|Bonus pour toute l'équipe
 Repas|53|2|Pizza|Cuisinière électrique|4 graines, 3 légumes, 2 viandes|Dégâts augmentés pendant 10 minutes
-Repas|56|2|Chocolat chaud|Cuisinière électrique|3 viandes, 2 eaux, 1 charbon|Tient chaud en Montagne
-Repas|64|2|Ration militaire|Cuisinière électrique|6 graines, 3 spores lumineuses, 2 eaux|Tous les bonus, mais seulement pour soi
-Repas|79|3|Banquet du survivant|Cuisinière électrique|8 eaux, 6 spores lumineuses, 3 solvants, 2 verres|Vie et bouclier doublés pour une nuit
+Repas|56|2|Chocolat chaud|Cuisinière électrique|3 viandes, 1 charbon|Tient chaud en Montagne
+Repas|64|2|Ration militaire|Cuisinière électrique|6 graines, 3 spores lumineuses|Tous les bonus, mais seulement pour soi
+Repas|79|3|Banquet du survivant|Cuisinière électrique|6 spores lumineuses, 3 solvants, 2 verres|Vie et bouclier doublés pour une nuit
 """
 
 VEH = """
@@ -577,8 +575,6 @@ Serre|-3|Donne 15 légumes toutes les 5 minutes
 Ferme automatique|-20|Donne 40 légumes et 10 graines toutes les 5 minutes
 Camp de bûcherons|0|Donne 5 bois par minute
 Carrière de pierre|0|Donne 5 pierres par minute
-Collecteur d'eau|0|Donne 1 eau par minute, 3 quand il pleut
-Pompe à eau|-3|Donne 6 eaux par minute
 Mine de ferraille|0|Donne 3 ferrailles par minute
 Mine de charbon|0|Donne 5 charbons par minute
 Mine de soufre|0|Donne 4 soufres par minute
@@ -599,7 +595,7 @@ Table de soins électrique|-10|Fabrique les soins en boucle
 Four électrique|-30|Fond 12 lingots par minute avec ce qu'il y a dans les coffres
 Four géant|-80|Fond 30 lingots par minute
 Établi de pointe|-40|Fabrique 4 fois plus vite que l'établi
-Tapis roulant|-1|Transporte les objets d'une machine à l'autre
+Tapis roulant|-1|Envoie la production des machines au coffre
 Réfrigérateur|-5|
 Lampe|-1|
 Enseigne lumineuse|-2|
@@ -617,22 +613,13 @@ Tourelle automatique niv. 1|-3|Tire toute seule
 Tourelle automatique niv. 2|-4|Tire toute seule
 Tourelle automatique niv. 3|-6|Tire toute seule
 Aimant géant|-60|
-Tourelle à pompe|-6|Tire toute seule
-Tourelle à acide|-6|Tire toute seule
-Tourelle lance-missiles|-15|Tire toute seule
-Tourelle lance-flammes|-10|Tire toute seule
-Tourelle givrante|-15|Souffle toute seule
-Tourelle lourde|-20|Tire toute seule
 Canon à impulsion|-100|
 Tourelle laser|-80|Tire toute seule
 Projecteur|-3|
-Sirène leurre|-3|
 Ventilateur|-5|
 Robot de réparation|-15|Répare tout seul
-Drone de surveillance|-10|
 Champ de force|-200|
 Tourelle tesla|-40|Tire toute seule
-Tourelle mitrailleuse|-20|Tire toute seule
 Nid de drones|-40|Protège la base tout seul
 Tourelle à plasma|-90|Tire toute seule
 Mur laser|-15|

@@ -165,13 +165,13 @@ jeu_zombie_device := class(creative_device):
     DureeNuit:float = 90.0
     # Zombies en même temps le jour, puis la première nuit, puis en plus à chaque nuit.
     @editable
-    ZombiesJour:int = 6
+    ZombiesJour:int = 12
     @editable
-    ZombiesNuit:int = 5
+    ZombiesNuit:int = 10
     @editable
     ZombiesEnPlusParNuit:int = 2
     # Au-delà, la carte rame.
-    ZombiesMaxi:int = 32
+    ZombiesMaxi:int = 46
     # Le bouclier revient tout seul après ce temps sans être touché, en secondes.
     @editable
     AttenteBouclier:float = 10.0
@@ -411,7 +411,7 @@ jeu_zombie_device := class(creative_device):
                 Venu := Generer(Rang, Ou, Univers().VieDuZombie(Rang, Ou))
                 if (Z := Venu?):
                     HordeVivante().PeutEtrePorteur(Z)
-            Sleep(if (Nuit? or Manque > 3) then 1.2 else 3.0)
+            Sleep(if (Nuit? or Manque > 3) then 0.9 else 1.8)
 
     # Fait apparaître un zombie d'une sorte donnée.
     Generer(Rang:int, Ou:vector3, Vie:float)<suspends>:?agent =
@@ -524,10 +524,10 @@ jeu_zombie_device := class(creative_device):
         Liste := case (Zone):
             "foret" => array{"bois", "bois", "bois", "bois", "bois", "fibre", "fibre", "fibre", "fibre", "graine", "os", "viande"}
             "roche" => array{"pierre", "pierre", "pierre", "pierre", "pierre", "charbon"} + (if (Poudre?) then array{"soufre", "ferraille"} else array{}) + (if (Courant?) then array{"cuivre"} else array{})
-            "maison" => array{"tissu", "tissu", "tissu", "cuir", "cuir", "legume", "eau", "eau", "bois", "os"} + (if (Fer?) then array{"verre", "verre", "tuyau", "ressort"} else array{}) + (if (Poudre?) then array{"conserve", "conserve", "plastique", "huile"} else array{}) + (if (Courant?) then array{"cle_usb", "cuivre"} else array{})
-            "jardin" => array{"graine", "graine", "legume", "legume", "fibre", "eau", "viande"} + (if (Poudre?) then array{"conserve"} else array{})
+            "maison" => array{"tissu", "tissu", "tissu", "cuir", "cuir", "legume", "tissu", "bois", "bois", "os"} + (if (Fer?) then array{"verre", "verre", "tuyau", "ressort"} else array{}) + (if (Poudre?) then array{"conserve", "conserve", "plastique", "huile"} else array{}) + (if (Courant?) then array{"cle_usb", "cuivre"} else array{})
+            "jardin" => array{"graine", "graine", "legume", "legume", "fibre", "legume", "viande"} + (if (Poudre?) then array{"conserve"} else array{})
             "marais" => array{"bois", "fibre", "vase_noire", "vase_noire", "vase_noire", "os"}
-            "glace" => array{"givre_vif", "givre_vif", "eau", "pierre"}
+            "glace" => array{"givre_vif", "givre_vif", "pierre", "pierre"}
             "militaire" => array{"alliage_militaire", "alliage_militaire", "alliage_militaire", "ferraille", "conserve", "poudre"}
             "toxique" => array{"cristal_toxique", "cristal_toxique", "cristal_toxique", "soufre", "ferraille", "batterie"}
             _ => array{"ferraille", "ferraille", "ferraille", "ferraille", "cuir", "tissu"} + (if (Fer?) then array{"caoutchouc", "caoutchouc", "ressort", "ferraille"} else array{}) + (if (Poudre?) then array{"huile", "plastique", "essence"} else array{}) + (if (Courant?) then array{"batterie", "cuivre"} else array{})
@@ -585,7 +585,6 @@ jeu_zombie_device := class(creative_device):
             "cuir" => 2
             "legume" => 2
             "graine" => 2
-            "eau" => 2
             _ => 1
 
     Quotient0(A:int, B:int)<transacts>:int = if (Q := Quotient[A, B]) then Q else 0
@@ -668,12 +667,60 @@ jeu_zombie_device := class(creative_device):
             "coffre_en_metal" => "Ouvrir le coffre"
             _ => if (T := TextesUtiliser[Id]) then T else ""
 
+    # Une machine peut sortir plusieurs matériaux : l'extracteur en donne quatre.
+    MachinesDe(Id:string)<transacts>:[]machine =
+        for (M : Machines + MachinesNouvelles, M.Id = Id) do M
+
+    MachineDe(Id:string)<transacts><decides>:machine =
+        MachinesDe(Id)[0]
+
+    # Une machine, une tourelle, ou ce qui touche au courant : on peut regarder son état.
+    AUnEtat(Id:string)<transacts><decides>:void =
+        Sortes := (for (T : Tourelles, T.Id = Id) do 1) + (for (M : Machines + MachinesNouvelles, M.Id = Id) do 1) + (for (Cle -> V : CourantDe, Cle = Id) do 1)
+        Sortes.Length > 0
+
+    # Ce que la machine a produit va dans le sac de celui qui vient le chercher.
+    Recuperer(Joueur:player, P:piece_vivante):void =
+        if (P.Stock > 0):
+            Sac := LireSauvegarde(Joueur)
+            var Pris:int = 0
+            for (M : MachinesDe(P.Donnee.Id)):
+                N := Max(0, Min(P.Stock * M.Nombre, Capacite(Sac) - Combien(Sac, M.Donne)))
+                if (N > 0):
+                    Donner(Joueur, M.Donne, N)
+                    set Pris += N
+            if (Pris > 0):
+                set P.Stock = 0
+            else:
+                Dire(Joueur, TexteLibre("Ton sac est plein"), 2.5)
+        Rafraichir(Joueur)
+
+    # Prend dans le coffre d'abord, puis dans le sac. Rend ce qui a été pris.
+    Prendre(Joueur:player, Id:string, Voulu:int):int =
+        Sac := LireSauvegarde(Joueur)
+        DuCoffre := Max(0, Min(DansCoffre(Sac, Id), Voulu))
+        DuSac := Max(0, Min(Combien(Sac, Id), Voulu - DuCoffre))
+        if (DuCoffre + DuSac > 0, EcrireSauvegarde[Joueur, AvecCoffre(Sac, Ajouter(Sac.Objets, Id, -DuSac), Ajouter(Sac.Coffre, Id, -DuCoffre))]):
+            DuCoffre + DuSac
+        else:
+            0
+
+    # Chaque coffre apporte ses cases : le coffre en bois est petit, le dernier est immense.
+    CasesCoffre()<transacts>:int =
+        12 * Base().Nombre("coffre_en_bois") + 24 * Base().Nombre("coffre_en_metal") + 40 * Base().Nombre("coffre_en_acier") + 60 * Base().Nombre("coffre_blinde") + 96 * Base().Nombre("coffre_quantique") + 16 * Base().Nombre("armurerie") + 10 * Base().Nombre("refrigerateur") + 10 * Base().Nombre("citerne")
+
+    CasesPrises(Sac:sauvegarde_joueur)<transacts>:int =
+        Prises2 := for (Id -> N : Sac.Coffre, N > 0) do 1
+        Prises2.Length
+
     UtiliserPiece(Joueur:player, Piece:piece_vivante):void =
-        if (T := Piece.Tourelle?, T.Munition <> ""):
-            Combat().RechargerAvec(Joueur, Piece, T)
-            Dire(Joueur, TexteLibre("{Piece.Genre.Nom} : {Piece.Balles} tirs ({NomObjet(T.Munition)})"), 2.5)
-        else if (Action := ActionsDe[Piece.Donnee.Id]):
+        Simple := TexteUtiliser(Piece.Donnee.Id)
+        if (Action := ActionsDe[Piece.Donnee.Id]):
             Agir(Joueur, Piece, Action)
+        else if (AUnEtat[Piece.Donnee.Id], Simple = ""):
+            if (Menu := Menus[Joueur]):
+                set Menu.Machine = option{Piece}
+            OuvrirMenu(Joueur, page_menu.Machine)
         else:
           case (Piece.Donnee.Id):
             "lit" => Dormir(Joueur)
@@ -1033,7 +1080,7 @@ jeu_zombie_device := class(creative_device):
                 Combat().Prendre(Joueur, Id)
             else if (Id = "antidote"):
                 PrendreAntidote(Joueur)
-            else if (Id = "gourde" or Id = "eau"):
+            else if (Id = "gourde"):
                 Boire(Joueur)
             else if (EstUnGadget[Id]):
                 UtiliserGadget(Joueur, Id)
@@ -1057,14 +1104,23 @@ jeu_zombie_device := class(creative_device):
         loop:
             Sleep(60.0)
             Base().Reparer(0.1)
+            # Chaque machine remplit son propre stock : on vient le chercher, ou un tapis roulant l'envoie au coffre.
+            # Le stock compte les minutes de production gardées : 30 au plus.
+            for (P : Base().Pieces, P.Debout?, M := MachineDe[P.Donnee.Id]):
+                if (not M.Courant? or Combat().Allume?):
+                    set P.Stock = Min(30, P.Stock + 1)
+            if (Base().Nombre("tapis_roulant") > 0, CapaciteCoffre() > 0, Hote := Base().Hote?):
+                for (P : Base().Pieces, P.Stock > 0, Sortes := MachinesDe(P.Donnee.Id), Sortes.Length > 0):
+                    Sac := LireSauvegarde(Hote)
+                    var Range:[string]int = Sac.Coffre
+                    for (M : Sortes):
+                        set Range = Ajouter(Range, M.Donne, Max(0, Min(P.Stock * M.Nombre, CapaciteCoffre() - DansCoffre(Sac, M.Donne))))
+                    if (EcrireSauvegarde[Hote, AvecCoffre(Sac, Sac.Objets, Range)]):
+                        set P.Stock = 0
             for (Joueur : GetPlayspace().GetPlayers()):
                 Sac := LireSauvegarde(Joueur)
                 Ensemble := SacEtCoffre(Sac)
                 var Objets:[string]int = Ensemble.Objets
-                Place := Capacite(Sac) + CapaciteCoffre()
-                for (M : Machines + MachinesNouvelles, N := Base().Nombre(M.Id), N > 0, not M.Courant? or Combat().Allume?):
-                    Avant := if (A := Objets[M.Donne]) then A else 0
-                    set Objets = Ajouter(Objets, M.Donne, Max(0, Min(M.Nombre * N, Place - Avant)))
                 for (D : DonsDesRescapes, Univers().AMetier[D.Id]):
                     set Objets = Ajouter(Objets, D.Donne, D.Nombre)
                 # La raffinerie sépare le pétrole : essence, plastique et huile.
@@ -1355,14 +1411,15 @@ jeu_zombie_device := class(creative_device):
             if (Pas > 300.0):
                 Perso.SetLinearVelocity(vector3{Left := Elan.Left / Pas * 2000.0, Up := Max(Elan.Up, 700.0), Forward := Elan.Forward / Pas * 2000.0})
 
-    # Une gorgée de gourde rend un peu de vie contre une eau.
+    # Une gorgée de gourde rend un peu de vie, toutes les 30 secondes.
     Boire(Joueur:player):void =
         Maintenant := GetSimulationElapsedTime()
         Avant := if (D := DerniereGorgee[Joueur]) then D else -100.0
-        if (Combien(LireSauvegarde(Joueur), "eau") > 0, Maintenant - Avant > 8.0, Perso := Joueur.GetFortCharacter[], Perso.IsActive[]):
+        if (Maintenant - Avant > 30.0, Perso := Joueur.GetFortCharacter[], Perso.IsActive[]):
             if (set DerniereGorgee[Joueur] = Maintenant) {}
             Perso.Heal(25.0)
-            Donner(Joueur, "eau", -1)
+        else:
+            Dire(Joueur, TexteLibre("La gourde se remplit : encore quelques secondes"), 2.0)
 
     GagnerXp(Joueur:player, Gain:int):void =
         Sac := LireSauvegarde(Joueur)
@@ -1865,7 +1922,9 @@ jeu_zombie_device := class(creative_device):
         A := Combien(Sac, Id)
         C := DansCoffre(Sac, Id)
         N := if (UnMateriau[Id]) then Max(0, Min(A, CapaciteCoffre() - C)) else A
-        if (N > 0, CapaciteCoffre() > 0, not Dans[Sac.Equipement, Id]):
+        if (C = 0, A > 0, not ToutDebloque?, CasesPrises(Sac) >= CasesCoffre()):
+            Dire(Joueur, TexteLibre("Plus de case libre : pose un coffre plus grand"), 2.5)
+        else if (N > 0, CapaciteCoffre() > 0, not Dans[Sac.Equipement, Id]):
             if (EcrireSauvegarde[Joueur, AvecCoffre(Sac, Ajouter(Sac.Objets, Id, -N), Ajouter(Sac.Coffre, Id, N))]) {}
         else if (A > 0):
             Dire(Joueur, TexteLibre("Coffre plein : {NomObjet(Id)}"), 2.0)
@@ -1998,5 +2057,4 @@ DonsDesRescapes:[]machine = array:
 Machines:[]machine = array:
     machine{Id := "camp_de_bucherons", Donne := "bois", Nombre := 5}
     machine{Id := "carriere_de_pierre", Donne := "pierre", Nombre := 5}
-    machine{Id := "collecteur_d_eau", Donne := "eau", Nombre := 2}
     machine{Id := "potager", Donne := "legume", Nombre := 2}

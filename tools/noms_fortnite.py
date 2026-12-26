@@ -4,6 +4,8 @@
 # NOMS : nom d'origine (celui de data.py) -> nom affiché, accordé à l'objet Fortnite qui est prêté.
 # IMAGES : pour ce qui n'est pas une arme portée (armes à lancer, repas, soins), l'objet Fortnite dont on prend l'image.
 NOMS = {
+    # Ce qui ne ressemblait pas à son nom : le nom suit l'objet Fortnite. Les décorations sont dites comme telles.
+    "Tour de guet": "Tour-réservoir", "Tourelle tesla": "Transformateur tesla", "Tourelle laser": "Parabole laser", "Tourelle à plasma": "Antenne à plasma", "Nid de drones": "Drone de garde", "Ferme automatique": "Cuve hydroponique", "Centre de commande": "Module de contrôle", "Canon à impulsion": "Radar à impulsion", "Baliste géante": "Bras harponneur", "Collecteur d'eau": "Vieux puits (déco)", "Pompe à eau": "Pompe à bras (déco)", "Chaudron d'huile": "Établi de forgeron (déco)", "Catapulte": "Mini-grue (déco)", "Tourelle à pompe": "Socle blindé (déco)", "Tourelle à acide": "Chariot de bonbonnes (déco)", "Tourelle lance-flammes": "Réserve de gaz (déco)", "Tourelle lance-missiles": "Mât radar (déco)", "Tourelle givrante": "Grande cuve (déco)", "Tourelle mitrailleuse": "Antenne parabolique (déco)", "Tourelle lourde": "Radar (déco)", "Drone de surveillance": "Conteneur militaire (déco)", "Mine à fragmentation": "Grille d'aération (déco)", "Mine à plasma": "Lampe UV (déco)", "Mine à acide": "Petit réservoir (déco)", "Mine gelante": "Bouteille de gaz (déco)", "Sirène leurre": "Haut-parleur (déco)",
     "Ferraille": "Métal", "Mine de ferraille": "Mine de métal", "Bille de ferraille": "Bille de métal",
     # Épée de base de Fortnite (BasicSword)
     "Couteau en silex": "Épée en silex", "Lance en pierre": "Épée en pierre", "Lance en os": "Épée en os", "Poings cloutés": "Épée dentelée",

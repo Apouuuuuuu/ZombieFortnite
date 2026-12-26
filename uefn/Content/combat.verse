@@ -35,6 +35,7 @@ combat := class:
     var EnPanne:logic = false
     var ManivelleJusqua:float = 0.0
     var AppelVide:float = -100.0
+    var AppelCourant:float = -100.0
 
     Etat(Joueur:player):etat_joueur =
         if (E := Etats[Joueur]):
@@ -188,6 +189,9 @@ combat := class:
                 for (P : Jeu.Base().Pieces, T := P.Tourelle?, Maintenant - P.DernierTir >= T.Delai * Lenteur):
                     if (Allume? or not DemandeDuCourant[T.Id]):
                         TirerAvec(P, T, Maintenant)
+                    else if (Maintenant - AppelCourant > 40.0, PlusProcheZombie[P.Position, T.Portee]):
+                        set AppelCourant = Maintenant
+                        Jeu.Dire(TexteLibre("{P.Genre.Nom} : à l'arrêt, la base manque de courant"), 4.0)
                 set Jeu.Cause = "arme"
 
     DemandeDuCourant(Id:string)<transacts><decides>:void =
@@ -197,7 +201,7 @@ combat := class:
         Bouche := P.Position + vector3{Left := 0.0, Up := T.Hauteur, Forward := 0.0}
         set Jeu.Cause = if (T.Effet = "feu") then "feu" else if (T.Effet = "electrique") then "electricite" else "tourelle"
         if (Cible := PlusProcheZombie[Bouche, T.Portee]):
-            if (T.Munition <> "", P.Balles <= 0, Jeu.Base().Nombre("armurerie") > 0):
+            if (T.Munition <> "", P.Balles <= 0):
                 Recharger(P, T)
             if (T.Munition = "" or P.Balles > 0):
                 set P.DernierTir = Maintenant
@@ -232,12 +236,9 @@ combat := class:
             RechargerAvec(Joueur, P, T)
 
     RechargerAvec(Joueur:player, P:piece_vivante, T:tourelle):void =
-        Stock := Combien(LireSauvegarde(Joueur), T.Munition)
-        if (Veut := Ceil[(100 - P.Balles) * 1.0 / (T.Coups * 1.0)]):
-            Pris := Min(Stock, Max(0, Veut))
-            if (Pris > 0):
-                Jeu.Donner(Joueur, T.Munition, -Pris)
-                set P.Balles += Pris * T.Coups
+        if (Veut := Ceil[(100 - P.Balles) * 1.0 / (T.Coups * 1.0)], Veut > 0):
+            Pris := Jeu.Prendre(Joueur, T.Munition, Veut)
+            set P.Balles += Pris * T.Coups
 
     # ---------- Courant ----------
 
@@ -365,7 +366,7 @@ combat := class:
         if (Drone := E.Drone?):
             Jeu.Magasin().Deplacer(Drone, Place, 0.0, 0.5)
         else:
-            set E.Drone = Jeu.Magasin().Sortir("drone_de_surveillance", Place, 0.0, 0.5)
+            set E.Drone = Jeu.Magasin().Sortir("nid_de_drones", Place, 0.0, 0.5)
         if (Cible := PlusProcheZombie[Place, 3000.0]):
             Trait(Place, Cible(1), "tir_energie")
             Jeu.Blesser(Cible(0), 90.0, option{Joueur})

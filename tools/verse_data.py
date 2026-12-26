@@ -111,7 +111,7 @@ prises = [f'    prise{{Id := "{sait(r[0])}", Soin := {fl(r[1])}, Bouclier := {fl
 machines = [f'    machine{{Id := "{sait(r[0])}", Donne := "{sait(r[1])}", Nombre := {r[2]}, Courant := {b(r[3])}}}' for r in rows(MACHINES)]
 courant = [(sait(r[0]), int(r[1])) for r in rows(COURANT)]
 # pièces
-RAYONS = {"Fabrication": "Stations", "Production": "Machines", "Énergie": "Courant", "Stockage": "Rangement", "Vie": "Confort", "Décoration": "Confort", "Tourelle": "Défense", "Mur": "Défense", "Au sol": "Défense", "Porte": "Défense", "Soutien": "Défense"}
+RAYONS = {"Fabrication": "Stations", "Production": "Machines", "Énergie": "Courant", "Stockage": "Rangement", "Vie": "Confort", "Décoration": "Déco", "Tourelle": "Défense", "Mur": "Défense", "Au sol": "Défense", "Porte": "Défense", "Soutien": "Défense"}
 P_ = {r[0]: r[1:] for r in rows(PLACES)}; pieces, modeles_p, deja = [], [], set("etabli toit_en_bois feu_de_camp coffre_en_bois lit potager torche_murale camp_de_bucherons carriere_de_pierre collecteur_d_eau pics_en_bois sacs_de_sable barricade_en_bois cloche_d_alarme douve_de_pieux forge canape etabli_renforce table_de_soins barbeles broyeur tour_de_guet coffre_en_metal piege_a_ours chausse_trappes filet_tombant socle_a_trophee porte_en_bois".split())
 def piece(i, nom, techno, modele, place, vie, maxi, cible, cout="array{}"):
     d = FDIM.get(i) or DIM[modele]; pieces.append(f'    genre_piece{{Id := "{i}", Nom := "{nom}", Techno := "{techno}", Place := place_piece.{place}, Vie := {fl(vie)}, Largeur := {fl(d[0])}, Profondeur := {fl(max(d[1], .12))}, Hauteur := {fl(max(d[2], .12))}, Maxi := {maxi}, Cible := {b(cible)}, Cout := {cout}}}'); modeles_p.append((i, modele))

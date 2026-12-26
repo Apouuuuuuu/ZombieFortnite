@@ -46,7 +46,8 @@ for n in F:
 # Les pièces dont la photo n'a pas été refaite gardent leur image.
 faits = [n for n in F if os.path.exists(os.path.join(SO, 'T_m_' + n + '.png'))]
 s = '# Généré par tools/icones/photos.py : la photo de l\'objet Fortnite de chaque pièce de la base. Ne pas modifier à la main.\n\nusing { /Verse.org/Assets }\n\nIconePiece(Id:string)<transacts><decides>:texture =\n    Aucune:[]texture = array{}\n    case (Id):\n'
-s += "".join(f'        "{n}" => Icones.T_m_{n}\n' for n in faits) + "        _ => Aucune[0]\n"
+ECH = dict([("forge", "chaudron_d_huile"), ("mine", "mine_a_fragmentation"), ("nid_de_drones", "drone_de_surveillance")]); ECH.update({v: k for k, v in list(ECH.items())})
+s += "".join(f'        "{n}" => Icones.T_m_{ECH.get(n, n)}\n' for n in faits) + "        _ => Aucune[0]\n"
 open(os.path.join(R, "uefn", "Content", "icones_pieces.verse"), "w", encoding="utf-8").write(s)
 q = [cv2.imread(os.path.join(SO, "T_m_" + n + ".png"), -1) for n in faits]; W = 18; H = -(-len(q) // W); pl = np.full((H * 130, W * 130, 3), (56, 46, 38), np.uint8)
 for i, o in enumerate(q):

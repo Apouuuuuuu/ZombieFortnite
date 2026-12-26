@@ -128,19 +128,11 @@ Balise de frappe|900|2500|1100|4|1|1|12|feu|6|p_energie
 """
 # Tourelles : portée m | dégâts | délai s | rayon m | effet | munition | tirs par munition | trait | hauteur m
 TOURELLES = """
-Catapulte|45|60|5|3.5||pierre|1|tir|1.6
 Arbalète fixe|32|40|2.2|0||Flèche|2|tir|1.3
 Canon de rempart|45|130|5|4||Mitraille|1|tir|1.0
 Tourelle automatique niv. 1|28|14|0.5|0||Bille de ferraille|3|tir|1.3
 Tourelle automatique niv. 2|38|18|0.5|0||Balle légère|3|tir|1.3
 Tourelle automatique niv. 3|40|22|0.3|0||Balle légère|4|tir|1.3
-Tourelle à pompe|14|90|1.1|2.5||Cartouche|2|tir|1.3
-Tourelle à acide|26|26|1.0|2.5|acide|Réservoir d'acide|30|tir_vert|1.3
-Tourelle lance-flammes|15|30|0.5|3|feu|Réservoir de flammes|8|tir_feu|1.3
-Tourelle lance-missiles|60|260|4|6||Missile|1|tir_feu|1.6
-Tourelle givrante|24|26|0.8|4|froid|Cartouche de givre|4|tir_givre|1.3
-Tourelle mitrailleuse|45|42|0.25|0||Balle lourde|5|tir|1.3
-Tourelle lourde|60|380|2.5|3||Balle lourde|1|tir|1.4
 Nid de drones|50|120|1.2|0||Cartouche laser|3|tir_energie|2.0
 Tourelle tesla|26|110|1.0|5|electrique||0|tir_energie|2.4
 Tourelle laser|60|120|0.5|0|||0|tir_energie|1.3
@@ -154,10 +146,6 @@ PIEGES = """
 Fosse|14|3|150||0|0|4
 Mine|280|0.8|130||0|5|0
 Mine électrique|120|5|130|electrique|0|6|0
-Mine à acide|160|0|130|acide|0|5|0
-Mine gelante|140|5|130|froid|0|7|0
-Mine à fragmentation|520|1|140||0|9|0
-Mine à plasma|1100|1|140|feu|0|9|0
 Plaque électrique|18|1.5|170|electrique|1|0|0
 Barbelés électriques|12|1.0|200|electrique|1|0|3
 Lames tournantes|45|0.2|200||1|0|3
@@ -165,7 +153,6 @@ Mur électrifié|20|1.2|230|electrique|1|0|0
 Mur aimanté|14|2.0|260||1|0|0
 Mur laser|120|0|220|feu|1|0|0
 Barricade irradiée|60|0|230|toxique|0|0|2
-Chaudron d'huile|30|0.4|230|feu|0|0|3
 Ventilateur|2|0.8|420||1|0|0
 Projecteur|0|0.5|700|froid|1|0|0
 """
@@ -196,7 +183,6 @@ MACHINES = """
 Serre|légume|3|1
 Ferme automatique|légume|8|1
 Ferme automatique|graine|2|1
-Pompe à eau|eau|6|1
 Mine de ferraille|ferraille|3|0
 Mine de charbon|charbon|5|0
 Mine de soufre|soufre|4|0
@@ -247,7 +233,6 @@ Mur électrifié|Bord|1800|40
 Mur aimanté|Bord|2600|20
 Mur laser|Bord|5000|20
 Lames tournantes|Bord|900|20
-Chaudron d'huile|Objet|600|10
 Porte en pierre|Bord|700|20
 Porte en métal|Bord|1300|20
 Herse|Bord|1900|20
@@ -256,14 +241,10 @@ Portail militaire|Bord|4800|20
 Porte à énergie|Bord|6500|20
 Mine|Objet|100|30
 Mine électrique|Objet|100|30
-Mine à acide|Objet|100|30
-Mine gelante|Objet|100|30
-Mine à fragmentation|Objet|100|30
-Mine à plasma|Objet|100|30
 Plaque électrique|Objet|600|30
 Fosse|Objet|500|20
 Lampe|Objet|150|20
-Tapis roulant|Objet|300|30
+Tapis roulant|Objet|300|6
 """
 PORTES = {"Porte en pierre": ("encadrement_pierre", "porte_pierre"), "Porte en métal": ("encadrement_metal", "porte_metal"), "Herse": ("encadrement_pierre", "herse"), "Sas blindé": ("encadrement_acier", "porte_sas"), "Portail militaire": ("encadrement_blinde", "porte_militaire"), "Porte à énergie": ("encadrement_acier", "porte_energie")}
 NIVEAUX_MURS = {"Métal": ("metal", 1200), "Acier": ("acier", 2200), "Blindé": ("blinde", 4000)}
@@ -307,4 +288,4 @@ ECLAIRE = ["Lampe", "Projecteur", "Enseigne lumineuse", "Marmite", "Four électr
 
 # Ce que vendent les trois marchands de passage. Le reste (électronique, chimie) va au contrebandier.
 MARCHAND_METAL = "pierre, ferraille, charbon, cuivre, soufre, acier magnétique, alliage militaire, tuyau, ressort, os durci, lingot de fer, clou, engrenage, ciment, canon, roue, châssis léger, châssis lourd, lingot d'acier, lingot magnétique, acier composite, chenille, canon lourd, lingot militaire, lingot irradié, moteur simple, moteur puissant"
-MARCHAND_VIE = "bois, fibre, viande, os, tissu, cuir, eau, graine, légume, conserve, verre, caoutchouc, huile, plastique, corde, planche, tissu renforcé, polymère, fibre de carbone, filtre, solvant"
+MARCHAND_VIE = "bois, fibre, viande, os, tissu, cuir, graine, légume, conserve, verre, caoutchouc, huile, plastique, corde, planche, tissu renforcé, polymère, fibre de carbone, filtre, solvant"

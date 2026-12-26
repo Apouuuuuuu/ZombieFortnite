@@ -46,6 +46,10 @@ for k in M:
 debut = 0
 for k in F:
     F[k]["debut"] = debut if F[k]["n"] else -1; debut += F[k]["n"]
+# Échanges : la forge prend l'enclume, la mine prend la bombe, le drone de garde prend le drone. L'ordre des fiches reliées dans l'éditeur ne bouge pas.
+ECHANGES = [("forge", "chaudron_d_huile"), ("mine", "mine_a_fragmentation"), ("nid_de_drones", "drone_de_surveillance")]
+M0 = dict(M)
+for a_, b_ in ECHANGES: F[a_], F[b_] = F[b_], F[a_]; M[a_], M[b_] = M0[b_], M0[a_]
 def dims(k):
     v = M[k]; s = F[k]["taille"]
     if k in SOLS: return 5.12, 5.12, .12

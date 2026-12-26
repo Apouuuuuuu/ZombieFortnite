@@ -235,9 +235,9 @@ monde := class:
     Voulus(Ici:vector3)<transacts>:int =
         Amis := for (J : Jeu.Joueurs(), P := J.GetFortCharacter[], P.IsActive[], Distance(P.GetGlobalViewTransform().Translation, Ici) < 6000.0) do 1
         D := LaRegion(Ici).Danger
-        Seul := if (Siege?) then 30 else if (Jeu.Nuit?) then Jeu.ZombiesNuit + (Jeu.NumeroJour - 1) * Jeu.ZombiesEnPlusParNuit else if (Jeu.NumeroJour = 1, D = 0) then 3 else Jeu.ZombiesJour + Jeu.Quotient0(D, 12)
+        Seul := if (Siege?) then 30 else if (Jeu.Nuit?) then Jeu.ZombiesNuit + (Jeu.NumeroJour - 1) * Jeu.ZombiesEnPlusParNuit else if (Jeu.NumeroJour = 1, D = 0) then 7 else Jeu.ZombiesJour + Jeu.Quotient0(D, 12)
         # Le tout premier jour, la banlieue est calme : le temps d'apprendre. Dans la base en plein jour, on est tranquille. Près d'un repaire vidé, un peu plus aussi.
-        Calme := if (not Jeu.Nuit?, Abs(Ici.Left) < 2700.0, Abs(Ici.Forward) < 2700.0) then 2 else if (not Jeu.Nuit?, Jeu.HordeVivante().Liberee[Ici]) then Jeu.Quotient0(Seul, 2) else if (Jeu.HordeVivante().Rouge?) then Seul + 8 else Seul
+        Calme := if (not Jeu.Nuit?, Abs(Ici.Left) < 2700.0, Abs(Ici.Forward) < 2700.0) then 3 else if (not Jeu.Nuit?, Jeu.HordeVivante().Liberee[Ici]) then Jeu.Quotient0(Seul, 2) else if (Jeu.HordeVivante().Rouge?) then Seul + 8 else Seul
         Min(Jeu.ZombiesMaxi - 2, Calme + 3 * Max(0, Amis.Length - 1))
 
     # Le jour, un zombie que plus personne n'approche disparaît et laisse sa place ailleurs.
@@ -281,12 +281,12 @@ monde := class:
             Force := 1.0 + LaRegion(Ici).Danger * 0.022 + Jeu.NumeroJour * 0.015
             set Comportement.Jeu = option{Jeu}
             set Comportement.Danger = LaRegion(Ici).Danger
-            set Comportement.Vitesse = Min(1.9, (if (Jeu.Nuit?) then 1.1 else 0.8 + LaRegion(Ici).Danger * 0.004) * E.Vitesse)
+            set Comportement.Vitesse = Min(1.9, (if (Jeu.Nuit?) then 1.3 else 1.08 + LaRegion(Ici).Danger * 0.004) * E.Vitesse)
             # Son caractère, multiplié par l'humeur de la région. La nuit, tous sont plus nerveux.
             Rage := E.Rage * LaRegion(Ici).Rage + (if (Jeu.Nuit?) then 0.4 else 0.0)
             set Comportement.Rage = Rage
             set Comportement.Guet = if (Jeu.Nuit?) then false else E.Guet
-            set Comportement.Vue = if (Jeu.Nuit?) then 20000.0 else if (E.Guet?) then 900.0 else 1500.0 + 1500.0 * Rage
+            set Comportement.Vue = if (Jeu.Nuit?) then 20000.0 else if (E.Guet?) then 2400.0 else 4800.0 + 1500.0 * Rage
             set Comportement.Degats = 8.0 * E.Degats * Force
             set Comportement.Casse = 20.0 * E.Casse * Force
             set Comportement.Effet = E.Effet

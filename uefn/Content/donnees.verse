@@ -275,19 +275,11 @@ JetsNouveaux:[]arme_de_jet = array:
     arme_de_jet{Id := "balise_de_frappe", Degats := 900.0, Vitesse := 2500.0, Chute := 1100.0, Delai := 4.0, Munition := "balise_de_frappe", Bloque := 1.0, Rayon := 1200.0, Effet := "feu", Duree := 6.0, Forme := "p_energie"}
 
 Tourelles:[]tourelle = array:
-    tourelle{Id := "catapulte", Portee := 4500.0, Degats := 60.0, Delai := 5.0, Rayon := 350.0, Effet := "", Munition := "pierre", Coups := 1, Tir := "tir", Hauteur := 160.0}
     tourelle{Id := "arbalete_fixe", Portee := 3200.0, Degats := 40.0, Delai := 2.2, Rayon := 0.0, Effet := "", Munition := "fleche", Coups := 2, Tir := "tir", Hauteur := 130.0}
     tourelle{Id := "canon_de_rempart", Portee := 4500.0, Degats := 130.0, Delai := 5.0, Rayon := 400.0, Effet := "", Munition := "mitraille", Coups := 1, Tir := "tir", Hauteur := 100.0}
     tourelle{Id := "tourelle_automatique_niv_1", Portee := 2800.0, Degats := 14.0, Delai := 0.5, Rayon := 0.0, Effet := "", Munition := "bille_de_ferraille", Coups := 3, Tir := "tir", Hauteur := 130.0}
     tourelle{Id := "tourelle_automatique_niv_2", Portee := 3800.0, Degats := 18.0, Delai := 0.5, Rayon := 0.0, Effet := "", Munition := "balle_legere", Coups := 3, Tir := "tir", Hauteur := 130.0}
     tourelle{Id := "tourelle_automatique_niv_3", Portee := 4000.0, Degats := 22.0, Delai := 0.3, Rayon := 0.0, Effet := "", Munition := "balle_legere", Coups := 4, Tir := "tir", Hauteur := 130.0}
-    tourelle{Id := "tourelle_a_pompe", Portee := 1400.0, Degats := 90.0, Delai := 1.1, Rayon := 250.0, Effet := "", Munition := "cartouche", Coups := 2, Tir := "tir", Hauteur := 130.0}
-    tourelle{Id := "tourelle_a_acide", Portee := 2600.0, Degats := 26.0, Delai := 1.0, Rayon := 250.0, Effet := "acide", Munition := "reservoir_d_acide", Coups := 30, Tir := "tir_vert", Hauteur := 130.0}
-    tourelle{Id := "tourelle_lance_flammes", Portee := 1500.0, Degats := 30.0, Delai := 0.5, Rayon := 300.0, Effet := "feu", Munition := "reservoir_de_flammes", Coups := 8, Tir := "tir_feu", Hauteur := 130.0}
-    tourelle{Id := "tourelle_lance_missiles", Portee := 6000.0, Degats := 260.0, Delai := 4.0, Rayon := 600.0, Effet := "", Munition := "missile", Coups := 1, Tir := "tir_feu", Hauteur := 160.0}
-    tourelle{Id := "tourelle_givrante", Portee := 2400.0, Degats := 26.0, Delai := 0.8, Rayon := 400.0, Effet := "froid", Munition := "cartouche_de_givre", Coups := 4, Tir := "tir_givre", Hauteur := 130.0}
-    tourelle{Id := "tourelle_mitrailleuse", Portee := 4500.0, Degats := 42.0, Delai := 0.25, Rayon := 0.0, Effet := "", Munition := "balle_lourde", Coups := 5, Tir := "tir", Hauteur := 130.0}
-    tourelle{Id := "tourelle_lourde", Portee := 6000.0, Degats := 380.0, Delai := 2.5, Rayon := 300.0, Effet := "", Munition := "balle_lourde", Coups := 1, Tir := "tir", Hauteur := 140.0}
     tourelle{Id := "nid_de_drones", Portee := 5000.0, Degats := 120.0, Delai := 1.2, Rayon := 0.0, Effet := "", Munition := "cartouche_laser", Coups := 3, Tir := "tir_energie", Hauteur := 200.0}
     tourelle{Id := "tourelle_tesla", Portee := 2600.0, Degats := 110.0, Delai := 1.0, Rayon := 500.0, Effet := "electrique", Munition := "", Coups := 0, Tir := "tir_energie", Hauteur := 240.0}
     tourelle{Id := "tourelle_laser", Portee := 6000.0, Degats := 120.0, Delai := 0.5, Rayon := 0.0, Effet := "", Munition := "", Coups := 0, Tir := "tir_energie", Hauteur := 130.0}
@@ -300,10 +292,6 @@ PiegesNouveaux:[]piege = array:
     piege{Id := "fosse", Degats := 14.0, Bloque := 3.0, Rayon := 150.0, Effet := "", Courant := false, Explose := 0.0, Usure := 4.0}
     piege{Id := "mine", Degats := 280.0, Bloque := 0.8, Rayon := 130.0, Effet := "", Courant := false, Explose := 500.0, Usure := 0.0}
     piege{Id := "mine_electrique", Degats := 120.0, Bloque := 5.0, Rayon := 130.0, Effet := "electrique", Courant := false, Explose := 600.0, Usure := 0.0}
-    piege{Id := "mine_a_acide", Degats := 160.0, Bloque := 0.0, Rayon := 130.0, Effet := "acide", Courant := false, Explose := 500.0, Usure := 0.0}
-    piege{Id := "mine_gelante", Degats := 140.0, Bloque := 5.0, Rayon := 130.0, Effet := "froid", Courant := false, Explose := 700.0, Usure := 0.0}
-    piege{Id := "mine_a_fragmentation", Degats := 520.0, Bloque := 1.0, Rayon := 140.0, Effet := "", Courant := false, Explose := 900.0, Usure := 0.0}
-    piege{Id := "mine_a_plasma", Degats := 1100.0, Bloque := 1.0, Rayon := 140.0, Effet := "feu", Courant := false, Explose := 900.0, Usure := 0.0}
     piege{Id := "plaque_electrique", Degats := 18.0, Bloque := 1.5, Rayon := 170.0, Effet := "electrique", Courant := true, Explose := 0.0, Usure := 0.0}
     piege{Id := "barbeles_electriques", Degats := 12.0, Bloque := 1.0, Rayon := 200.0, Effet := "electrique", Courant := true, Explose := 0.0, Usure := 3.0}
     piege{Id := "lames_tournantes", Degats := 45.0, Bloque := 0.2, Rayon := 200.0, Effet := "", Courant := true, Explose := 0.0, Usure := 3.0}
@@ -311,7 +299,6 @@ PiegesNouveaux:[]piege = array:
     piege{Id := "mur_aimante", Degats := 14.0, Bloque := 2.0, Rayon := 260.0, Effet := "", Courant := true, Explose := 0.0, Usure := 0.0}
     piege{Id := "mur_laser", Degats := 120.0, Bloque := 0.0, Rayon := 220.0, Effet := "feu", Courant := true, Explose := 0.0, Usure := 0.0}
     piege{Id := "barricade_irradiee", Degats := 60.0, Bloque := 0.0, Rayon := 230.0, Effet := "toxique", Courant := false, Explose := 0.0, Usure := 2.0}
-    piege{Id := "chaudron_d_huile", Degats := 30.0, Bloque := 0.4, Rayon := 230.0, Effet := "feu", Courant := false, Explose := 0.0, Usure := 3.0}
     piege{Id := "ventilateur", Degats := 2.0, Bloque := 0.8, Rayon := 420.0, Effet := "", Courant := true, Explose := 0.0, Usure := 0.0}
     piege{Id := "projecteur", Degats := 0.0, Bloque := 0.5, Rayon := 700.0, Effet := "froid", Courant := true, Explose := 0.0, Usure := 0.0}
 
@@ -335,7 +322,6 @@ MachinesNouvelles:[]machine = array:
     machine{Id := "serre", Donne := "legume", Nombre := 3, Courant := true}
     machine{Id := "ferme_automatique", Donne := "legume", Nombre := 8, Courant := true}
     machine{Id := "ferme_automatique", Donne := "graine", Nombre := 2, Courant := true}
-    machine{Id := "pompe_a_eau", Donne := "eau", Nombre := 6, Courant := true}
     machine{Id := "mine_de_ferraille", Donne := "ferraille", Nombre := 3, Courant := false}
     machine{Id := "mine_de_charbon", Donne := "charbon", Nombre := 5, Courant := false}
     machine{Id := "mine_de_soufre", Donne := "soufre", Nombre := 4, Courant := false}
@@ -365,8 +351,6 @@ CourantDe:[string]int = map:
     "ferme_automatique" => -20
     "camp_de_bucherons" => 0
     "carriere_de_pierre" => 0
-    "collecteur_d_eau" => 0
-    "pompe_a_eau" => -3
     "mine_de_ferraille" => 0
     "mine_de_charbon" => 0
     "mine_de_soufre" => 0
@@ -405,22 +389,13 @@ CourantDe:[string]int = map:
     "tourelle_automatique_niv_2" => -4
     "tourelle_automatique_niv_3" => -6
     "aimant_geant" => -60
-    "tourelle_a_pompe" => -6
-    "tourelle_a_acide" => -6
-    "tourelle_lance_missiles" => -15
-    "tourelle_lance_flammes" => -10
-    "tourelle_givrante" => -15
-    "tourelle_lourde" => -20
     "canon_a_impulsion" => -100
     "tourelle_laser" => -80
     "projecteur" => -3
-    "sirene_leurre" => -3
     "ventilateur" => -5
     "robot_de_reparation" => -15
-    "drone_de_surveillance" => -10
     "champ_de_force" => -200
     "tourelle_tesla" => -40
-    "tourelle_mitrailleuse" => -20
     "nid_de_drones" => -40
     "tourelle_a_plasma" => -90
     "mur_laser" => -15
@@ -499,20 +474,19 @@ Munitions:[]recette_munition = array:
     recette_munition{Recette := techno{Niveau := 24, Points := 0, Id := "mitraille", Nom := "Mitraille", Station := "atelier_d_armes", Quantite := 10, Pret := true, Cout := array{ingredient{Id := "ferraille", Nombre := 3}, ingredient{Id := "poudre", Nombre := 1}}}, Armes := array{"tromblon", "tromblon_du_pirate", "canon_de_rempart"}}
     recette_munition{Recette := techno{Niveau := 30, Points := 0, Id := "balle_legere", Nom := "Balle légère", Station := "atelier_d_armes", Quantite := 20, Pret := true, Cout := array{ingredient{Id := "lingot_de_fer", Nombre := 1}, ingredient{Id := "cuivre", Nombre := 1}, ingredient{Id := "poudre", Nombre := 1}}}, Armes := array{"pistolet", "revolver", "mitraillette", "double_pistolets", "revolver_dore", "tourelle_automatique_niv_2", "tourelle_automatique_niv_3"}}
     recette_munition{Recette := techno{Niveau := 32, Points := 0, Id := "bille_de_ferraille", Nom := "Bille de métal", Station := "etabli", Quantite := 20, Pret := true, Cout := array{ingredient{Id := "ferraille", Nombre := 2}}}, Armes := array{"tourelle_automatique_niv_1"}}
-    recette_munition{Recette := techno{Niveau := 32, Points := 0, Id := "cartouche", Nom := "Cartouche", Station := "atelier_d_armes", Quantite := 10, Pret := true, Cout := array{ingredient{Id := "lingot_de_fer", Nombre := 1}, ingredient{Id := "poudre", Nombre := 2}, ingredient{Id := "plastique", Nombre := 1}}}, Armes := array{"fusil_a_pompe_bricole", "fusil_a_double_canon", "fusil_a_pompe", "tourelle_a_pompe"}}
+    recette_munition{Recette := techno{Niveau := 32, Points := 0, Id := "cartouche", Nom := "Cartouche", Station := "atelier_d_armes", Quantite := 10, Pret := true, Cout := array{ingredient{Id := "lingot_de_fer", Nombre := 1}, ingredient{Id := "poudre", Nombre := 2}, ingredient{Id := "plastique", Nombre := 1}}}, Armes := array{"fusil_a_pompe_bricole", "fusil_a_double_canon", "fusil_a_pompe"}}
     recette_munition{Recette := techno{Niveau := 42, Points := 0, Id := "balle_de_fusil", Nom := "Balle de fusil", Station := "chaine_d_armement", Quantite := 20, Pret := true, Cout := array{ingredient{Id := "lingot_d_acier", Nombre := 1}, ingredient{Id := "poudre", Nombre := 2}}}, Armes := array{"fusil_de_precision", "carabine"}}
     recette_munition{Recette := techno{Niveau := 43, Points := 0, Id := "harpon", Nom := "Harpon", Station := "chaine_d_armement", Quantite := 5, Pret := true, Cout := array{ingredient{Id := "lingot_d_acier", Nombre := 2}, ingredient{Id := "corde", Nombre := 1}}}, Armes := array{"lance_harpon", "harpon_du_capitaine"}}
     recette_munition{Recette := techno{Niveau := 45, Points := 0, Id := "lame_de_scie", Nom := "Lame de scie", Station := "chaine_d_armement", Quantite := 5, Pret := true, Cout := array{ingredient{Id := "lingot_d_acier", Nombre := 2}}}, Armes := array{"lance_lames"}}
     recette_munition{Recette := techno{Niveau := 47, Points := 0, Id := "fleche_renforcee", Nom := "Flèche renforcée", Station := "chaine_d_armement", Quantite := 10, Pret := true, Cout := array{ingredient{Id := "lingot_d_acier", Nombre := 1}, ingredient{Id := "fibre_de_carbone", Nombre := 1}}}, Armes := array{"arc_a_poulies"}}
     recette_munition{Recette := techno{Niveau := 52, Points := 0, Id := "balle_d_assaut", Nom := "Balle d'assaut", Station := "chaine_d_armement", Quantite := 20, Pret := true, Cout := array{ingredient{Id := "lingot_d_acier", Nombre := 1}, ingredient{Id := "cuivre", Nombre := 1}, ingredient{Id := "poudre", Nombre := 3}}}, Armes := array{"fusil_d_assaut", "fusil_mitrailleur"}}
-    recette_munition{Recette := techno{Niveau := 53, Points := 0, Id := "reservoir_d_acide", Nom := "Réservoir d'acide", Station := "chaine_d_armement", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "acide", Nombre := 5}, ingredient{Id := "plastique", Nombre := 1}}}, Armes := array{"tourelle_a_acide"}}
-    recette_munition{Recette := techno{Niveau := 59, Points := 0, Id := "reservoir_de_flammes", Nom := "Réservoir de flammes", Station := "chaine_d_armement_ii", Quantite := 10, Pret := true, Cout := array{ingredient{Id := "petrole_brut", Nombre := 2}, ingredient{Id := "lingot_d_acier", Nombre := 1}}}, Armes := array{"lance_flammes", "tourelle_lance_flammes"}}
+    recette_munition{Recette := techno{Niveau := 59, Points := 0, Id := "reservoir_de_flammes", Nom := "Réservoir de flammes", Station := "chaine_d_armement_ii", Quantite := 10, Pret := true, Cout := array{ingredient{Id := "petrole_brut", Nombre := 2}, ingredient{Id := "lingot_d_acier", Nombre := 1}}}, Armes := array{"lance_flammes"}}
     recette_munition{Recette := techno{Niveau := 60, Points := 0, Id := "cartouche_laser", Nom := "Cartouche laser", Station := "chaine_d_armement_ii", Quantite := 20, Pret := true, Cout := array{ingredient{Id := "lingot_magnetique", Nombre := 2}, ingredient{Id := "batterie_haute_capacite", Nombre := 1}}}, Armes := array{"fusil_laser", "fusil_a_impulsion", "pistolet_laser", "mitraillette_laser", "mitrailleuse_laser", "nid_de_drones"}}
-    recette_munition{Recette := techno{Niveau := 61, Points := 0, Id := "missile", Nom := "Missile", Station := "chaine_d_armement_ii", Quantite := 10, Pret := true, Cout := array{ingredient{Id := "lingot_magnetique", Nombre := 3}, ingredient{Id := "petrole_brut", Nombre := 1}, ingredient{Id := "circuit_avance", Nombre := 1}}}, Armes := array{"lance_drones", "tourelle_lance_missiles"}}
+    recette_munition{Recette := techno{Niveau := 61, Points := 0, Id := "missile", Nom := "Missile", Station := "chaine_d_armement_ii", Quantite := 10, Pret := true, Cout := array{ingredient{Id := "lingot_magnetique", Nombre := 3}, ingredient{Id := "petrole_brut", Nombre := 1}, ingredient{Id := "circuit_avance", Nombre := 1}}}, Armes := array{"lance_drones"}}
     recette_munition{Recette := techno{Niveau := 61, Points := 0, Id := "obus_de_lance_grenades", Nom := "Obus de lance-grenades", Station := "chaine_d_armement_ii", Quantite := 10, Pret := true, Cout := array{ingredient{Id := "lingot_magnetique", Nombre := 2}, ingredient{Id := "poudre", Nombre := 3}}}, Armes := array{"lance_grenades"}}
     recette_munition{Recette := techno{Niveau := 61, Points := 0, Id := "fleche_de_pointe", Nom := "Flèche de pointe", Station := "chaine_d_armement_ii", Quantite := 10, Pret := true, Cout := array{ingredient{Id := "fibre_de_carbone", Nombre := 5}, ingredient{Id := "acier_composite", Nombre := 2}}}, Armes := array{"arc_de_pointe", "arc_a_energie"}}
-    recette_munition{Recette := techno{Niveau := 62, Points := 0, Id := "cartouche_de_givre", Nom := "Cartouche de givre", Station := "chaine_d_armement_ii", Quantite := 10, Pret := true, Cout := array{ingredient{Id := "givre_vif", Nombre := 2}, ingredient{Id := "acier_composite", Nombre := 1}}}, Armes := array{"fusil_cryogenique", "fusil_des_glaces", "tourelle_givrante"}}
-    recette_munition{Recette := techno{Niveau := 63, Points := 0, Id := "balle_lourde", Nom := "Balle lourde", Station := "chaine_d_armement_ii", Quantite := 50, Pret := true, Cout := array{ingredient{Id := "lingot_magnetique", Nombre := 1}, ingredient{Id := "poudre", Nombre := 3}}}, Armes := array{"fusil_anti_blindage", "mitrailleuse_rotative", "mitrailleuse_du_bunker", "tourelle_mitrailleuse", "tourelle_lourde"}}
+    recette_munition{Recette := techno{Niveau := 62, Points := 0, Id := "cartouche_de_givre", Nom := "Cartouche de givre", Station := "chaine_d_armement_ii", Quantite := 10, Pret := true, Cout := array{ingredient{Id := "givre_vif", Nombre := 2}, ingredient{Id := "acier_composite", Nombre := 1}}}, Armes := array{"fusil_cryogenique", "fusil_des_glaces"}}
+    recette_munition{Recette := techno{Niveau := 63, Points := 0, Id := "balle_lourde", Nom := "Balle lourde", Station := "chaine_d_armement_ii", Quantite := 50, Pret := true, Cout := array{ingredient{Id := "lingot_magnetique", Nombre := 1}, ingredient{Id := "poudre", Nombre := 3}}}, Armes := array{"fusil_anti_blindage", "mitrailleuse_rotative", "mitrailleuse_du_bunker"}}
     recette_munition{Recette := techno{Niveau := 65, Points := 0, Id := "barre_magnetique", Nom := "Barre magnétique", Station := "etabli_de_pointe", Quantite := 5, Pret := true, Cout := array{ingredient{Id := "lingot_magnetique", Nombre := 3}, ingredient{Id := "batterie_haute_capacite", Nombre := 1}}}, Armes := array{"arbalete_magnetique", "canon_electromagnetique"}}
     recette_munition{Recette := techno{Niveau := 68, Points := 0, Id := "cartouche_a_energie", Nom := "Cartouche à énergie", Station := "etabli_de_pointe", Quantite := 10, Pret := true, Cout := array{ingredient{Id := "lingot_militaire", Nombre := 2}, ingredient{Id := "batterie_haute_capacite", Nombre := 1}}}, Armes := array{"fusil_a_pompe_a_energie"}}
     recette_munition{Recette := techno{Niveau := 69, Points := 0, Id := "roquette", Nom := "Roquette", Station := "etabli_de_pointe", Quantite := 10, Pret := true, Cout := array{ingredient{Id := "lingot_militaire", Nombre := 3}, ingredient{Id := "noyau_thermique", Nombre := 1}}}, Armes := array{"lance_roquettes", "lance_roquettes_triple"}}
@@ -520,8 +494,8 @@ Munitions:[]recette_munition = array:
     recette_munition{Recette := techno{Niveau := 75, Points := 0, Id := "charge_de_plasma", Nom := "Charge de plasma", Station := "etabli_de_pointe", Quantite := 20, Pret := true, Cout := array{ingredient{Id := "lingot_irradie", Nombre := 3}, ingredient{Id := "batterie_haute_capacite", Nombre := 1}}}, Armes := array{"fusil_de_precision_a_plasma", "fusil_a_pompe_a_plasma", "fusil_a_plasma", "pistolet_a_plasma", "canon_a_plasma", "tourelle_a_plasma"}}
 
 # Se fabrique autant qu'on veut, et reste dans notre sac.
-Refaits:[]string = array{"ragout", "pain", "barre_energetique", "trousse_de_soin", "potion_de_bouclier", "festin", "stimulant", "pizza", "seringue_de_combat", "chocolat_chaud", "grande_potion_de_bouclier", "ration_militaire", "pilule_antitoxique", "banquet_du_survivant", "bombe_buisson", "bombe_boogie", "explosif_a_distance", "grenade_blizzard", "leurre_sonore", "cocktail_incendiaire", "bombe_a_clous", "fumigene", "grenade", "grenade_electrique", "grenade_incendiaire", "bombe_collante", "grenade_givrante", "grenade_ii", "grenade_tesla", "grenade_a_impulsion", "grenade_toxique", "grenade_a_implosion", "balise_de_frappe", "balle_grossiere", "mitraille", "balle_legere", "bille_de_ferraille", "cartouche", "fleche_explosive", "balle_de_fusil", "harpon", "lame_de_scie", "fleche_renforcee", "balle_d_assaut", "reservoir_d_acide", "reservoir_de_flammes", "cartouche_laser", "missile", "obus_de_lance_grenades", "fleche_de_pointe", "cartouche_de_givre", "balle_lourde", "barre_magnetique", "cartouche_a_energie", "roquette", "balle_d_assaut_lourde", "charge_de_plasma", "corde", "lingot_de_fer", "clou", "planche", "roue", "engrenage", "ciment", "canon", "poudre", "mecanisme_d_arme", "moteur_simple", "chassis_leger", "explosif", "fil_de_cuivre", "carte_mere", "polymere", "lingot_d_acier", "fibre_de_carbone", "circuit_avance", "moteur_puissant", "tissu_renforce", "chassis_lourd", "solvant", "lingot_magnetique", "moteur_electrique", "essence", "batterie_haute_capacite", "acier_composite", "ordinateur", "chenille", "filtre", "carburant_lourd", "canon_lourd", "lingot_militaire", "noyau_thermique", "lingot_irradie", "lentille", "puce_ia"}
-Bruts:[]string = array{"bois", "pierre", "fibre", "viande", "os", "tissu", "cuir", "ferraille", "charbon", "cuivre", "soufre", "plastique", "verre", "caoutchouc", "eau", "graine", "legume", "conserve", "cle_usb", "batterie", "ressort", "tuyau", "huile", "acide", "spore_lumineuse", "noyau_de_boss", "os_durci", "nerf_electrique", "vase_noire", "acier_magnetique", "petrole_brut", "givre_vif", "alliage_militaire", "cristal_toxique"}
+Refaits:[]string = array{"ragout", "pain", "barre_energetique", "trousse_de_soin", "potion_de_bouclier", "festin", "stimulant", "pizza", "seringue_de_combat", "chocolat_chaud", "grande_potion_de_bouclier", "ration_militaire", "pilule_antitoxique", "banquet_du_survivant", "bombe_buisson", "bombe_boogie", "explosif_a_distance", "grenade_blizzard", "leurre_sonore", "cocktail_incendiaire", "bombe_a_clous", "fumigene", "grenade", "grenade_electrique", "grenade_incendiaire", "bombe_collante", "grenade_givrante", "grenade_ii", "grenade_tesla", "grenade_a_impulsion", "grenade_toxique", "grenade_a_implosion", "balise_de_frappe", "balle_grossiere", "mitraille", "balle_legere", "bille_de_ferraille", "cartouche", "fleche_explosive", "balle_de_fusil", "harpon", "lame_de_scie", "fleche_renforcee", "balle_d_assaut", "reservoir_de_flammes", "cartouche_laser", "missile", "obus_de_lance_grenades", "fleche_de_pointe", "cartouche_de_givre", "balle_lourde", "barre_magnetique", "cartouche_a_energie", "roquette", "balle_d_assaut_lourde", "charge_de_plasma", "corde", "lingot_de_fer", "clou", "planche", "roue", "engrenage", "ciment", "canon", "poudre", "mecanisme_d_arme", "moteur_simple", "chassis_leger", "explosif", "fil_de_cuivre", "carte_mere", "polymere", "lingot_d_acier", "fibre_de_carbone", "circuit_avance", "moteur_puissant", "tissu_renforce", "chassis_lourd", "solvant", "lingot_magnetique", "moteur_electrique", "essence", "batterie_haute_capacite", "acier_composite", "ordinateur", "chenille", "filtre", "carburant_lourd", "canon_lourd", "lingot_militaire", "noyau_thermique", "lingot_irradie", "lentille", "puce_ia"}
+Bruts:[]string = array{"bois", "pierre", "fibre", "viande", "os", "tissu", "cuir", "ferraille", "charbon", "cuivre", "soufre", "plastique", "verre", "caoutchouc", "graine", "legume", "conserve", "cle_usb", "batterie", "ressort", "tuyau", "huile", "acide", "spore_lumineuse", "noyau_de_boss", "os_durci", "nerf_electrique", "vase_noire", "acier_magnetique", "petrole_brut", "givre_vif", "alliage_militaire", "cristal_toxique"}
 Composants:[]string = array{"corde", "lingot_de_fer", "clou", "planche", "roue", "engrenage", "ciment", "canon", "poudre", "mecanisme_d_arme", "moteur_simple", "chassis_leger", "explosif", "fil_de_cuivre", "carte_mere", "polymere", "lingot_d_acier", "fibre_de_carbone", "circuit_avance", "moteur_puissant", "tissu_renforce", "chassis_lourd", "solvant", "lingot_magnetique", "moteur_electrique", "essence", "batterie_haute_capacite", "acier_composite", "ordinateur", "chenille", "filtre", "carburant_lourd", "canon_lourd", "lingot_militaire", "noyau_thermique", "lingot_irradie", "lentille", "puce_ia"}
 Fleches4:[]string = array{"fleche_enflammee", "fleche_acide", "fleche_explosive"}
 
@@ -653,9 +627,9 @@ RayonDe:[string]string = map:
     "potager" => "Machines"
     "camp_de_bucherons" => "Machines"
     "carriere_de_pierre" => "Machines"
-    "collecteur_d_eau" => "Machines"
+    "collecteur_d_eau" => "Déco"
     "mine_de_ferraille" => "Machines"
-    "pompe_a_eau" => "Machines"
+    "pompe_a_eau" => "Déco"
     "serre" => "Machines"
     "tapis_roulant" => "Machines"
     "mine_de_charbon" => "Machines"
@@ -685,21 +659,21 @@ RayonDe:[string]string = map:
     "chauffage_electrique" => "Confort"
     "centre_de_commande" => "Confort"
     "infirmerie_de_pointe" => "Confort"
-    "torche_murale" => "Confort"
-    "canape" => "Confort"
-    "socle_a_trophee" => "Confort"
-    "pots_de_peinture" => "Confort"
-    "lampe" => "Confort"
-    "enseigne_lumineuse" => "Confort"
-    "ecran_geant" => "Confort"
-    "piscine" => "Confort"
-    "monument" => "Confort"
+    "torche_murale" => "Déco"
+    "canape" => "Déco"
+    "socle_a_trophee" => "Déco"
+    "pots_de_peinture" => "Déco"
+    "lampe" => "Déco"
+    "enseigne_lumineuse" => "Déco"
+    "ecran_geant" => "Déco"
+    "piscine" => "Déco"
+    "monument" => "Déco"
     "sacs_de_sable" => "Défense"
     "barricade_en_bois" => "Défense"
     "barbeles" => "Défense"
     "filet_tombant" => "Défense"
     "barricade_en_pierre" => "Défense"
-    "chaudron_d_huile" => "Défense"
+    "chaudron_d_huile" => "Déco"
     "barricade_en_metal" => "Défense"
     "barbeles_electriques" => "Défense"
     "lames_tournantes" => "Défense"
@@ -715,11 +689,11 @@ RayonDe:[string]string = map:
     "fosse" => "Défense"
     "mine" => "Défense"
     "mine_electrique" => "Défense"
-    "mine_a_acide" => "Défense"
+    "mine_a_acide" => "Déco"
     "plaque_electrique" => "Défense"
-    "mine_gelante" => "Défense"
-    "mine_a_fragmentation" => "Défense"
-    "mine_a_plasma" => "Défense"
+    "mine_gelante" => "Déco"
+    "mine_a_fragmentation" => "Déco"
+    "mine_a_plasma" => "Déco"
     "porte_en_bois" => "Défense"
     "toit_en_bois" => "Défense"
     "porte_en_pierre" => "Défense"
@@ -728,29 +702,29 @@ RayonDe:[string]string = map:
     "sas_blinde" => "Défense"
     "portail_militaire" => "Défense"
     "porte_a_energie" => "Défense"
-    "catapulte" => "Défense"
+    "catapulte" => "Déco"
     "arbalete_fixe" => "Défense"
     "canon_de_rempart" => "Défense"
     "tourelle_automatique_niv_1" => "Défense"
     "tourelle_automatique_niv_2" => "Défense"
     "tourelle_automatique_niv_3" => "Défense"
-    "tourelle_a_pompe" => "Défense"
-    "tourelle_a_acide" => "Défense"
-    "tourelle_lance_flammes" => "Défense"
-    "tourelle_lance_missiles" => "Défense"
-    "tourelle_givrante" => "Défense"
-    "tourelle_mitrailleuse" => "Défense"
-    "tourelle_lourde" => "Défense"
+    "tourelle_a_pompe" => "Déco"
+    "tourelle_a_acide" => "Déco"
+    "tourelle_lance_flammes" => "Déco"
+    "tourelle_lance_missiles" => "Déco"
+    "tourelle_givrante" => "Déco"
+    "tourelle_mitrailleuse" => "Déco"
+    "tourelle_lourde" => "Déco"
     "nid_de_drones" => "Défense"
     "tourelle_tesla" => "Défense"
     "tourelle_laser" => "Défense"
     "tourelle_a_plasma" => "Défense"
     "tour_de_guet" => "Défense"
     "projecteur" => "Défense"
-    "sirene_leurre" => "Défense"
+    "sirene_leurre" => "Déco"
     "ventilateur" => "Défense"
     "robot_de_reparation" => "Défense"
-    "drone_de_surveillance" => "Défense"
+    "drone_de_surveillance" => "Déco"
     "champ_de_force" => "Défense"
 
 PiecesNouvelles:[]genre_piece = array:
@@ -779,9 +753,9 @@ PiecesNouvelles:[]genre_piece = array:
     genre_piece{Id := "grand_generateur", Nom := "Grand générateur", Techno := "grand_generateur", Place := place_piece.Objet, Vie := 1170.0, Largeur := 3.79, Profondeur := 1.8, Hauteur := 2.16, Maxi := 4, Cible := false, Cout := array{}}
     genre_piece{Id := "generateur_a_noyau", Nom := "Générateur à noyau", Techno := "generateur_a_noyau", Place := place_piece.Objet, Vie := 1455.0, Largeur := 2.81, Profondeur := 1.3, Hauteur := 1.71, Maxi := 4, Cible := false, Cout := array{}}
     genre_piece{Id := "mine_de_ferraille", Nom := "Mine de métal", Techno := "mine_de_ferraille", Place := place_piece.Objet, Vie := 675.0, Largeur := 1.79, Profondeur := 2.21, Hauteur := 1.59, Maxi := 3, Cible := false, Cout := array{}}
-    genre_piece{Id := "pompe_a_eau", Nom := "Pompe à eau", Techno := "pompe_a_eau", Place := place_piece.Objet, Vie := 750.0, Largeur := 0.86, Profondeur := 0.44, Hauteur := 1.15, Maxi := 3, Cible := false, Cout := array{}}
+    genre_piece{Id := "pompe_a_eau", Nom := "Pompe à bras (déco)", Techno := "pompe_a_eau", Place := place_piece.Objet, Vie := 750.0, Largeur := 0.86, Profondeur := 0.44, Hauteur := 1.15, Maxi := 4, Cible := false, Cout := array{}}
     genre_piece{Id := "serre", Nom := "Serre", Techno := "serre", Place := place_piece.Objet, Vie := 855.0, Largeur := 4.8, Profondeur := 0.78, Hauteur := 3.47, Maxi := 3, Cible := false, Cout := array{}}
-    genre_piece{Id := "tapis_roulant", Nom := "Tapis roulant", Techno := "tapis_roulant", Place := place_piece.Objet, Vie := 300.0, Largeur := 1.58, Profondeur := 4.8, Hauteur := 2.8, Maxi := 30, Cible := false, Cout := array{}}
+    genre_piece{Id := "tapis_roulant", Nom := "Tapis roulant", Techno := "tapis_roulant", Place := place_piece.Objet, Vie := 300.0, Largeur := 1.58, Profondeur := 4.8, Hauteur := 2.8, Maxi := 6, Cible := false, Cout := array{}}
     genre_piece{Id := "mine_de_charbon", Nom := "Mine de charbon", Techno := "mine_de_charbon", Place := place_piece.Objet, Vie := 915.0, Largeur := 1.78, Profondeur := 2.22, Hauteur := 1.95, Maxi := 3, Cible := false, Cout := array{}}
     genre_piece{Id := "pompe_a_petrole", Nom := "Pompe à pétrole", Techno := "pompe_a_petrole", Place := place_piece.Objet, Vie := 1020.0, Largeur := 1.69, Profondeur := 2.94, Hauteur := 1.62, Maxi := 3, Cible := false, Cout := array{}}
     genre_piece{Id := "foreuse", Nom := "Foreuse", Techno := "foreuse", Place := place_piece.Objet, Vie := 1065.0, Largeur := 1.37, Profondeur := 4.8, Hauteur := 3.6, Maxi := 3, Cible := false, Cout := array{}}
@@ -789,7 +763,7 @@ PiecesNouvelles:[]genre_piece = array:
     genre_piece{Id := "derrick", Nom := "Derrick", Techno := "derrick", Place := place_piece.Objet, Vie := 1155.0, Largeur := 2.99, Profondeur := 2.24, Hauteur := 3.97, Maxi := 3, Cible := false, Cout := array{}}
     genre_piece{Id := "extracteur_profond", Nom := "Extracteur profond", Techno := "extracteur_profond", Place := place_piece.Objet, Vie := 1320.0, Largeur := 1.38, Profondeur := 1.5, Hauteur := 3.99, Maxi := 3, Cible := false, Cout := array{}}
     genre_piece{Id := "duplicateur", Nom := "Duplicateur", Techno := "duplicateur", Place := place_piece.Objet, Vie := 1470.0, Largeur := 0.66, Profondeur := 0.95, Hauteur := 1.69, Maxi := 3, Cible := false, Cout := array{}}
-    genre_piece{Id := "ferme_automatique", Nom := "Ferme automatique", Techno := "ferme_automatique", Place := place_piece.Objet, Vie := 1485.0, Largeur := 1.98, Profondeur := 2.23, Hauteur := 6.2, Maxi := 3, Cible := false, Cout := array{}}
+    genre_piece{Id := "ferme_automatique", Nom := "Cuve hydroponique", Techno := "ferme_automatique", Place := place_piece.Objet, Vie := 1485.0, Largeur := 1.98, Profondeur := 2.23, Hauteur := 6.2, Maxi := 3, Cible := false, Cout := array{}}
     genre_piece{Id := "armurerie", Nom := "Armurerie", Techno := "armurerie", Place := place_piece.Objet, Vie := 765.0, Largeur := 1.56, Profondeur := 1.17, Hauteur := 0.52, Maxi := 4, Cible := false, Cout := array{}}
     genre_piece{Id := "refrigerateur", Nom := "Réfrigérateur", Techno := "refrigerateur", Place := place_piece.Objet, Vie := 945.0, Largeur := 1.06, Profondeur := 1.2, Hauteur := 1.96, Maxi := 4, Cible := false, Cout := array{}}
     genre_piece{Id := "citerne", Nom := "Citerne", Techno := "citerne", Place := place_piece.Objet, Vie := 1035.0, Largeur := 1.44, Profondeur := 3.91, Hauteur := 1.99, Maxi := 4, Cible := false, Cout := array{}}
@@ -803,7 +777,7 @@ PiecesNouvelles:[]genre_piece = array:
     genre_piece{Id := "lits_superposes", Nom := "Lits superposés", Techno := "lits_superposes", Place := place_piece.Objet, Vie := 795.0, Largeur := 1.12, Profondeur := 2.44, Hauteur := 1.74, Maxi := 2, Cible := false, Cout := array{}}
     genre_piece{Id := "salle_d_entrainement", Nom := "Salle d'entraînement", Techno := "salle_d_entrainement", Place := place_piece.Objet, Vie := 840.0, Largeur := 2.08, Profondeur := 1.48, Hauteur := 1.38, Maxi := 2, Cible := false, Cout := array{}}
     genre_piece{Id := "chauffage_electrique", Nom := "Chauffage électrique", Techno := "chauffage_electrique", Place := place_piece.Objet, Vie := 1005.0, Largeur := 0.86, Profondeur := 0.86, Hauteur := 2.05, Maxi := 2, Cible := false, Cout := array{}}
-    genre_piece{Id := "centre_de_commande", Nom := "Centre de commande", Techno := "centre_de_commande", Place := place_piece.Objet, Vie := 1365.0, Largeur := 2.17, Profondeur := 1.92, Hauteur := 1.0, Maxi := 2, Cible := false, Cout := array{}}
+    genre_piece{Id := "centre_de_commande", Nom := "Module de contrôle", Techno := "centre_de_commande", Place := place_piece.Objet, Vie := 1365.0, Largeur := 2.17, Profondeur := 1.92, Hauteur := 1.0, Maxi := 2, Cible := false, Cout := array{}}
     genre_piece{Id := "infirmerie_de_pointe", Nom := "Infirmerie de pointe", Techno := "infirmerie_de_pointe", Place := place_piece.Objet, Vie := 1440.0, Largeur := 0.96, Profondeur := 0.96, Hauteur := 2.3, Maxi := 2, Cible := false, Cout := array{}}
     genre_piece{Id := "mur_peint_bleu", Nom := "Mur peint en bleu", Techno := "pots_de_peinture", Place := place_piece.Bord, Vie := 600.0, Largeur := 5.12, Profondeur := 0.4, Hauteur := 3.84, Maxi := 999, Cible := true, Cout := array{ingredient{Id := "planche", Nombre := 2}}}
     genre_piece{Id := "mur_peint_rouge", Nom := "Mur peint en rouge", Techno := "pots_de_peinture", Place := place_piece.Bord, Vie := 600.0, Largeur := 5.12, Profondeur := 0.4, Hauteur := 3.84, Maxi := 999, Cible := true, Cout := array{ingredient{Id := "planche", Nombre := 2}}}
@@ -815,7 +789,7 @@ PiecesNouvelles:[]genre_piece = array:
     genre_piece{Id := "piscine", Nom := "Piscine", Techno := "piscine", Place := place_piece.Objet, Vie := 1335.0, Largeur := 2.22, Profondeur := 2.21, Hauteur := 0.62, Maxi := 4, Cible := false, Cout := array{}}
     genre_piece{Id := "monument", Nom := "Monument", Techno := "monument", Place := place_piece.Objet, Vie := 1500.0, Largeur := 1.96, Profondeur := 1.9, Hauteur := 3.17, Maxi := 4, Cible := false, Cout := array{}}
     genre_piece{Id := "barricade_en_pierre", Nom := "Barricade en pierre", Techno := "barricade_en_pierre", Place := place_piece.Objet, Vie := 900.0, Largeur := 4.8, Profondeur := 2.5, Hauteur := 0.87, Maxi := 40, Cible := true, Cout := array{}}
-    genre_piece{Id := "chaudron_d_huile", Nom := "Chaudron d'huile", Techno := "chaudron_d_huile", Place := place_piece.Objet, Vie := 600.0, Largeur := 1.14, Profondeur := 0.88, Hauteur := 1.34, Maxi := 10, Cible := true, Cout := array{}}
+    genre_piece{Id := "chaudron_d_huile", Nom := "Établi de forgeron (déco)", Techno := "chaudron_d_huile", Place := place_piece.Objet, Vie := 862.0, Largeur := 4.13, Profondeur := 4.35, Hauteur := 3.48, Maxi := 4, Cible := false, Cout := array{}}
     genre_piece{Id := "barricade_en_metal", Nom := "Barricade en métal", Techno := "barricade_en_metal", Place := place_piece.Objet, Vie := 1500.0, Largeur := 2.75, Profondeur := 0.66, Hauteur := 1.45, Maxi := 40, Cible := true, Cout := array{}}
     genre_piece{Id := "barbeles_electriques", Nom := "Barbelés électriques", Techno := "barbeles_electriques", Place := place_piece.Bord, Vie := 600.0, Largeur := 4.8, Profondeur := 0.83, Hauteur := 4.05, Maxi := 40, Cible := true, Cout := array{}}
     genre_piece{Id := "lames_tournantes", Nom := "Lames tournantes", Techno := "lames_tournantes", Place := place_piece.Bord, Vie := 900.0, Largeur := 1.76, Profondeur := 4.8, Hauteur := 1.58, Maxi := 20, Cible := true, Cout := array{}}
@@ -825,48 +799,48 @@ PiecesNouvelles:[]genre_piece = array:
     genre_piece{Id := "mur_laser", Nom := "Mur laser", Techno := "mur_laser", Place := place_piece.Bord, Vie := 5000.0, Largeur := 5.12, Profondeur := 0.4, Hauteur := 3.84, Maxi := 20, Cible := true, Cout := array{}}
     genre_piece{Id := "barricade_irradiee", Nom := "Barricade irradiée", Techno := "barricade_irradiee", Place := place_piece.Objet, Vie := 5000.0, Largeur := 2.44, Profondeur := 0.43, Hauteur := 1.27, Maxi := 30, Cible := true, Cout := array{}}
     genre_piece{Id := "fosse", Nom := "Fosse", Techno := "fosse", Place := place_piece.Objet, Vie := 500.0, Largeur := 4.61, Profondeur := 4.61, Hauteur := 0.43, Maxi := 20, Cible := false, Cout := array{}}
-    genre_piece{Id := "mine", Nom := "Mine", Techno := "mine", Place := place_piece.Objet, Vie := 100.0, Largeur := 1.33, Profondeur := 1.33, Hauteur := 0.12, Maxi := 30, Cible := false, Cout := array{}}
+    genre_piece{Id := "mine", Nom := "Mine", Techno := "mine", Place := place_piece.Objet, Vie := 100.0, Largeur := 0.35, Profondeur := 0.35, Hauteur := 1.3, Maxi := 30, Cible := false, Cout := array{}}
     genre_piece{Id := "mine_electrique", Nom := "Mine électrique", Techno := "mine_electrique", Place := place_piece.Objet, Vie := 100.0, Largeur := 1.27, Profondeur := 1.17, Hauteur := 0.75, Maxi := 30, Cible := false, Cout := array{}}
-    genre_piece{Id := "mine_a_acide", Nom := "Mine à acide", Techno := "mine_a_acide", Place := place_piece.Objet, Vie := 100.0, Largeur := 0.18, Profondeur := 0.18, Hauteur := 0.77, Maxi := 30, Cible := false, Cout := array{}}
+    genre_piece{Id := "mine_a_acide", Nom := "Petit réservoir (déco)", Techno := "mine_a_acide", Place := place_piece.Objet, Vie := 1456.0, Largeur := 0.18, Profondeur := 0.18, Hauteur := 0.77, Maxi := 4, Cible := false, Cout := array{}}
     genre_piece{Id := "plaque_electrique", Nom := "Plaque électrique", Techno := "plaque_electrique", Place := place_piece.Objet, Vie := 600.0, Largeur := 1.1, Profondeur := 0.6, Hauteur := 0.12, Maxi := 30, Cible := false, Cout := array{}}
-    genre_piece{Id := "mine_gelante", Nom := "Mine gelante", Techno := "mine_gelante", Place := place_piece.Objet, Vie := 100.0, Largeur := 0.69, Profondeur := 1.9, Hauteur := 1.13, Maxi := 30, Cible := false, Cout := array{}}
-    genre_piece{Id := "mine_a_fragmentation", Nom := "Mine à fragmentation", Techno := "mine_a_fragmentation", Place := place_piece.Objet, Vie := 100.0, Largeur := 0.35, Profondeur := 0.35, Hauteur := 1.3, Maxi := 30, Cible := false, Cout := array{}}
-    genre_piece{Id := "mine_a_plasma", Nom := "Mine à plasma", Techno := "mine_a_plasma", Place := place_piece.Objet, Vie := 100.0, Largeur := 1.27, Profondeur := 1.17, Hauteur := 0.74, Maxi := 30, Cible := false, Cout := array{}}
+    genre_piece{Id := "mine_gelante", Nom := "Bouteille de gaz (déco)", Techno := "mine_gelante", Place := place_piece.Objet, Vie := 1632.0, Largeur := 0.69, Profondeur := 1.9, Hauteur := 1.13, Maxi := 4, Cible := false, Cout := array{}}
+    genre_piece{Id := "mine_a_fragmentation", Nom := "Grille d'aération (déco)", Techno := "mine_a_fragmentation", Place := place_piece.Objet, Vie := 1874.0, Largeur := 1.33, Profondeur := 1.33, Hauteur := 0.12, Maxi := 4, Cible := false, Cout := array{}}
+    genre_piece{Id := "mine_a_plasma", Nom := "Lampe UV (déco)", Techno := "mine_a_plasma", Place := place_piece.Objet, Vie := 2072.0, Largeur := 1.27, Profondeur := 1.17, Hauteur := 0.74, Maxi := 4, Cible := false, Cout := array{}}
     genre_piece{Id := "porte_en_pierre", Nom := "Porte en pierre", Techno := "porte_en_pierre", Place := place_piece.Bord, Vie := 700.0, Largeur := 5.12, Profondeur := 0.4, Hauteur := 3.84, Maxi := 20, Cible := true, Cout := array{}}
     genre_piece{Id := "porte_en_metal", Nom := "Porte en métal", Techno := "porte_en_metal", Place := place_piece.Bord, Vie := 1300.0, Largeur := 5.12, Profondeur := 0.4, Hauteur := 3.84, Maxi := 20, Cible := true, Cout := array{}}
     genre_piece{Id := "herse", Nom := "Herse", Techno := "herse", Place := place_piece.Bord, Vie := 1900.0, Largeur := 5.12, Profondeur := 0.4, Hauteur := 3.84, Maxi := 20, Cible := true, Cout := array{}}
     genre_piece{Id := "sas_blinde", Nom := "Sas blindé", Techno := "sas_blinde", Place := place_piece.Bord, Vie := 2800.0, Largeur := 5.12, Profondeur := 0.4, Hauteur := 3.84, Maxi := 20, Cible := true, Cout := array{}}
     genre_piece{Id := "portail_militaire", Nom := "Portail militaire", Techno := "portail_militaire", Place := place_piece.Bord, Vie := 4800.0, Largeur := 5.12, Profondeur := 0.4, Hauteur := 3.84, Maxi := 20, Cible := true, Cout := array{}}
     genre_piece{Id := "porte_a_energie", Nom := "Porte à énergie", Techno := "porte_a_energie", Place := place_piece.Bord, Vie := 6500.0, Largeur := 5.12, Profondeur := 0.4, Hauteur := 3.84, Maxi := 20, Cible := true, Cout := array{}}
-    genre_piece{Id := "catapulte", Nom := "Catapulte", Techno := "catapulte", Place := place_piece.Objet, Vie := 818.0, Largeur := 1.46, Profondeur := 4.8, Hauteur := 3.04, Maxi := 6, Cible := true, Cout := array{}}
+    genre_piece{Id := "catapulte", Nom := "Mini-grue (déco)", Techno := "catapulte", Place := place_piece.Objet, Vie := 818.0, Largeur := 1.46, Profondeur := 4.8, Hauteur := 3.04, Maxi := 4, Cible := false, Cout := array{}}
     genre_piece{Id := "arbalete_fixe", Nom := "Arbalète fixe", Techno := "arbalete_fixe", Place := place_piece.Objet, Vie := 840.0, Largeur := 2.28, Profondeur := 1.32, Hauteur := 1.85, Maxi := 6, Cible := true, Cout := array{}}
     genre_piece{Id := "canon_de_rempart", Nom := "Canon de rempart", Techno := "canon_de_rempart", Place := place_piece.Objet, Vie := 1016.0, Largeur := 2.1, Profondeur := 3.61, Hauteur := 1.45, Maxi := 6, Cible := true, Cout := array{}}
     genre_piece{Id := "tourelle_automatique_niv_1", Nom := "Tourelle automatique niv. 1", Techno := "tourelle_automatique_niv_1", Place := place_piece.Objet, Vie := 1104.0, Largeur := 1.56, Profondeur := 3.34, Hauteur := 1.05, Maxi := 6, Cible := true, Cout := array{}}
     genre_piece{Id := "tourelle_automatique_niv_2", Nom := "Tourelle automatique niv. 2", Techno := "tourelle_automatique_niv_2", Place := place_piece.Objet, Vie := 1258.0, Largeur := 2.05, Profondeur := 3.75, Hauteur := 1.21, Maxi := 6, Cible := true, Cout := array{}}
     genre_piece{Id := "tourelle_automatique_niv_3", Nom := "Tourelle automatique niv. 3", Techno := "tourelle_automatique_niv_3", Place := place_piece.Objet, Vie := 1500.0, Largeur := 2.23, Profondeur := 4.74, Hauteur := 2.27, Maxi := 6, Cible := true, Cout := array{}}
-    genre_piece{Id := "tourelle_a_pompe", Nom := "Tourelle à pompe", Techno := "tourelle_a_pompe", Place := place_piece.Objet, Vie := 1544.0, Largeur := 3.04, Profondeur := 3.04, Hauteur := 0.21, Maxi := 6, Cible := true, Cout := array{}}
-    genre_piece{Id := "tourelle_a_acide", Nom := "Tourelle à acide", Techno := "tourelle_a_acide", Place := place_piece.Objet, Vie := 1566.0, Largeur := 1.7, Profondeur := 1.14, Hauteur := 1.24, Maxi := 6, Cible := true, Cout := array{}}
-    genre_piece{Id := "tourelle_lance_flammes", Nom := "Tourelle lance-flammes", Techno := "tourelle_lance_flammes", Place := place_piece.Objet, Vie := 1720.0, Largeur := 1.8, Profondeur := 4.14, Hauteur := 2.96, Maxi := 6, Cible := true, Cout := array{}}
-    genre_piece{Id := "tourelle_lance_missiles", Nom := "Tourelle lance-missiles", Techno := "tourelle_lance_missiles", Place := place_piece.Objet, Vie := 1742.0, Largeur := 1.29, Profondeur := 1.29, Hauteur := 4.94, Maxi := 6, Cible := true, Cout := array{}}
-    genre_piece{Id := "tourelle_givrante", Nom := "Tourelle givrante", Techno := "tourelle_givrante", Place := place_piece.Objet, Vie := 1742.0, Largeur := 2.47, Profondeur := 4.8, Hauteur := 3.36, Maxi := 6, Cible := true, Cout := array{}}
-    genre_piece{Id := "tourelle_mitrailleuse", Nom := "Tourelle mitrailleuse", Techno := "tourelle_mitrailleuse", Place := place_piece.Objet, Vie := 1808.0, Largeur := 1.4, Profondeur := 1.41, Hauteur := 1.87, Maxi := 6, Cible := true, Cout := array{}}
-    genre_piece{Id := "tourelle_lourde", Nom := "Tourelle lourde", Techno := "tourelle_lourde", Place := place_piece.Objet, Vie := 1852.0, Largeur := 3.18, Profondeur := 2.96, Hauteur := 3.44, Maxi := 6, Cible := true, Cout := array{}}
-    genre_piece{Id := "nid_de_drones", Nom := "Nid de drones", Techno := "nid_de_drones", Place := place_piece.Objet, Vie := 1984.0, Largeur := 1.62, Profondeur := 3.3, Hauteur := 1.68, Maxi := 6, Cible := true, Cout := array{}}
-    genre_piece{Id := "tourelle_tesla", Nom := "Tourelle tesla", Techno := "tourelle_tesla", Place := place_piece.Objet, Vie := 2006.0, Largeur := 1.2, Profondeur := 0.67, Hauteur := 1.7, Maxi := 6, Cible := true, Cout := array{}}
-    genre_piece{Id := "tourelle_laser", Nom := "Tourelle laser", Techno := "tourelle_laser", Place := place_piece.Objet, Vie := 2094.0, Largeur := 1.4, Profondeur := 1.2, Hauteur := 1.93, Maxi := 6, Cible := true, Cout := array{}}
-    genre_piece{Id := "tourelle_a_plasma", Nom := "Tourelle à plasma", Techno := "tourelle_a_plasma", Place := place_piece.Objet, Vie := 2160.0, Largeur := 2.5, Profondeur := 2.5, Hauteur := 5.42, Maxi := 6, Cible := true, Cout := array{}}
+    genre_piece{Id := "tourelle_a_pompe", Nom := "Socle blindé (déco)", Techno := "tourelle_a_pompe", Place := place_piece.Objet, Vie := 1544.0, Largeur := 3.04, Profondeur := 3.04, Hauteur := 0.21, Maxi := 4, Cible := false, Cout := array{}}
+    genre_piece{Id := "tourelle_a_acide", Nom := "Chariot de bonbonnes (déco)", Techno := "tourelle_a_acide", Place := place_piece.Objet, Vie := 1566.0, Largeur := 1.7, Profondeur := 1.14, Hauteur := 1.24, Maxi := 4, Cible := false, Cout := array{}}
+    genre_piece{Id := "tourelle_lance_flammes", Nom := "Réserve de gaz (déco)", Techno := "tourelle_lance_flammes", Place := place_piece.Objet, Vie := 1720.0, Largeur := 1.8, Profondeur := 4.14, Hauteur := 2.96, Maxi := 4, Cible := false, Cout := array{}}
+    genre_piece{Id := "tourelle_lance_missiles", Nom := "Mât radar (déco)", Techno := "tourelle_lance_missiles", Place := place_piece.Objet, Vie := 1742.0, Largeur := 1.29, Profondeur := 1.29, Hauteur := 4.94, Maxi := 4, Cible := false, Cout := array{}}
+    genre_piece{Id := "tourelle_givrante", Nom := "Grande cuve (déco)", Techno := "tourelle_givrante", Place := place_piece.Objet, Vie := 1742.0, Largeur := 2.47, Profondeur := 4.8, Hauteur := 3.36, Maxi := 4, Cible := false, Cout := array{}}
+    genre_piece{Id := "tourelle_mitrailleuse", Nom := "Antenne parabolique (déco)", Techno := "tourelle_mitrailleuse", Place := place_piece.Objet, Vie := 1808.0, Largeur := 1.4, Profondeur := 1.41, Hauteur := 1.87, Maxi := 4, Cible := false, Cout := array{}}
+    genre_piece{Id := "tourelle_lourde", Nom := "Radar (déco)", Techno := "tourelle_lourde", Place := place_piece.Objet, Vie := 1852.0, Largeur := 3.18, Profondeur := 2.96, Hauteur := 3.44, Maxi := 4, Cible := false, Cout := array{}}
+    genre_piece{Id := "nid_de_drones", Nom := "Drone de garde", Techno := "nid_de_drones", Place := place_piece.Objet, Vie := 1984.0, Largeur := 1.54, Profondeur := 1.1, Hauteur := 0.67, Maxi := 6, Cible := true, Cout := array{}}
+    genre_piece{Id := "tourelle_tesla", Nom := "Transformateur tesla", Techno := "tourelle_tesla", Place := place_piece.Objet, Vie := 2006.0, Largeur := 1.2, Profondeur := 0.67, Hauteur := 1.7, Maxi := 6, Cible := true, Cout := array{}}
+    genre_piece{Id := "tourelle_laser", Nom := "Parabole laser", Techno := "tourelle_laser", Place := place_piece.Objet, Vie := 2094.0, Largeur := 1.4, Profondeur := 1.2, Hauteur := 1.93, Maxi := 6, Cible := true, Cout := array{}}
+    genre_piece{Id := "tourelle_a_plasma", Nom := "Antenne à plasma", Techno := "tourelle_a_plasma", Place := place_piece.Objet, Vie := 2160.0, Largeur := 2.5, Profondeur := 2.5, Hauteur := 5.42, Maxi := 6, Cible := true, Cout := array{}}
     genre_piece{Id := "projecteur", Nom := "Projecteur", Techno := "projecteur", Place := place_piece.Objet, Vie := 1214.0, Largeur := 3.59, Profondeur := 0.42, Hauteur := 0.63, Maxi := 3, Cible := false, Cout := array{}}
-    genre_piece{Id := "sirene_leurre", Nom := "Sirène leurre", Techno := "sirene_leurre", Place := place_piece.Objet, Vie := 1214.0, Largeur := 0.38, Profondeur := 0.65, Hauteur := 3.3, Maxi := 3, Cible := false, Cout := array{}}
+    genre_piece{Id := "sirene_leurre", Nom := "Haut-parleur (déco)", Techno := "sirene_leurre", Place := place_piece.Objet, Vie := 1214.0, Largeur := 0.38, Profondeur := 0.65, Hauteur := 3.3, Maxi := 4, Cible := false, Cout := array{}}
     genre_piece{Id := "ventilateur", Nom := "Ventilateur", Techno := "ventilateur", Place := place_piece.Objet, Vie := 1390.0, Largeur := 0.58, Profondeur := 0.59, Hauteur := 1.68, Maxi := 3, Cible := false, Cout := array{}}
     genre_piece{Id := "robot_de_reparation", Nom := "Robot de réparation", Techno := "robot_de_reparation", Place := place_piece.Objet, Vie := 1764.0, Largeur := 0.61, Profondeur := 0.5, Hauteur := 1.12, Maxi := 3, Cible := false, Cout := array{}}
-    genre_piece{Id := "drone_de_surveillance", Nom := "Drone de surveillance", Techno := "drone_de_surveillance", Place := place_piece.Objet, Vie := 1896.0, Largeur := 1.54, Profondeur := 1.1, Hauteur := 0.67, Maxi := 3, Cible := false, Cout := array{}}
+    genre_piece{Id := "drone_de_surveillance", Nom := "Conteneur militaire (déco)", Techno := "drone_de_surveillance", Place := place_piece.Objet, Vie := 1896.0, Largeur := 1.62, Profondeur := 3.3, Hauteur := 1.68, Maxi := 4, Cible := false, Cout := array{}}
     genre_piece{Id := "champ_de_force", Nom := "Champ de force", Techno := "champ_de_force", Place := place_piece.Objet, Vie := 2116.0, Largeur := 1.6, Profondeur := 1.45, Hauteur := 2.97, Maxi := 3, Cible := false, Cout := array{}}
     genre_piece{Id := "canon_a_joueurs", Nom := "Canon à joueurs", Techno := "canon_a_joueurs", Place := place_piece.Objet, Vie := 600.0, Largeur := 3.83, Profondeur := 1.04, Hauteur := 2.44, Maxi := 3, Cible := false, Cout := array{}}
     genre_piece{Id := "teleporteur", Nom := "Téléporteur", Techno := "teleporteur", Place := place_piece.Objet, Vie := 1050.0, Largeur := 1.86, Profondeur := 0.7, Hauteur := 1.6, Maxi := 2, Cible := false, Cout := array{}}
-    genre_piece{Id := "baliste_geante", Nom := "Baliste géante", Techno := "baliste_geante", Place := place_piece.Objet, Vie := 1280.0, Largeur := 1.62, Profondeur := 0.93, Hauteur := 1.56, Maxi := 6, Cible := true, Cout := array{}}
+    genre_piece{Id := "baliste_geante", Nom := "Bras harponneur", Techno := "baliste_geante", Place := place_piece.Objet, Vie := 1280.0, Largeur := 1.62, Profondeur := 0.93, Hauteur := 1.56, Maxi := 6, Cible := true, Cout := array{}}
     genre_piece{Id := "aimant_geant", Nom := "Aimant géant", Techno := "aimant_geant", Place := place_piece.Objet, Vie := 1280.0, Largeur := 2.43, Profondeur := 3.39, Hauteur := 4.93, Maxi := 6, Cible := true, Cout := array{}}
     genre_piece{Id := "foreuse_chauffante", Nom := "Foreuse chauffante", Techno := "foreuse_chauffante", Place := place_piece.Objet, Vie := 900.0, Largeur := 0.84, Profondeur := 1.79, Hauteur := 3.84, Maxi := 3, Cible := false, Cout := array{}}
-    genre_piece{Id := "canon_a_impulsion", Nom := "Canon à impulsion", Techno := "canon_a_impulsion", Place := place_piece.Objet, Vie := 1280.0, Largeur := 1.3, Profondeur := 1.3, Hauteur := 2.56, Maxi := 6, Cible := true, Cout := array{}}
+    genre_piece{Id := "canon_a_impulsion", Nom := "Radar à impulsion", Techno := "canon_a_impulsion", Place := place_piece.Objet, Vie := 1280.0, Largeur := 1.3, Profondeur := 1.3, Hauteur := 2.56, Maxi := 6, Cible := true, Cout := array{}}
     genre_piece{Id := "purificateur_d_air", Nom := "Purificateur d'air", Techno := "purificateur_d_air", Place := place_piece.Objet, Vie := 900.0, Largeur := 3.87, Profondeur := 2.14, Hauteur := 3.6, Maxi := 2, Cible := false, Cout := array{}}
     genre_piece{Id := "sol_metal", Nom := "Sol ou toit en métal", Techno := "construction_en_metal", Place := place_piece.Plancher, Vie := 1200.0, Largeur := 5.12, Profondeur := 5.12, Hauteur := 0.12, Maxi := 999, Cible := false, Cout := array{ingredient{Id := "lingot_de_fer", Nombre := 2}, ingredient{Id := "ciment", Nombre := 1}}}
     genre_piece{Id := "mur_metal", Nom := "Mur en métal", Techno := "construction_en_metal", Place := place_piece.Bord, Vie := 1200.0, Largeur := 5.12, Profondeur := 0.4, Hauteur := 3.84, Maxi := 999, Cible := true, Cout := array{ingredient{Id := "lingot_de_fer", Nombre := 2}, ingredient{Id := "ciment", Nombre := 1}}}
@@ -1046,7 +1020,6 @@ Articles:[]article = array:
     article{Id := "plastique", Genre := "vie", Niveau := 20, Lot := 10, Achat := 55, Vente := 13}
     article{Id := "verre", Genre := "vie", Niveau := 12, Lot := 20, Achat := 80, Vente := 20}
     article{Id := "caoutchouc", Genre := "vie", Niveau := 11, Lot := 20, Achat := 75, Vente := 18}
-    article{Id := "eau", Genre := "vie", Niveau := 1, Lot := 20, Achat := 36, Vente := 9}
     article{Id := "graine", Genre := "vie", Niveau := 1, Lot := 20, Achat := 36, Vente := 9}
     article{Id := "legume", Genre := "vie", Niveau := 1, Lot := 20, Achat := 36, Vente := 9}
     article{Id := "conserve", Genre := "vie", Niveau := 14, Lot := 20, Achat := 85, Vente := 21}
@@ -1071,7 +1044,7 @@ Articles:[]article = array:
     article{Id := "planche", Genre := "vie", Niveau := 11, Lot := 5, Achat := 175, Vente := 43}
     article{Id := "roue", Genre := "metal", Niveau := 12, Lot := 5, Achat := 120, Vente := 30}
     article{Id := "engrenage", Genre := "metal", Niveau := 15, Lot := 10, Achat := 100, Vente := 25}
-    article{Id := "ciment", Genre := "metal", Niveau := 16, Lot := 10, Achat := 50, Vente := 12}
+    article{Id := "ciment", Genre := "metal", Niveau := 16, Lot := 20, Achat := 95, Vente := 23}
     article{Id := "canon", Genre := "metal", Niveau := 20, Lot := 5, Achat := 270, Vente := 67}
     article{Id := "poudre", Genre := "technique", Niveau := 20, Lot := 10, Achat := 140, Vente := 35}
     article{Id := "mecanisme_d_arme", Genre := "technique", Niveau := 22, Lot := 2, Achat := 170, Vente := 42}

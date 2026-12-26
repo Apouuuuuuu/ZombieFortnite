@@ -312,6 +312,8 @@ piece_vivante := class<unique>:
     Tourelle:?tourelle = false
     Piege:?piege = false
     var Balles:int = 30
+    # Ce que la machine a produit et qu'on n'a pas encore pris.
+    var Stock:int = 0
     var DernierTir:float = 0.0
     Porte:logic = false
     var Ouverte:logic = false
@@ -639,7 +641,8 @@ base_du_joueur := class:
         LaTourelle := for (T : Tourelles, T.Id = V.Id) do T
         LePiege := for (T : Pieges + PiegesNouveaux, T.Id = V.Id) do T
         # Ce qu'on peut faire avec : ouvrir un menu, dormir. Les portes s'ouvrent comme dans Fortnite.
-        Texte := if (T := LaTourelle[0], T.Munition <> "") then "Recharger" else Jeu.TexteUtiliser(V.Id)
+        Simple := Jeu.TexteUtiliser(V.Id)
+        Texte := if (Simple <> "") then Simple else if (Jeu.AUnEtat[V.Id]) then "Voir l'état" else ""
         var Lampe:?entity = false
         if (Eclaire[V.Id]):
             Lueur := Jeu.Magasin().Lumiere(Place.Translation + vector3{Left := 0.0, Up := 120.0, Forward := 0.0}, 40.0, 900.0)
@@ -777,19 +780,19 @@ ToutesPieces:[]genre_piece = array:
     genre_piece{Id := "torche_murale", Nom := "Torche murale", Techno := "torche_murale", Place := place_piece.Mural, Vie := 50.0, Largeur := 0.35, Profondeur := 0.4, Hauteur := 1.2, Maxi := 20, Cible := false, Cout := array{}}
     genre_piece{Id := "camp_de_bucherons", Nom := "Camp de bûcherons", Techno := "camp_de_bucherons", Place := place_piece.Objet, Vie := 300.0, Largeur := 4.4, Profondeur := 1.0, Hauteur := 1.05, Maxi := 3, Cible := false, Cout := array{}}
     genre_piece{Id := "carriere_de_pierre", Nom := "Carrière de pierre", Techno := "carriere_de_pierre", Place := place_piece.Objet, Vie := 300.0, Largeur := 3.86, Profondeur := 2.71, Hauteur := 2.36, Maxi := 3, Cible := false, Cout := array{}}
-    genre_piece{Id := "collecteur_d_eau", Nom := "Collecteur d'eau", Techno := "collecteur_d_eau", Place := place_piece.Objet, Vie := 300.0, Largeur := 2.23, Profondeur := 1.47, Hauteur := 1.93, Maxi := 3, Cible := false, Cout := array{}}
+    genre_piece{Id := "collecteur_d_eau", Nom := "Vieux puits (déco)", Techno := "collecteur_d_eau", Place := place_piece.Objet, Vie := 300.0, Largeur := 2.23, Profondeur := 1.47, Hauteur := 1.93, Maxi := 3, Cible := false, Cout := array{}}
     genre_piece{Id := "pics_en_bois", Nom := "Pics en bois", Techno := "pics_en_bois", Place := place_piece.Objet, Vie := 150.0, Largeur := 4.8, Profondeur := 0.32, Hauteur := 1.75, Maxi := 40, Cible := false, Cout := array{}}
     genre_piece{Id := "sacs_de_sable", Nom := "Sacs de sable", Techno := "sacs_de_sable", Place := place_piece.Bord, Vie := 350.0, Largeur := 2.78, Profondeur := 0.87, Hauteur := 1.0, Maxi := 40, Cible := true, Cout := array{}}
     genre_piece{Id := "barricade_en_bois", Nom := "Barricade en bois", Techno := "barricade_en_bois", Place := place_piece.Objet, Vie := 350.0, Largeur := 1.58, Profondeur := 0.4, Hauteur := 1.69, Maxi := 40, Cible := true, Cout := array{}}
     genre_piece{Id := "cloche_d_alarme", Nom := "Cloche d'alarme", Techno := "cloche_d_alarme", Place := place_piece.Objet, Vie := 200.0, Largeur := 0.57, Profondeur := 0.53, Hauteur := 3.21, Maxi := 1, Cible := false, Cout := array{}}
     genre_piece{Id := "douve_de_pieux", Nom := "Douve de pieux", Techno := "douve_de_pieux", Place := place_piece.Objet, Vie := 400.0, Largeur := 4.8, Profondeur := 0.58, Hauteur := 1.21, Maxi := 40, Cible := false, Cout := array{}}
-    genre_piece{Id := "forge", Nom := "Forge", Techno := "forge", Place := place_piece.Objet, Vie := 400.0, Largeur := 4.13, Profondeur := 4.35, Hauteur := 3.48, Maxi := 2, Cible := false, Cout := array{}}
+    genre_piece{Id := "forge", Nom := "Forge", Techno := "forge", Place := place_piece.Objet, Vie := 400.0, Largeur := 1.14, Profondeur := 0.88, Hauteur := 1.34, Maxi := 2, Cible := false, Cout := array{}}
     genre_piece{Id := "canape", Nom := "Canapé", Techno := "canape", Place := place_piece.Objet, Vie := 200.0, Largeur := 2.58, Profondeur := 0.86, Hauteur := 1.22, Maxi := 4, Cible := false, Cout := array{}}
     genre_piece{Id := "etabli_renforce", Nom := "Établi renforcé", Techno := "etabli_renforce", Place := place_piece.Objet, Vie := 400.0, Largeur := 2.56, Profondeur := 0.7, Hauteur := 0.88, Maxi := 2, Cible := false, Cout := array{}}
     genre_piece{Id := "table_de_soins", Nom := "Table de soins", Techno := "table_de_soins", Place := place_piece.Objet, Vie := 300.0, Largeur := 2.43, Profondeur := 1.3, Hauteur := 1.08, Maxi := 2, Cible := false, Cout := array{}}
     genre_piece{Id := "barbeles", Nom := "Barbelés", Techno := "barbeles", Place := place_piece.Bord, Vie := 300.0, Largeur := 4.8, Profondeur := 1.51, Hauteur := 1.39, Maxi := 40, Cible := false, Cout := array{}}
     genre_piece{Id := "broyeur", Nom := "Broyeur", Techno := "broyeur", Place := place_piece.Objet, Vie := 400.0, Largeur := 0.98, Profondeur := 0.96, Hauteur := 1.44, Maxi := 2, Cible := false, Cout := array{}}
-    genre_piece{Id := "tour_de_guet", Nom := "Tour de guet", Techno := "tour_de_guet", Place := place_piece.Objet, Vie := 500.0, Largeur := 2.64, Profondeur := 2.64, Hauteur := 4.9, Maxi := 4, Cible := false, Cout := array{}}
+    genre_piece{Id := "tour_de_guet", Nom := "Tour-réservoir", Techno := "tour_de_guet", Place := place_piece.Objet, Vie := 500.0, Largeur := 2.64, Profondeur := 2.64, Hauteur := 4.9, Maxi := 4, Cible := false, Cout := array{}}
     genre_piece{Id := "coffre_en_metal", Nom := "Coffre en métal", Techno := "coffre_en_metal", Place := place_piece.Objet, Vie := 400.0, Largeur := 1.3, Profondeur := 1.19, Hauteur := 0.87, Maxi := 6, Cible := false, Cout := array{}}
     genre_piece{Id := "piege_a_ours", Nom := "Piège à ours", Techno := "piege_a_ours", Place := place_piece.Objet, Vie := 200.0, Largeur := 1.61, Profondeur := 0.89, Hauteur := 0.66, Maxi := 30, Cible := false, Cout := array{}}
     genre_piece{Id := "chausse_trappes", Nom := "Chausse-trappes", Techno := "chausse_trappes", Place := place_piece.Objet, Vie := 250.0, Largeur := 1.09, Profondeur := 1.37, Hauteur := 1.45, Maxi := 30, Cible := false, Cout := array{}}

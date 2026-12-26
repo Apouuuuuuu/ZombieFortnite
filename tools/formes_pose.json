@@ -48,7 +48,7 @@
 "/CR_Legacy/Playsets/PlaysetProps/PPID_CR_Legacy_Apollo_Barriers_Wood02",
 "/Shogun_Comp/SetupAssets/Maps/PPIDs/PPID_Shogun_Comp_BP_ClayTile_Bell_A_a1e04629",
 "/AlleyT_Comp/SetupAssets/Maps/PPIDs/PPID_AlleyT_Comp_Apollo_Fortified_Barricade_02_c55707ca",
-"/CRP_Primal/SetupAssets/Maps/PPIDs/PPID_CRP_Primal_Apollo_DinoVillage_Forge_01",
+"/CR_Legacy/Playsets/PlaysetProps/PPID_CR_Legacy_Stump_Anvil_CP",
 "/CRP_Chonkers/SetupAssets/Maps/PPIDs/PPID_CRP_Chonkers_Apollo_Suburban_Couch_01",
 "/RRails_Comp/SetupAssets/Maps/PPIDs/PPID_RRails_Comp_Apollo_HighTower_SLC_WorkBench_02_d9c97f5a",
 "/CR_Legacy/Playsets/PlaysetProps/PPID_Hospital_OperatingTable",
@@ -117,7 +117,7 @@
 "/CR_Legacy/Creative/Maps/Prefabs/Props/PPIDs/PPID_CR_Legacy_Apollo_Welcome_KiddiePool_01_3dd08920",
 "/Latte_Comp/SetupAssets/Maps/PPIDs/PPID_Latte_Comp_BP_BeefJerky_BearStatue_A_769434bb",
 "/Desert_Comp/SetupAssets/Maps/PPIDs/PPID_Desert_Comp_BP_Street_ConcretePlanters_A_3964283f",
-"/CR_Legacy/Playsets/PlaysetProps/PPID_CR_Legacy_Stump_Anvil_CP",
+"/CRP_Primal/SetupAssets/Maps/PPIDs/PPID_CRP_Primal_Apollo_DinoVillage_Forge_01",
 "/AlleyT_Comp/SetupAssets/Maps/PPIDs/PPID_AlleyT_Comp_Apollo_Fortified_Barricade_04_26ab3781",
 "/Drome_Comp/SetupAssets/Maps/PPIDs/PPID_Drome_Comp_BP_Chainlink_Fence_Barbed_A_A_A_6a8ed6bf",
 "/FreakyF_Comp/SetupAssets/Maps/PPIDs/PPID_FreakyF_Comp_Logcamp_Saw_01_e15cd972",
@@ -127,11 +127,11 @@
 "/Dvoyager_Comp/SetupAssets/Maps/PPIDs/PPID_Dvoyager_Comp_FNEC_Electric_Fence_B_1d37bf6d",
 "/RRails_Comp/SetupAssets/Maps/PPIDs/PPID_RRails_Comp_BP_Merc_Barricade_A_a652c7bc",
 "/SevenB_Comp/SetupAssets/Maps/PPIDs/PPID_SevenB_Comp_BP_LightBeam_Floor_VentCover_B_60580882",
-"/SevenB_Comp/SetupAssets/Maps/PPIDs/PPID_SevenB_Comp_BP_LightBeam_Floor_VentCover_B_A_208d27e3",
+"/CR_Legacy/Playsets/PlaysetProps/PPID_CR_Legacy_Apollo_OilRig_Bomb_02",
 "/OXR_Comp/SetupAssets/Maps/PPIDs/PPID_OXR_Comp_BP_CrewCut_UVTrap_A_535baf9b",
 "/OXR_Comp/SetupAssets/Maps/PPIDs/PPID_OXR_Comp_BP_CrewCut_SmallTank_A_c470a10f",
 "/CRG_Props/SetupAssets/Maps/PPIDs/PPID_CRG_Props_CP_Stovetop_01_14674518",
-"/CR_Legacy/Playsets/PlaysetProps/PPID_CR_Legacy_Apollo_OilRig_Bomb_02",
+"/SevenB_Comp/SetupAssets/Maps/PPIDs/PPID_SevenB_Comp_BP_LightBeam_Floor_VentCover_B_A_208d27e3",
 "/Megalodon_Comp/SetupAssets/Maps/PPIDs/PPID_Megalodon_Comp_BP_Construction_MiniCrane_A_B_d993074f",
 "/CRP_Primal/SetupAssets/Maps/PPIDs/PPID_CRP_Primal_Apollo_DarkVillage_WeaponRack_01",
 "/CR_Legacy/Playsets/PlaysetProps/PPID_CR_Legacy_Cannon",
@@ -145,7 +145,7 @@
 "/OXR_Comp/SetupAssets/Maps/PPIDs/PPID_OXR_Comp_BP_CrewCut_StorageTank_A_357fcd5c",
 "/OXR_Comp/SetupAssets/Maps/PPIDs/PPID_OXR_Comp_BP_CrewCut_SmallSatellite_A_cdc799bf",
 "/CR_Legacy/Playsets/PlaysetProps/PPID_CR_Legacy_Apollo_OilRig_Radar_02",
-"/Gbase_Comp/SetupAssets/Maps/PPIDs/PPID_Gbase_Comp_BP_AxisMandate_MidContainer_A_2b17060c",
+"/FrenzyF_Comp/SetupAssets/Maps/PPIDs/PPID_FrenzyF_Comp_Asteria_Farm_Drone_A_6dc04316",
 "/CR_Legacy/Playsets/PlaysetProps/PPID_CR_Legacy_PowerTransformer01",
 "/OXR_Comp/SetupAssets/Maps/PPIDs/PPID_OXR_Comp_BP_CrewCut_SmallSatellite_B_f943e789",
 "/Dvoyager_Comp/SetupAssets/Maps/PPIDs/PPID_Dvoyager_Comp_BP_DarkNexus_SatelliteSmall_A_a243ef97",
@@ -153,7 +153,7 @@
 "/CR_Legacy/Playsets/PlaysetProps/PPID_CR_Legacy_MilitaryBase_LoudSpeaker_Square",
 "/Kappa_Comp/SetupAssets/Maps/PPIDs/PPID_Kappa_Comp_BP_Appliance_IndoorFan_Floor_A_1949ce8c",
 "/OXR_Comp/SetupAssets/Maps/PPIDs/PPID_OXR_Comp_BP_CozyTea_Robot_A_7c6f5e6a",
-"/FrenzyF_Comp/SetupAssets/Maps/PPIDs/PPID_FrenzyF_Comp_Asteria_Farm_Drone_A_6dc04316",
+"/Gbase_Comp/SetupAssets/Maps/PPIDs/PPID_Gbase_Comp_BP_AxisMandate_MidContainer_A_2b17060c",
 "/Gbase_Comp/SetupAssets/Maps/PPIDs/PPID_Gbase_Comp_BP_AxisMandate_Generator_A_0ddc6d4f",
 "/BeanstalkLevel_Composition/SetupAssets/Maps/PPIDs/PPID_BeanstalkLevel_Composition_FG01_Cannon_Support_e2de4c8b",
 "/SevenB_Comp/SetupAssets/Maps/PPIDs/PPID_SevenB_Comp_Artemis_Seven_RiftGenerator_01_9e0ec348",
@@ -413,7 +413,7 @@
 "/Hera/Sets/LightBeam/Blueprints/Floor/BP_LightBeam_Floor_VentCover_B.BP_LightBeam_Floor_VentCover_B_C"
 ],
 [
-"mine",
+"mine_a_fragmentation",
 10,
 "/Hera/Sets/LightBeam/Blueprints/Floor/BP_LightBeam_Floor_VentCover_B_A.BP_LightBeam_Floor_VentCover_B_A_C"
 ],
@@ -935,11 +935,11 @@
 "debut": 696
 },
 "forge": {
-"rang": 48,
-"avant": -0.5,
-"gauche": -2.5,
-"haut": 1.0,
-"taille": 1.0,
+"rang": 117,
+"avant": -2.4,
+"gauche": 0.8,
+"haut": 3.2,
+"taille": 1.6,
 "quart": 0,
 "n": 0,
 "debut": -1
@@ -1625,11 +1625,11 @@
 "debut": 736
 },
 "chaudron_d_huile": {
-"rang": 117,
-"avant": -2.4,
-"gauche": 0.8,
-"haut": 3.2,
-"taille": 1.6,
+"rang": 48,
+"avant": -0.5,
+"gauche": -2.5,
+"haut": 1.0,
+"taille": 1.0,
 "quart": 0,
 "n": 0,
 "debut": -1
@@ -1725,14 +1725,14 @@
 "debut": 766
 },
 "mine": {
-"rang": 127,
-"avant": 0.1,
-"gauche": 66.4,
-"haut": 8.1,
-"taille": 0.26,
+"rang": 131,
+"avant": -0.0,
+"gauche": 0.0,
+"haut": 0.0,
+"taille": 1.354,
 "quart": 0,
-"n": 10,
-"debut": 776
+"n": 0,
+"debut": -1
 },
 "mine_electrique": {
 "rang": 128,
@@ -1765,14 +1765,14 @@
 "debut": -1
 },
 "mine_a_fragmentation": {
-"rang": 131,
-"avant": -0.0,
-"gauche": 0.0,
-"haut": 0.0,
-"taille": 1.354,
+"rang": 127,
+"avant": 0.1,
+"gauche": 66.4,
+"haut": 8.1,
+"taille": 0.26,
 "quart": 0,
-"n": 0,
-"debut": -1
+"n": 10,
+"debut": 776
 },
 "catapulte": {
 "rang": 132,
@@ -1905,12 +1905,12 @@
 "debut": -1
 },
 "nid_de_drones": {
-"rang": 145,
+"rang": 153,
 "avant": -0.0,
 "gauche": 0.0,
-"haut": -1.0,
+"haut": 0.0,
 "taille": 1.0,
-"quart": 2,
+"quart": 0,
 "n": 0,
 "debut": -1
 },
@@ -1985,12 +1985,12 @@
 "debut": -1
 },
 "drone_de_surveillance": {
-"rang": 153,
+"rang": 145,
 "avant": -0.0,
 "gauche": 0.0,
-"haut": 0.0,
+"haut": -1.0,
 "taille": 1.0,
-"quart": 0,
+"quart": 2,
 "n": 0,
 "debut": -1
 },
@@ -2547,9 +2547,9 @@
 1.21
 ],
 "forge": [
-4.13,
-4.35,
-3.48
+1.14,
+0.88,
+1.34
 ],
 "canape": [
 2.58,
@@ -2892,9 +2892,9 @@
 0.87
 ],
 "chaudron_d_huile": [
-1.14,
-0.88,
-1.34
+4.13,
+4.35,
+3.48
 ],
 "barricade_en_metal": [
 2.75,
@@ -2942,9 +2942,9 @@
 0.43
 ],
 "mine": [
-1.33,
-1.33,
-0.12
+0.35,
+0.35,
+1.3
 ],
 "mine_electrique": [
 1.27,
@@ -2962,9 +2962,9 @@
 0.09
 ],
 "mine_a_fragmentation": [
-0.35,
-0.35,
-1.3
+1.33,
+1.33,
+0.12
 ],
 "catapulte": [
 1.46,
@@ -3032,9 +3032,9 @@
 3.44
 ],
 "nid_de_drones": [
-1.62,
-3.3,
-1.68
+1.54,
+1.1,
+0.67
 ],
 "tourelle_tesla": [
 1.2,
@@ -3072,9 +3072,9 @@
 1.12
 ],
 "drone_de_surveillance": [
-1.54,
-1.1,
-0.67
+1.62,
+3.3,
+1.68
 ],
 "champ_de_force": [
 1.6,
