@@ -191,7 +191,25 @@ combat := class:
                     set DernierPoint = Maintenant
                     for (P : Jeu.Base().Pieces, T := P.Tourelle?):
                         Pres := if (Z := PlusProcheZombie[P.Position, 1000000.0]) then Distance(Z(1), P.Position) else -1.0
-                        Print("TOURELLE {T.Id} balles {P.Balles} courant {if (Allume?) then "oui" else "non"} produit {Produit} demande {Demande} zombie a {Pres} portee {T.Portee} horde {Jeu.Horde.Length}")
+                        var Sorte:string = "fausse"
+                        if (D := P.Vraie?):
+                            Visee := D.GetTarget()
+                            set Sorte = if (Visee?) then "vraie, vise" else "vraie, sans cible"
+                        Print("TOURELLE {Sorte} {T.Id} balles {P.Balles} courant {if (Allume?) then "oui" else "non"} produit {Produit} demande {Demande} zombie a {Pres} portee {T.Portee} horde {Jeu.Horde.Length}")
+                # Les vraies tourelles : ouvertes quand elles ont du courant et des munitions, fermées sinon.
+                for (P : Jeu.Base().Pieces, P.Debout?, D := P.Vraie?, T := P.Tourelle?):
+                    if (T.Munition <> "", P.Balles <= 0):
+                        Recharger(P, T)
+                    Prete := if (Allume? or not DemandeDuCourant[T.Id], T.Munition = "" or P.Balles > 0) then true else false
+                    if (Prete?, not P.VraieAllumee?):
+                        D.Enable()
+                        set P.VraieAllumee = true
+                    else if (not Prete?, P.VraieAllumee?):
+                        D.Disable()
+                        set P.VraieAllumee = false
+                    Visee := D.GetTarget()
+                    if (Prete?, not Visee?, Cible := PlusProcheZombie[P.Position + vector3{Left := 0.0, Up := T.Hauteur, Forward := 0.0}, T.Portee]):
+                        D.SetTarget(Cible(0))
                 for (P : Jeu.Base().Pieces, T := P.Tourelle?, Maintenant - P.DernierTir >= T.Delai * Lenteur):
                     if (Allume? or not DemandeDuCourant[T.Id]):
                         TirerAvec(P, T, Maintenant)
@@ -213,8 +231,10 @@ combat := class:
                 set P.DernierTir = Maintenant
                 if (T.Munition <> ""):
                     set P.Balles -= 1
-                TournerVers(P, Cible(1))
-                Trait(Bouche, Cible(1), T.Tir)
+                # La vraie tourelle tourne et tire toute seule : pas de trait dessiné par-dessus.
+                if (not P.Vraie?):
+                    TournerVers(P, Cible(1))
+                    Trait(Bouche, Cible(1), T.Tir)
                 Hote := Jeu.Base().Hote
                 if (T.Rayon > 0.0):
                     if (T.Degats >= 60.0):

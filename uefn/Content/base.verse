@@ -314,6 +314,10 @@ piece_vivante := class<unique>:
     var Balles:int = 30
     # Ce que la machine a produit et qu'on n'a pas encore pris.
     var Stock:int = 0
+    # La vraie tourelle Fortnite qui tient sa place, et son rang dans la réserve.
+    Vraie:?automated_turret_device = false
+    RangVraie:int = -1
+    var VraieAllumee:logic = false
     var DernierTir:float = 0.0
     Porte:logic = false
     var Ouverte:logic = false
@@ -633,12 +637,30 @@ base_du_joueur := class:
             L.RemoveFromParent()
         if (O := P.Corps?):
             Jeu.Magasin().Ranger(O)
+        if (D := P.Vraie?):
+            D.Disable()
+            DeplacerAppareil(D, -20000.0 + 400.0 * P.RangVraie, 13000.0, -3000.0, 0.0)
+            if (set Jeu.VraiesPrises[P.RangVraie] = false) {}
 
     Creer(V:piece_sauvee, G:genre_piece):void =
         Place := Placement(V, G.Place)
         Degres := 90.0 * V.Quart
-        Corps := Jeu.Magasin().Sortir(V.Id, Place.Translation, Degres, 1.0)
         LaTourelle := for (T : Tourelles, T.Id = V.Id) do T
+        # Les tourelles automatiques sont les vraies de Fortnite : elles tournent, visent et tirent comme dans le jeu.
+        var Vraie:?automated_turret_device = false
+        var RangVraie:int = -1
+        if (V.Id = "tourelle_automatique_niv_1" or V.Id = "tourelle_automatique_niv_2" or V.Id = "tourelle_automatique_niv_3", T := LaTourelle[0], Prise := Jeu.PrendreVraie[]):
+            set Vraie = option{Prise(1)}
+            set RangVraie = Prise(0)
+            DeplacerAppareil(Prise(1), Place.Translation.Forward, Place.Translation.Left, Place.Translation.Up, Degres)
+            Prise(1).SetDamage(1.0)
+            Prise(1).SetTargetRange(Min(100.0, T.Portee / 100.0))
+            Prise(1).SetActivationRange(Min(100.0, T.Portee / 100.0 + 5.0))
+            if (Chef := Hote?):
+                Prise(1).SetTeam(Chef)
+            Prise(1).Disable()
+        Aucun:?objet_fortnite = false
+        Corps := if (Vraie?) then Aucun else Jeu.Magasin().Sortir(V.Id, Place.Translation, Degres, 1.0)
         LePiege := for (T : Pieges + PiegesNouveaux, T.Id = V.Id) do T
         # Ce qu'on peut faire avec : ouvrir un menu, dormir. Les portes s'ouvrent comme dans Fortnite.
         Simple := Jeu.TexteUtiliser(V.Id)
@@ -653,7 +675,7 @@ base_du_joueur := class:
             Prise := Jeu.Magasin().Poignee(V.Id, Place.Translation, Degres, 1.0, Texte)
             set Poignee = Prise(0)
             set Clic = option{Prise(1)}
-        P := piece_vivante{Donnee := V, Genre := G, Objet := Poignee, Corps := Corps, Lampe := Lampe, Position := Place.Translation, Vie := G.Vie, Tourelle := if (T := LaTourelle[0]) then option{T} else false, Piege := if (T := LePiege[0]) then option{T} else false, Porte := if (Portes[V.Id]) then true else false}
+        P := piece_vivante{Donnee := V, Genre := G, Objet := Poignee, Corps := Corps, Lampe := Lampe, Position := Place.Translation, Vraie := Vraie, RangVraie := RangVraie, Vie := G.Vie, Tourelle := if (T := LaTourelle[0]) then option{T} else false, Piege := if (T := LePiege[0]) then option{T} else false, Porte := if (Portes[V.Id]) then true else false}
         if (Bouton := Clic?):
             Bouton.SucceededEvent.Subscribe(piece_utilisee{Jeu := Jeu, Piece := P}.Quand)
         set Pieces += array{P}

@@ -140,6 +140,17 @@ jeu_zombie_device := class(creative_device):
     # Les boutons de Fortnite, invisibles, qui se posent sur les coffres proches : ce sont eux qui font le cercle à remplir.
     @editable
     Fouilles:[]button_device = array{}
+
+    # Les vraies tourelles automatiques de Fortnite, rangées sous la carte : une tourelle posée en prend une.
+    @editable
+    TourellesVraies:[]automated_turret_device = array{}
+    var VraiesPrises:[int]logic = map{}
+
+    PrendreVraie()<transacts><decides>:tuple(int, automated_turret_device) =
+        Libres := for (I -> D : TourellesVraies, not VraiesPrises[I]?) do (I, D)
+        Libre := Libres[0]
+        set VraiesPrises[Libre(0)] = true
+        Libre
     # Les fiches des objets créés pendant la partie, dans l'ordre de formes.verse.
     @editable
     Fiches:[]creative_prop_asset = array{}
