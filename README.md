@@ -214,6 +214,7 @@ Les personnages sont dans `Personnages/NPC_*`. Pour changer la définition d'un 
 
 ### Pièges connus
 
+- **`ToutDebloque`** (case à cocher sur l'appareil du jeu, cochée le 26 décembre) : chaque joueur arrive au niveau 80, avec toutes les technologies et des coffres pleins de tout (`ToutDonner` dans `jeu.verse`). **À décocher avant de publier.**
 - **`ArmesDeTest`** (case à cocher sur l'appareil du jeu, cochée le 25 décembre pour les essais de Théo) : chaque joueur qui arrive reçoit 20 armes dans son sac avec 300 munitions chacune, dont 4 dans la barre (`KitDeTest` dans `jeu.verse`). **À décocher avant de publier.**
 
 - **Axes :** Left = −Y de l'éditeur, Forward = X, Up = Z.

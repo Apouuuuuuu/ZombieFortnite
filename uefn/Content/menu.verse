@@ -766,6 +766,10 @@ menu_joueur := class:
         Place := Jeu.CapaciteCoffre()
         ListeCoffre := ListeDe(Dedans)
         ListeSac := ListeDe(Sac)
+        # Un coffre bien rempli a plusieurs pages ; le sac n'en a qu'une.
+        Pages := if (P := Ceil[ListeCoffre.Length * 1.0 / 64.0]) then Max(1, P) else 1
+        if (Numero > Pages) then set Numero = Pages
+        if (Numero < 1) then set Numero = 1
         var Cases:[]canvas_slot = Entete("Coffre", "{Place} de chaque matériau. Clique un objet, ou vise-le et appuie sur F (Y à la manette) : il change de côté.", MakeColorFromSRGBValues(110, 220, 120)) + array:
             Poser(TexteDe("COFFRE", 18.0, MakeColorFromSRGBValues(110, 220, 120)), -606.0, -322.0, 300.0, 26.0, 2)
             Poser(TexteDe("SAC", 18.0, NamedColors.Gold), 20.0, -322.0, 300.0, 26.0, 2)
@@ -773,7 +777,7 @@ menu_joueur := class:
             Y := -294.0 + 77.0 * Rang
             XC := -606.0 + 73.5 * Colonne
             XS := 20.0 + 73.5 * Colonne
-            if (Id := ListeCoffre[I]):
+            if (Id := ListeCoffre[(Numero - 1) * 64 + I]):
                 set Cases += CaseCliquable(Dedans, Id, Place, XC, Y, 70.0, 73.0, "", ?Action := action_menu.Retirer)
             else:
                 set Cases += array{CaseVide(action_menu.Retirer, XC, Y, 70.0, 73.0)}
@@ -781,6 +785,12 @@ menu_joueur := class:
                 set Cases += CaseCliquable(Sac, Id, Jeu.Capacite(Sac), XS, Y, 70.0, 73.0, "", ?Action := action_menu.Deposer)
             else:
                 set Cases += array{CaseVide(action_menu.Deposer, XS, Y, 70.0, 73.0)}
+        if (Pages > 1):
+            for (I -> P : array{(-262.0, "<", action_menu.Precedent), (-82.0, ">", action_menu.Suivant)}):
+                Fleche := button{Slot := button_slot{Widget := canvas{Slots := array{Coin(Image(Icones.T_case, MakeColorFromSRGBValues(66, 80, 98)), 0.0, 0.0, 60.0, 30.0, 1), Coin(TexteAligne(P(1), 22.0, NamedColors.White, text_justification.Center), 0.0, 0.0, 60.0, 28.0, 2)}}, HorizontalAlignment := horizontal_alignment.Fill, VerticalAlignment := vertical_alignment.Fill}}
+                Fleche.OnClick().Subscribe(clic{Menu := Self, Action := P(2), Id := ""}.Quand)
+                set Cases += array{Poser(Fleche, P(0), -327.0, 60.0, 30.0, 3)}
+            set Cases += array{Poser(TexteAligne("Page {Numero} sur {Pages}", 16.0, NamedColors.White, text_justification.Center), -200.0, -322.0, 116.0, 24.0, 3)}
         Tout := button_quiet{DefaultText := TexteLibre("Déposer les matériaux")}
         Tout.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.ToutDeposer, Id := ""}.Quand)
         set Cases += array:

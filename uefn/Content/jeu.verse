@@ -178,6 +178,9 @@ jeu_zombie_device := class(creative_device):
     # Pour essayer les armes : chaque joueur qui arrive reçoit un jeu d'armes et leurs munitions. À décocher avant de publier.
     @editable
     ArmesDeTest:logic = false
+    # Pour tout essayer : niveau 80, toutes les technologies, et les coffres pleins de tout. À décocher avant de publier.
+    @editable
+    ToutDebloque:logic = false
 
     var Nuit:logic = false
     var NumeroJour:int = 1
@@ -1554,8 +1557,38 @@ jeu_zombie_device := class(creative_device):
         for (Chacun : Joueurs()):
             Rafraichir(Chacun)
         spawn { Equiper(Joueur) }
-        if (ArmesDeTest?):
+        if (ArmesDeTest? or ToutDebloque?):
             spawn { KitDeTest(Joueur) }
+
+    # Niveau 80, toutes les technologies, et de tout dans les coffres. Les boss restent à battre.
+    ToutDonner(Joueur:player):void =
+        Sac := LireSauvegarde(Joueur)
+        var Xp:int = 0
+        for (N := 1..79):
+            set Xp += XpPourMonter(N)
+        var Technos:[string]logic = Sac.Technos
+        for (T : ToutesTechnos):
+            if (set Technos[T.Id] = true) {}
+        # Dans le sac : de l'argent, et les sacs à dos qui l'agrandissent.
+        var Objets:[string]int = Sac.Objets
+        if (set Objets["piece"] = 9999) {}
+        for (Id : (for (Un -> Plus : SacsNouveaux) do Un) + array{"petit_sac", "charrette", "coffre_supplementaire"}):
+            if (set Objets[Id] = 1) {}
+        var Coffre:[string]int = Sac.Coffre
+        for (Id : Bruts + Composants):
+            if (set Coffre[Id] = 5000) {}
+        for (M : Munitions):
+            if (set Coffre[M.Recette.Id] = 2000) {}
+        for (Id : Fleches4):
+            if (set Coffre[Id] = 500) {}
+        for (A : ArmesDeJet + JetsNouveaux):
+            if (set Coffre[A.Id] = 50) {}
+        for (P : Prises):
+            if (set Coffre[P.Id] = 20) {}
+        for (Id : ArmesPortees + (for (A : ArmesNouvelles) do A.Id) + array{"antidote", "gourde", "jumelles", "drone_eclaireur", "detecteur_de_metaux", "scanner", "cape_optique", "effet_feu", "effet_electricite", "effet_acide", "effet_froid"}):
+            if (Combien(Sac, Id) <= 0, set Coffre[Id] = 1) {}
+        if (EcrireSauvegarde[Joueur, sauvegarde_joueur{Xp := Max(Sac.Xp, Xp), Technos := Technos, Objets := Objets, Coffre := Coffre, Reprendre<constructor>(Sac)}]):
+            Print("TOUT DEBLOQUE niveau {NiveauDe(LireSauvegarde(Joueur).Xp)}")
 
     # Le jeu d'armes de test : une arme de chaque sorte dans le sac, 300 munitions pour chacune, quatre déjà dans la barre.
     # Rien n'est donné en double : ce qu'on a déjà reste tel quel.
@@ -1564,6 +1597,8 @@ jeu_zombie_device := class(creative_device):
             if (Perso := Joueur.GetFortCharacter[], Perso.IsActive[]) then break
             Sleep(0.5)
         Sleep(6.0)
+        if (ToutDebloque?):
+            ToutDonner(Joueur)
         LeKit := array{"pistolet", "fusil_a_pompe", "fusil_d_assaut", "fusil_de_precision", "arc", "arbalete", "mousquet", "tromblon", "mitraillette_bricolee", "revolver", "mitraillette", "tronconneuse", "katana", "lance_flammes", "fusil_laser", "lance_roquettes", "canon_a_plasma", "fusil_a_plasma", "batte", "machette"}
         for (Id : LeKit):
             if (Combien(LireSauvegarde(Joueur), Id) <= 0):
@@ -1584,7 +1619,7 @@ jeu_zombie_device := class(creative_device):
             if (Manque > 0):
                 Donner(Joueur, Id, Manque)
         Rafraichir(Joueur)
-        Dire(Joueur, TexteLibre("Armes de test dans ton sac, avec 300 munitions chacune"), 5.0)
+        Dire(Joueur, TexteLibre(if (ToutDebloque?) then "Niveau 80, tout est débloqué.\nPose un coffre : il est plein de tout" else "Armes de test dans ton sac, avec 300 munitions chacune"), 5.0)
         Print("KIT DE TEST donne")
 
     QuandJoueurPart(Joueur:player):void =

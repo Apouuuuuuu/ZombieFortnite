@@ -246,11 +246,11 @@ PointsRestants(S:sauvegarde_joueur)<transacts>:int =
     var Points:int = PointsGagnes(NiveauDe(S.Xp)) + S.PointsTrouves
     for (T : ToutesTechnos, not T.Special?, Connait[S, T.Id]):
         set Points -= T.Points
-    Points
+    Max(0, Points)
 
 # Les points spéciaux viennent des repaires et des boss.
 SpeciauxRestants(S:sauvegarde_joueur)<transacts>:int =
     var Points:int = S.PointsSpeciaux
     for (T : ToutesTechnos, T.Special?, Connait[S, T.Id]):
         set Points -= T.Points
-    Points
+    Max(0, Points)
