@@ -1,8 +1,6 @@
 # Les menus du joueur : inventaire, technologies, fabrication, construction.
 
 using { /Fortnite.com/Characters }
-using { /Fortnite.com/Input }
-using { /Fortnite.com/Input/Character }
 using { /Fortnite.com/UI }
 using { /UnrealEngine.com/Temporary/UI }
 using { /Verse.org/Assets }
@@ -73,57 +71,100 @@ menu_joueur := class:
     # L'objet sous la souris (ou choisi à la manette), et ce que la touche F lui fait.
     var Survole:string = ""
     var Geste2:action_menu = action_menu.Choisir
+    # Sa place dans la page du coffre : quand un objet part, le suivant arrive sous la souris sans qu'elle bouge.
+    var SurvoleRang:int = -1
 
-    # Glisser un objet : ce qu'on tenait quand on a appuyé, et de quel côté.
+    # Glisser un objet : ce qu'on tenait quand on a appuyé, de quel côté, d'où, et où en est la souris.
     var Tenu:string = ""
     var CoteTenu:action_menu = action_menu.Choisir
+    var DepuisOu:vector3 = vector3{Left := 0.0, Up := 0.0, Forward := 0.0}
+    var Jusque:vector3 = vector3{Left := 0.0, Up := 0.0, Forward := 0.0}
+    var Glisse:logic = false
     var Souris:[]cancelable = array{}
 
-    # Le glisser-déposer et le clic droit ne sont écoutés que dans la page du coffre.
+    # La souris n'est écoutée que dans la page du coffre.
     Ecouter(Oui:logic):void =
         if (Entree := GetPlayerInput[Joueur]):
             if (Oui?, Souris.Length = 0):
                 Entree.AddInputMapping(TouchMapping)
-                Entree.AddInputMapping(RangedWeaponMapping)
-                set Souris = array:
-                    Entree.GetInputEvents(PointerSelect).BeginDetectEvent.Subscribe(QuandPointe)
-                    Entree.GetInputEvents(PointerSelect).EndDetectEvent.Subscribe(QuandLache)
-                    Entree.GetInputEvents(WeaponSecondary).BeginDetectEvent.Subscribe(QuandDroit)
+                Gestes := Entree.GetInputEvents(PointerSelect)
+                set Souris = array{Gestes.BeginDetectEvent.Subscribe(QuandPointe), Gestes.DetectionOngoingEvent.Subscribe(QuandGlisse), Gestes.TriggerActivationEvent.Subscribe(QuandBouge), Gestes.EndDetectEvent.Subscribe(QuandLache)}
             else if (not Oui?, Souris.Length > 0):
                 Entree.RemoveInputMapping(TouchMapping)
-                Entree.RemoveInputMapping(RangedWeaponMapping)
                 for (A : Souris):
                     A.Cancel()
                 set Souris = array{}
 
     QuandPointe(T:tuple(player, vector3)):void =
-        Print("SOURIS appuie sur {Survole}")
         set Tenu = Survole
         set CoteTenu = Geste2
+        set DepuisOu = T(1)
+        set Jusque = T(1)
+        set Glisse = false
+
+    QuandGlisse(T:tuple(player, vector3, float)):void = Suivre(T(1))
+    QuandBouge(T:tuple(player, vector3)):void = Suivre(T(1))
+
+    # Dès que la souris s'éloigne de la case, le côté où lâcher l'objet s'allume.
+    Suivre(Ou:vector3):void =
+        set Jusque = Ou
+        if (not Glisse?, Tenu <> "", Loin[]):
+            set Glisse = true
+            if (Laquelle := ToileVue?):
+                X := if (CoteTenu = action_menu.Deposer) then -610.0 else 16.0
+                Laquelle.AddWidget(Poser(color_block{DefaultColor := NamedColors.Gold, DefaultOpacity := 0.16}, X, -298.0, 594.0, 624.0, 30))
+
+    # La position arrive en pixels, ou en parts d'écran selon l'appareil.
+    Loin()<transacts><decides>:void =
+        Pas := Max(Abs(Jusque.Left - DepuisOu.Left), Max(Abs(Jusque.Up - DepuisOu.Up), Abs(Jusque.Forward - DepuisOu.Forward)))
+        Taille := Max(Abs(DepuisOu.Left), Max(Abs(DepuisOu.Up), Abs(DepuisOu.Forward)))
+        Pas > (if (Taille > 2.0) then 90.0 else 0.06)
 
     QuandLache(T:tuple(player, float)):void =
-        Print("SOURIS lache apres {T(1)}")
-        spawn { Lacher() }
-
-    # Le temps que la case sous la souris s'annonce. Relâché de l'autre côté : l'objet y va.
-    Lacher()<suspends>:void =
+        Print("SOURIS {Tenu} de {DepuisOu.Left} {DepuisOu.Up} {DepuisOu.Forward} a {Jusque.Left} {Jusque.Up} {Jusque.Forward} glisse {if (Glisse?) then "oui" else "non"}")
         Quoi := Tenu
-        Cote := CoteTenu
         set Tenu = ""
-        Sleep(0.12)
-        if (Quoi <> "", Page = page_menu.Coffre, Affiche?, Geste2 <> Cote):
-            if (Cote = action_menu.Deposer) then Jeu.Deposer(Joueur, Quoi) else Jeu.Retirer(Joueur, Quoi)
+        if (Glisse?, Quoi <> "", Page = page_menu.Coffre, Affiche?):
+            if (CoteTenu = action_menu.Deposer) then Jeu.Deposer(Joueur, Quoi) else Jeu.Retirer(Joueur, Quoi)
             Dessiner()
+        set Glisse = false
 
-    QuandDroit(T:tuple(player, logic)):void =
-        Print("SOURIS clic droit sur {Survole}")
-        if (Page = page_menu.Coffre, Affiche?, Survole <> ""):
-            Transferer()
-            Dessiner()
+    # ---------- Le nom de ce qu'on survole ----------
+
+    var ToileVue:?canvas = false
+    var Bulle:?canvas = false
+    var NomVu:string = ""
+
+    MontrerNom(Nom:string, X:float, Y:float):void =
+        CacherNom(NomVu)
+        if (Laquelle := ToileVue?):
+            Large := 34.0 + 10.5 * Nom.Length
+            # Reste dans le panneau, même pour une case du bord.
+            Gauche := Max(-612.0, Min(612.0 - Large, X - Large * 0.5))
+            Neuve := canvas{Slots := array{Coin(color_block{DefaultColor := NamedColors.Gold, DefaultOpacity := 1.0}, 0.0, 0.0, Large, 34.0, 1), Coin(color_block{DefaultColor := MakeColorFromSRGBValues(12, 16, 22), DefaultOpacity := 1.0}, 2.0, 2.0, Large - 4.0, 30.0, 2), Coin(TexteAligne(Nom, 17.0, NamedColors.White, text_justification.Center), 2.0, 5.0, Large - 4.0, 26.0, 3)}}
+            Laquelle.AddWidget(Poser(Neuve, Gauche, Y - 38.0, Large, 34.0, 50))
+            set Bulle = option{Neuve}
+            set NomVu = Nom
+
+    CacherNom(Nom:string):void =
+        if (Laquelle := ToileVue?, Vieille := Bulle?, NomVu = Nom):
+            Laquelle.RemoveWidget(Vieille)
+            set Bulle = false
+
+    # L'image d'un matériau dans un prix : la souris dessus dit son nom. À la manette, le curseur ne s'y arrête pas.
+    PetiteImage(Vue:texture, Nom:string, X:float, Y:float, Cote:float, ?Teinte:color = NamedColors.White, ?Rangee:int = 0):canvas_slot =
+        if (Entree := GetPlayerInput[Joueur], Entree.PreferredInputMethod = input_method.KeyboardAndMouse):
+            B := button{Slot := button_slot{Widget := Image(Vue, Teinte), HorizontalAlignment := horizontal_alignment.Fill, VerticalAlignment := vertical_alignment.Fill}}
+            Mot := survol_nom{Menu := Self, Nom := Nom, X := X + Cote * 0.5, Y := Y, Rangee := Rangee}
+            B.HighlightEvent().Subscribe(Mot.Quand)
+            B.UnhighlightEvent().Subscribe(Mot.Fini)
+            Poser(B, X, Y, Cote, Cote, 5)
+        else:
+            Poser(Image(Vue, Teinte), X, Y, Cote, Cote, 3)
 
     # Une case vide du coffre ou du sac : on peut y lâcher un objet.
     CaseVide(Cote:action_menu, X:float, Y:float, Largeur:float, Hauteur:float):canvas_slot =
-        B := button{Slot := button_slot{Widget := Image(Icones.T_case, MakeColorFromSRGBValues(24, 29, 36)), HorizontalAlignment := horizontal_alignment.Fill, VerticalAlignment := vertical_alignment.Fill}}
+        B := button{Slot := button_slot{Widget := Image(Icones.T_h_case, NamedColors.White), HorizontalAlignment := horizontal_alignment.Fill, VerticalAlignment := vertical_alignment.Fill}}
         B.HighlightEvent().Subscribe(survol{Menu := Self, Action := Cote, Id := ""}.Quand)
         Poser(B, X, Y, Largeur, Hauteur, 1)
 
@@ -182,6 +223,8 @@ menu_joueur := class:
                 page_menu.Coffre => PageCoffre()
                 page_menu.Recherche => PageRecherche()
             set Affiche = option{Nouveau}
+            set ToileVue = option{Nouveau}
+            set Bulle = false
             Interface.AddWidget(Nouveau, player_ui_slot{ZOrder := 10, InputMode := ui_input_mode.All})
             # L'ancienne page ne part qu'une fois la nouvelle à l'écran, sinon le menu clignote à chaque clic.
             if (Vieille := Ancien?):
@@ -207,13 +250,11 @@ menu_joueur := class:
         set Numero = PremierPossible(Numero)
         set Cible = Numero
         Titre := TexteDe(TexteDesNiveaux(Niveau), 20.0, MakeColorFromSRGBValues(190, 198, 208))
-        Sombre := MakeColorFromSRGBValues(15, 19, 25)
-        Chercher := button_quiet{DefaultText := TexteLibre("Rechercher")}
+        Chercher := Bouton("Rechercher", "bleu", true, ?Petit := false)
         Chercher.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.VersRecherche, Id := ""}.Quand)
         var Cases:[]canvas_slot = Onglets() + array:
-            Poser(color_block{DefaultColor := Sombre, DefaultOpacity := 0.96}, -620.0, -430.0, 1240.0, 860.0, 0)
-            Poser(color_block{DefaultColor := MakeColorFromSRGBValues(24, 32, 42), DefaultOpacity := 1.0}, -620.0, -430.0, 1240.0, 96.0, 1)
-            Poser(color_block{DefaultColor := CouleurTechno(), DefaultOpacity := 1.0}, -620.0, -334.0, 1240.0, 4.0, 1)
+            Poser(Image(Icones.T_h_panneau, NamedColors.White), -640.0, -446.0, 1280.0, 892.0, 0)
+            Poser(color_block{DefaultColor := CouleurTechno(), DefaultOpacity := 1.0}, -637.0, -334.0, 1274.0, 4.0, 1)
             Poser(Texte("Technologies", 40.0), -590.0, -420.0, 600.0, 56.0, 2)
             Poser(Titre, -590.0, -368.0, 980.0, 32.0, 2)
             Poser(TexteDe("Technologie spéciale", 18.0, CouleurSpeciale()), 362.0, -366.0, 190.0, 28.0, 2)
@@ -232,7 +273,7 @@ menu_joueur := class:
             Poser(Texte("Points spéciaux", 20.0), -574.0, 370.0, 250.0, 30.0, 2)
             Poser(TexteDe("{Speciaux}", 28.0, MakeColorFromSRGBValues(200, 150, 255)), -318.0, 364.0, 90.0, 38.0, 2)
         set Cases += ColonneDeDefilement()
-        F := button_loud{DefaultText := TexteLibre("Fermer")}
+        F := Bouton(AvecTouche("Fermer", "Échap"), "jaune", true, ?Petit := false)
         # Échap ferme le menu.
         set F.TriggeringInputAction = option{Back}
         F.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.Fermer, Id := ""}.Quand)
@@ -254,18 +295,17 @@ menu_joueur := class:
         # Tout se compte depuis le milieu de la rangée.
         Haut := -76.0
         Ouvert := if (L <= Niveau) then true else false
-        Encre := if (Ouvert?) then NamedColors.Black else MakeColorFromSRGBValues(150, 156, 166)
+        Encre := if (Ouvert?) then NamedColors.White else MakeColorFromSRGBValues(150, 160, 180)
         var Cases:[]canvas_slot = array:
-            Poser(color_block{DefaultColor := if (Ouvert?) then CouleurTechno() else MakeColorFromSRGBValues(44, 48, 56), DefaultOpacity := if (Ouvert?) then 0.9 else 1.0}, -612.0, Haut, 80.0, 152.0, 1)
-            Poser(TexteDe("Niv.", 16.0, Encre), -600.0, Haut + 28.0, 70.0, 24.0, 2)
-            Poser(TexteDe("{L}", 44.0, Encre), -602.0, Haut + 50.0, 80.0, 60.0, 2)
+            Poser(Image(Icones.T_h_p_ecusson, if (Ouvert?) then NamedColors.White else MakeColorFromSRGBValues(100, 110, 132)), -622.0, -47.0, 94.0, 94.0, 1)
+            Poser(TexteAligne("{L}", 32.0, Encre, text_justification.Center), -622.0, -22.0, 94.0, 46.0, 2)
             Poser(color_block{DefaultColor := CouleurSpeciale(), DefaultOpacity := 0.35}, 358.0, Haut, 186.0, 152.0, 1)
         var Rang:int = 0
         for (T : ToutesTechnos, T.Niveau = L):
             if (T.Special?):
-                set Cases += Carte(T, Sac, Niveau, Speciaux, 362.0, Haut + 4.0, 178.0, 144.0)
+                set Cases += Carte(T, Sac, Niveau, Speciaux, 362.0, Haut + 4.0, 178.0, 144.0, ?Rangee := L)
             else if (Rang < 5):
-                set Cases += Carte(T, Sac, Niveau, Points, -524.0 + 176.0 * Rang, Haut, 170.0, 152.0)
+                set Cases += Carte(T, Sac, Niveau, Points, -524.0 + 176.0 * Rang, Haut, 170.0, 152.0, ?Rangee := L)
                 set Rang += 1
         canvas{Slots := Cases}
 
@@ -287,12 +327,12 @@ menu_joueur := class:
         if (Numero < 1) then set Numero = 1
         var Cases:[]canvas_slot = Entete("Rechercher : {Majuscules(Cherche)}_", if (Cherche = "") then "Clique les premières lettres d'un objet." else "{Liste.Length} trouvé{if (Liste.Length > 1) then "s" else ""}. Page {Numero} sur {Pages}.", CouleurTechno())
         for (I -> Lettre : Lettres, Colonne := Mod[I, 13], Rang := Quotient[I, 13]):
-            Touche := button{Slot := button_slot{Widget := canvas{Slots := array{Coin(Image(Icones.T_case, MakeColorFromSRGBValues(52, 62, 76)), 0.0, 0.0, 72.0, 52.0, 1), Coin(TexteAligne(Lettre(1), 26.0, NamedColors.White, text_justification.Center), 0.0, 8.0, 72.0, 38.0, 2)}}, HorizontalAlignment := horizontal_alignment.Fill, VerticalAlignment := vertical_alignment.Fill}}
+            Touche := button{Slot := button_slot{Widget := canvas{Slots := array{Coin(Image(Icones.T_h_touche_bleu, NamedColors.White), 0.0, 0.0, 72.0, 52.0, 1), Coin(TexteAligne(Lettre(1), 26.0, NamedColors.White, text_justification.Center), 0.0, 8.0, 72.0, 38.0, 2)}}, HorizontalAlignment := horizontal_alignment.Fill, VerticalAlignment := vertical_alignment.Fill}}
             Touche.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.Taper, Id := Lettre(0)}.Quand)
             set Cases += array{Poser(Touche, -606.0 + 76.0 * Colonne, -320.0 + 56.0 * Rang, 72.0, 52.0, 3)}
-        Corrige := button_quiet{DefaultText := TexteLibre("Effacer")}
+        Corrige := Bouton("Effacer", "bleu", true, ?Petit := false)
         Corrige.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.Effacer, Id := ""}.Quand)
-        Vide := button_quiet{DefaultText := TexteLibre("Vider")}
+        Vide := Bouton("Vider", "bleu", true, ?Petit := false)
         Vide.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.Vider, Id := ""}.Quand)
         set Cases += array{Poser(Corrige, 390.0, -320.0, 220.0, 52.0, 3), Poser(Vide, 390.0, -264.0, 220.0, 52.0, 3)}
         for (I := 0..ParPage - 1, T := Liste[(Numero - 1) * ParPage + I], Colonne := Mod[I, 6], Rang := Quotient[I, 6]):
@@ -337,7 +377,7 @@ menu_joueur := class:
 
     BoutonDefile(Mot:string, Taille:float, Hauteur:float, Touche:?input_action(logic), Effet:saut):button =
         Dedans := array:
-            Coin(Image(Icones.T_case, MakeColorFromSRGBValues(52, 62, 76)), 0.0, 0.0, 62.0, Hauteur, 1)
+            Coin(Image(Icones.T_h_touche_bleu, NamedColors.White), 0.0, 0.0, 62.0, Hauteur, 1)
             Coin(TexteAligne(Mot, Taille, NamedColors.White, text_justification.Center), 0.0, Hauteur * 0.5 - Taille * 0.72, 62.0, Taille * 1.5, 2)
         B := button{Slot := button_slot{Widget := canvas{Slots := Dedans}, HorizontalAlignment := horizontal_alignment.Fill, VerticalAlignment := vertical_alignment.Fill}}
         if (Touche?):
@@ -382,18 +422,16 @@ menu_joueur := class:
                 Repere.SetOpacity(if (DizaineVue() = D) then 1.0 else 0.0)
 
     # Une carte : le nom, le prix en points dans le coin, ce qu'il faudra pour la fabriquer, et le bouton ou l'état.
-    Carte(T:techno, Sac:sauvegarde_joueur, Niveau:int, Bourse:int, X:float, Y:float, Largeur:float, Hauteur:float):[]canvas_slot =
+    Carte(T:techno, Sac:sauvegarde_joueur, Niveau:int, Bourse:int, X:float, Y:float, Largeur:float, Hauteur:float, ?Rangee:int = 0):[]canvas_slot =
         Connue := if (Connait[Sac, T.Id]) then true else false
         Ouverte := if (T.Niveau <= Niveau, T.Pret?) then true else false
         Payable := if (Ouverte?, not Connue?, Bourse >= T.Points) then true else false
-        Fond := 
-            if (Connue?) then MakeColorFromSRGBValues(16, 92, 104)
-            else if (Ouverte?) then MakeColorFromSRGBValues(52, 58, 68)
-            else MakeColorFromSRGBValues(30, 33, 39)
+        # Turquoise : débloquée. Bord vert : tu peux la prendre. Sombre : pas encore ton niveau.
+        Fond := if (Connue?) then Icones.T_h_basse_bleu else if (Payable?) then Icones.T_h_basse_vert else Icones.T_h_basse
         Encre := if (Connue? or Ouverte?) then NamedColors.White else MakeColorFromSRGBValues(128, 134, 144)
         Pastille := if (T.Special?) then CouleurSpeciale() else CouleurTechno()
         var Cases:[]canvas_slot = array:
-            Poser(color_block{DefaultColor := Fond, DefaultOpacity := 1.0}, X, Y, Largeur, Hauteur, 2)
+            Poser(Image(Fond, if (Connue? or Ouverte?) then NamedColors.White else MakeColorFromSRGBValues(108, 118, 140)), X, Y, Largeur, Hauteur, 2)
             Poser(TexteAligne(Couper(T.Nom, 21, 2), 14.0, Encre, text_justification.Center), X + 4.0, Y + 68.0, Largeur - 8.0, 38.0, 3)
         # L'image de ce qu'on débloque, éteinte tant que le niveau n'y est pas.
         if (Vue := ImageTechno[T.Id]):
@@ -404,7 +442,7 @@ menu_joueur := class:
             Ix := X + 74.0 + (if (I = 3) then 52.0 else 0.0)
             Iy := Y + (if (T.Cout.Length < 3) then 14.0 else 3.0) + 22.0 * (if (I = 3) then 2 else I)
             if (Vue := Jeu.ImagePour[Joueur, C.Id]):
-                set Cases += array{Poser(Image(Vue, if (Connue? or Ouverte?) then NamedColors.White else MakeColorFromSRGBValues(110, 116, 126)), Ix, Iy, 22.0, 22.0, 3)}
+                set Cases += array{PetiteImage(Vue, NomObjet(C.Id), Ix, Iy, 22.0, ?Teinte := if (Connue? or Ouverte?) then NamedColors.White else MakeColorFromSRGBValues(110, 116, 126), ?Rangee := Rangee)}
             set Cases += array{Poser(TexteAligne("{C.Nombre}", 13.0, Encre, text_justification.Left), Ix + 23.0, Iy + 2.0, 30.0, 18.0, 4)}
         # Le prix, dans le coin : une pastille de la couleur des points qu'il demande.
         if (not Connue?):
@@ -413,7 +451,7 @@ menu_joueur := class:
                 Poser(TexteDe("{T.Points}", 20.0, NamedColors.Black), X + Largeur - 30.0, Y + 8.0, 24.0, 26.0, 4)
         if (Payable?):
             # Un mot court : le texte des boutons est gros, "Débloquer" ne tient pas dans une carte.
-            B := button_quiet{DefaultText := TexteLibre("Payer")}
+            B := Bouton("Payer", "vert", true, ?Petit := true)
             B.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.Debloquer, Id := T.Id}.Quand)
             set Cases += array{Poser(B, X + 6.0, Y + Hauteur - 46.0, Largeur - 12.0, 42.0, 4)}
         else:
@@ -449,15 +487,14 @@ menu_joueur := class:
         if (Numero > Pages) then set Numero = Pages
         if (Numero < 1) then set Numero = 1
         var Cases:[]canvas_slot = Onglets() + array:
-            Poser(color_block{DefaultColor := MakeColorFromSRGBValues(15, 19, 25), DefaultOpacity := 0.96}, -620.0, -430.0, 1240.0, 860.0, 0)
-            Poser(color_block{DefaultColor := MakeColorFromSRGBValues(24, 32, 42), DefaultOpacity := 1.0}, -620.0, -430.0, 1240.0, 96.0, 1)
-            Poser(color_block{DefaultColor := MakeColorFromSRGBValues(110, 220, 120), DefaultOpacity := 1.0}, -620.0, -334.0, 1240.0, 4.0, 1)
+            Poser(Image(Icones.T_h_panneau, NamedColors.White), -640.0, -446.0, 1280.0, 892.0, 0)
+            Poser(color_block{DefaultColor := MakeColorFromSRGBValues(110, 220, 120), DefaultOpacity := 1.0}, -637.0, -334.0, 1274.0, 4.0, 1)
             Poser(Texte("Fabriquer", 40.0), -590.0, -420.0, 500.0, 56.0, 2)
             Poser(TexteDe(if (Liste.Length = 0) then "Débloque d'abord une technologie avec tes points." else "{Pretes.Length} à fabriquer tout de suite, sur {Liste.Length} recettes. Page {Numero} sur {Pages}.", 20.0, MakeColorFromSRGBValues(190, 198, 208)), -590.0, -368.0, 1000.0, 30.0, 2)
         for (I := 0..ParPage - 1, T := Liste[(Numero - 1) * ParPage + I], Colonne := Mod[I, 4], Rang := Quotient[I, 4]):
             set Cases += CarteRecette(Sac, T, -590.0 + 297.0 * Colonne, -318.0 + 318.0 * Rang)
         if (Liste.Length = 0):
-            Vers := button_loud{DefaultText := TexteLibre("Voir les technos")}
+            Vers := Bouton("Voir les technos", "jaune", true, ?Petit := false)
             Vers.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.VersTechnologies, Id := ""}.Quand)
             set Cases += array:
                 Poser(TexteAligne("Rien à fabriquer pour l'instant", 32.0, NamedColors.White, text_justification.Center), -500.0, -110.0, 1000.0, 46.0, 2)
@@ -484,17 +521,16 @@ menu_joueur := class:
             else if (not StationLa?) then (if (Jeu.Base().Nombre(T.Station) > 0) then "Trop loin : {NomObjet(T.Station)}" else "Il faut : {NomObjet(T.Station)}")
             else if (Pret?) then "Prêt"
             else "Il manque des matériaux"
-        Creer := button_quiet{DefaultText := TexteLibre("Créer")}
+        Creer := Bouton("Créer", "vert", Pret, ?Petit := true)
         Creer.SetEnabled(Pret)
         Creer.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.Fabriquer, Id := T.Id}.Quand)
         var Cases:[]canvas_slot = array:
-            Poser(Image(Icones.T_case, MakeColorFromSRGBValues(34, 40, 49)), X, Y, 289.0, 310.0, 1)
-            Poser(Image(Icones.T_bord, if (Pret?) then Vert else MakeColorFromSRGBValues(70, 78, 90)), X, Y, 289.0, 310.0, 2)
+            Poser(Image(if (Pret?) then Icones.T_h_large_vert else Icones.T_h_large, NamedColors.White), X, Y, 289.0, 310.0, 1)
             Poser(TexteAligne(Couper("{T.Nom}{if (T.Quantite > 1) then " x{T.Quantite}" else ""}", 15, 2), 20.0, NamedColors.White, text_justification.Left), X + 112.0, Y + 12.0, 170.0, 54.0, 4)
             Poser(TexteAligne(Couper(Etat, 22, 2), 15.0, if (Pret?) then Vert else if (DejaFait?) then Gris else MakeColorFromSRGBValues(255, 190, 110), text_justification.Left), X + 112.0, Y + 66.0, 170.0, 40.0, 4)
             Poser(Creer, X + 10.0, Y + 212.0, if (Jeu.UnSeul[T.Id]) then 269.0 else 150.0, 44.0, 5)
         if (not Jeu.UnSeul[T.Id]):
-            Tout := button_quiet{DefaultText := TexteLibre("Max")}
+            Tout := Bouton("Max", "bleu", Pret, ?Petit := true)
             Tout.SetEnabled(Pret)
             Tout.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.FabriquerMax, Id := T.Id}.Quand)
             set Cases += array:
@@ -503,7 +539,7 @@ menu_joueur := class:
         # Une chaîne peut refaire l'objet toute seule, chaque minute.
         if (not Jeu.UnSeul[T.Id], Boucles[T.Station], Jeu.Base().Nombre(T.Station) > 0):
             EnBoucle := if (Jeu.Dans[Sac.EnBoucle, T.Id]) then true else false
-            Auto := button_quiet{DefaultText := TexteLibre(if (EnBoucle?) then "Arrêt" else "Auto")}
+            Auto := Bouton(if (EnBoucle?) then "Arrêt" else "Auto", "bleu", true, ?Petit := true)
             Auto.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.Boucle, Id := T.Id}.Quand)
             set Cases += array:
                 Poser(Auto, X + 10.0, Y + 260.0, 150.0, 42.0, 5)
@@ -520,7 +556,7 @@ menu_joueur := class:
             Iy := Y + 116.0 + 46.0 * Rang
             Ai := Combien(Sac, C.Id)
             if (Vue := Jeu.ImagePour[Joueur, C.Id]):
-                set Cases += array{Poser(Image(Vue, NamedColors.White), Ix, Iy, 38.0, 38.0, 3)}
+                set Cases += array{PetiteImage(Vue, NomObjet(C.Id), Ix, Iy, 38.0)}
             else:
                 set Cases += array{Poser(TexteAligne(if (L := NomObjet(C.Id).Slice[0, 2]) then L else "?", 16.0, Gris, text_justification.Center), Ix, Iy + 8.0, 38.0, 22.0, 3)}
             set Cases += array{Poser(TexteAligne("{if (Ai > 99) then "99+" else "{Ai}"}/{C.Nombre}", 16.0, if (Ai >= C.Nombre) then Vert else Rouge, text_justification.Left), Ix + 39.0, Iy + 8.0, 52.0, 24.0, 4)}
@@ -552,10 +588,10 @@ menu_joueur := class:
         for (I := 0..ParPage - 1, G := Liste[(Numero - 1) * ParPage + I], Colonne := Mod[I, 4], Etage := Quotient[I, 4]):
             set Cases += CartePiece(Sac, G, -408.0 + 255.0 * Colonne, -318.0 + 318.0 * Etage)
         if (Pages > 1):
-            A := button_quiet{DefaultText := TexteLibre("Précédent")}
+            A := Bouton("Précédent", "bleu", if (Numero > 1) then true else false, ?Petit := false)
             A.SetEnabled(if (Numero > 1) then true else false)
             A.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.Precedent, Id := ""}.Quand)
-            S := button_quiet{DefaultText := TexteLibre("Suivant")}
+            S := Bouton("Suivant", "bleu", if (Numero < Pages) then true else false, ?Petit := false)
             S.SetEnabled(if (Numero < Pages) then true else false)
             S.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.Suivant, Id := ""}.Quand)
             set Cases += array{Poser(A, -408.0, 335.0, 290.0, 66.0, 3), Poser(S, -100.0, 335.0, 290.0, 66.0, 3)}
@@ -567,10 +603,22 @@ menu_joueur := class:
         if (M := Matiere[0]) then M else if (R := RayonDe[G.Techno]) then R else "Confort"
 
     BoutonRayon(Nom:string, Encre:color, Ouvert:logic, Effet:clic):button =
+        Murs := for (M : Matieres, M.Nom = Nom, Mur := M.Pieces[0], T := Jeu.ImageDe[Mur]) do T
+        Vue := 
+            if (T := Murs[0]) then T
+            else:
+                case (Nom):
+                    "Stations" => Icones.T_h_p_stations
+                    "Machines" => Icones.T_h_p_machines
+                    "Rangement" => Icones.T_h_p_rangement
+                    "Défense" => Icones.T_h_p_defense
+                    "Courant" => Icones.T_h_p_courant
+                    "Démonter" => Icones.T_h_p_demonter
+                    _ => Icones.T_h_p_confort
         Dedans := array:
-            Coin(Image(Icones.T_case, if (Ouvert?) then MakeColorFromSRGBValues(66, 80, 98) else MakeColorFromSRGBValues(34, 40, 49)), 0.0, 0.0, 184.0, 54.0, 1)
-            Coin(color_block{DefaultColor := MakeColorFromSRGBValues(255, 170, 60), DefaultOpacity := if (Ouvert?) then 1.0 else 0.0}, 0.0, 6.0, 5.0, 42.0, 2)
-            Coin(TexteAligne(Nom, 21.0, Encre, text_justification.Center), 6.0, 12.0, 172.0, 32.0, 3)
+            Coin(Image(if (Ouvert?) then Icones.T_h_bouton_jaune else Icones.T_h_bouton_bleu, NamedColors.White), 0.0, 0.0, 184.0, 54.0, 1)
+            Coin(Image(Vue, NamedColors.White), 14.0, 6.0, 42.0, 42.0, 3)
+            Coin(TexteAligne(Nom, 19.0, if (Ouvert?) then MakeColorFromSRGBValues(16, 26, 48) else Encre, text_justification.Left), 62.0, 14.0, 118.0, 30.0, 3)
         B := button{Slot := button_slot{Widget := canvas{Slots := Dedans}, HorizontalAlignment := horizontal_alignment.Fill, VerticalAlignment := vertical_alignment.Fill}}
         B.OnClick().Subscribe(Effet.Quand)
         B
@@ -585,13 +633,12 @@ menu_joueur := class:
         Assez := if (Reserve > 0 or Payer[Sac.Objets, Cout]) then true else false
         Trop := if (Posees >= G.Maxi) then true else false
         Possible := if (Assez?, not Trop?) then true else false
-        B := button_quiet{DefaultText := TexteLibre("Poser")}
+        B := Bouton("Poser", "vert", Possible, ?Petit := true)
         B.SetEnabled(Possible)
         B.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.Construire, Id := G.Id}.Quand)
         Etat := if (Trop?) then "{G.Maxi} au maximum" else if (Reserve > 0) then "{Reserve} en réserve" else if (G.Maxi < 50) then "{Posees} sur {G.Maxi}" else if (Posees > 0) then "{Posees} posé{if (Posees > 1) then "s" else ""}" else ""
         var Cases:[]canvas_slot = array:
-            Poser(Image(Icones.T_case, MakeColorFromSRGBValues(34, 40, 49)), X, Y, 229.0, 310.0, 1)
-            Poser(Image(Icones.T_bord, if (Possible?) then Vert else MakeColorFromSRGBValues(70, 78, 90)), X, Y, 229.0, 310.0, 2)
+            Poser(Image(if (Possible?) then Icones.T_h_carte_vert else Icones.T_h_carte, NamedColors.White), X, Y, 229.0, 310.0, 1)
             Poser(TexteAligne(Couper(G.Nom, 19, 2), 18.0, NamedColors.White, text_justification.Center), X + 8.0, Y + 120.0, 213.0, 46.0, 4)
             Poser(TexteAligne(Etat, 14.0, if (Trop?) then Rouge else Gris, text_justification.Center), X + 8.0, Y + 234.0, 213.0, 20.0, 4)
             Poser(B, X + 8.0, Y + 256.0, 213.0, 42.0, 5)
@@ -606,7 +653,7 @@ menu_joueur := class:
                 Iy := Y + 166.0 + 34.0 * Etage
                 Ai := Combien(Sac, C.Id)
                 if (Vue := Jeu.ImagePour[Joueur, C.Id]):
-                    set Cases += array{Poser(Image(Vue, NamedColors.White), Ix, Iy, 30.0, 30.0, 3)}
+                    set Cases += array{PetiteImage(Vue, NomObjet(C.Id), Ix, Iy, 30.0)}
                 else:
                     set Cases += array{Poser(TexteAligne(if (L := NomObjet(C.Id).Slice[0, 2]) then L else "?", 14.0, Gris, text_justification.Center), Ix, Iy + 5.0, 30.0, 20.0, 3)}
                 set Cases += array{Poser(TexteAligne("{if (Ai > 99) then "99+" else "{Ai}"}/{C.Nombre}", 13.0, if (Ai >= C.Nombre) then Vert else Rouge, text_justification.Left), Ix + 31.0, Iy + 6.0, 42.0, 22.0, 4)}
@@ -624,8 +671,7 @@ menu_joueur := class:
         Gris := MakeColorFromSRGBValues(150, 158, 170)
         DansBarre := if (Jeu.Dans[Sac.Equipement, Id]) then true else false
         var Cases:[]canvas_slot = array:
-            Poser(Image(Icones.T_case, MakeColorFromSRGBValues(34, 40, 49)), X, Y, 289.0, 310.0, 1)
-            Poser(Image(Icones.T_bord, if (DansBarre?) then NamedColors.Gold else MakeColorFromSRGBValues(70, 78, 90)), X, Y, 289.0, 310.0, 2)
+            Poser(Image(if (DansBarre?) then Icones.T_h_large_bleu else Icones.T_h_large, NamedColors.White), X, Y, 289.0, 310.0, 1)
             Poser(TexteAligne(Couper(Titre, 15, 2), 20.0, NamedColors.White, text_justification.Left), X + 112.0, Y + 12.0, 170.0, 54.0, 4)
             Poser(TexteAligne(Couper(Detail, 22, 2), 14.0, Gris, text_justification.Left), X + 112.0, Y + 66.0, 170.0, 40.0, 4)
         if (Vue := Jeu.ImagePour[Joueur, Id]):
@@ -642,13 +688,13 @@ menu_joueur := class:
                 Iy := Y + 134.0 + 36.0 * Etage
                 Ai := Combien(Sac, C.Id)
                 if (Vue := Jeu.ImagePour[Joueur, C.Id]):
-                    set Cases += array{Poser(Image(Vue, NamedColors.White), Ix, Iy, 32.0, 32.0, 3)}
+                    set Cases += array{PetiteImage(Vue, NomObjet(C.Id), Ix, Iy, 32.0)}
                 else:
                     set Cases += array{Poser(TexteAligne(if (L := NomObjet(C.Id).Slice[0, 2]) then L else "?", 14.0, Gris, text_justification.Center), Ix, Iy + 6.0, 32.0, 20.0, 3)}
                 set Cases += array{Poser(TexteAligne("{if (Ai > 99) then "99+" else "{Ai}"}/{C.Nombre}", 15.0, if (Ai >= C.Nombre) then Vert else Rouge, text_justification.Left), Ix + 34.0, Iy + 6.0, 55.0, 22.0, 4)}
         # Le premier bouton sur toute la largeur, les deux suivants côte à côte dessous.
         for (I -> D : Boutons, I < 3):
-            B := button_quiet{DefaultText := TexteLibre(D(0))}
+            B := Bouton(D(0), "bleu", D(1), ?Petit := true)
             B.SetEnabled(D(1))
             B.OnClick().Subscribe(D(2).Quand)
             Seul := if (Boutons.Length = 2) then true else false
@@ -700,7 +746,7 @@ menu_joueur := class:
             else:
                 Ferme := if (I >= Places) then true else false
                 set Cases += array:
-                    Poser(Image(Icones.T_case, MakeColorFromSRGBValues(24, 29, 36)), -598.0, Y, 114.0, 116.0, 1)
+                    Poser(Image(if (Ferme?) then Icones.T_h_case_fermee else Icones.T_h_case, NamedColors.White), -598.0, Y, 114.0, 116.0, 1)
                     Poser(TexteAligne(if (Ferme?) then "Étui\nen plus" else "Libre", if (Ferme?) then 14.0 else 16.0, MakeColorFromSRGBValues(100, 108, 120), text_justification.Center), -594.0, Y + 40.0, 106.0, 44.0, 2)
         for (I := 0..ParPage - 1, Colonne := Mod[I, 9], Rang := Quotient[I, 9]):
             X := -468.0 + 82.6 * Colonne
@@ -708,7 +754,7 @@ menu_joueur := class:
             if (Id := Liste[I]):
                 set Cases += CaseCliquable(Sac, Id, Contenance, X, Y, 78.0, 83.0, "")
             else:
-                set Cases += array{Poser(Image(Icones.T_case, MakeColorFromSRGBValues(24, 29, 36)), X, Y, 78.0, 83.0, 1)}
+                set Cases += array{Poser(Image(Icones.T_h_case, NamedColors.White), X, Y, 78.0, 83.0, 1)}
         set Cases += Fiche(Sac, Places)
         set Cases += array{Poser(BoutonTransferer(), -160.0, 335.0, 390.0, 66.0, 3), Poser(BoutonFermer(), 250.0, 335.0, 340.0, 66.0, 3)}
         canvas{Slots := Cases}
@@ -718,7 +764,7 @@ menu_joueur := class:
         for (Id : Liste, not Vus[Id]?, set Vus[Id] = true) do Id
 
     # Toute la case est un bouton : l'image, le nom et le nombre.
-    CaseCliquable(Sac:sauvegarde_joueur, Id:string, Contenance:int, X:float, Y:float, Largeur:float, Hauteur:float, Touche:string, ?Action:action_menu = action_menu.Choisir):[]canvas_slot =
+    CaseCliquable(Sac:sauvegarde_joueur, Id:string, Contenance:int, X:float, Y:float, Largeur:float, Hauteur:float, Touche:string, ?Action:action_menu = action_menu.Choisir, ?Place:int = -1):[]canvas_slot =
         Nombre := Combien(Sac, Id)
         Matiere := if (Jeu.Dans[Bruts, Id] or Jeu.Dans[Composants, Id]) then true else false
         Teinte := CouleurRarete(if (Matiere?) then RareteDe(Id) else 0)
@@ -728,8 +774,8 @@ menu_joueur := class:
         Cote := if (Petite?) then Largeur - 24.0 else 72.0
         LeChoisi := if (Choisi = Id, Action = action_menu.Choisir) then true else false
         var Dedans:[]canvas_slot = array:
-            Coin(Image(Icones.T_case, if (LeChoisi?) then MakeColorFromSRGBValues(66, 80, 98) else MakeColorFromSRGBValues(34, 40, 49)), 0.0, 0.0, Largeur, Hauteur, 1)
-            Coin(Image(Icones.T_bord, if (LeChoisi?) then NamedColors.White else if (Touche <> "") then NamedColors.Gold else Teinte), 0.0, 0.0, Largeur, Hauteur, 2)
+            Coin(Image(if (LeChoisi?) then Icones.T_h_case_choisie else Icones.T_h_case, NamedColors.White), 0.0, 0.0, Largeur, Hauteur, 1)
+            Coin(Image(Icones.T_h_bord, if (LeChoisi?) then NamedColors.Gold else if (Touche <> "") then NamedColors.White else Teinte), 0.0, 0.0, Largeur, Hauteur, 2)
             Coin(TexteAligne(if (Petite?) then "" else Couper(NomForge(Sac, Id, NomObjet(Id)), 18, 2), 11.0, MakeColorFromSRGBValues(214, 220, 228), text_justification.Center), 3.0, Hauteur - 34.0, Largeur - 6.0, 30.0, 4)
         if (T := Jeu.ImagePour[Joueur, Id]):
             set Dedans += array{Coin(Image(T, NamedColors.White), (Largeur - Cote) * 0.5, if (Petite?) then 5.0 else 8.0, Cote, Cote, 3)}
@@ -741,17 +787,44 @@ menu_joueur := class:
             set Dedans += array{Coin(TexteAligne(Touche, 16.0, NamedColors.Gold, text_justification.Left), 9.0, 5.0, 24.0, 22.0, 5)}
         B := button{Slot := button_slot{Widget := canvas{Slots := Dedans}, HorizontalAlignment := horizontal_alignment.Fill, VerticalAlignment := vertical_alignment.Fill}}
         B.OnClick().Subscribe(clic{Menu := Self, Action := Action, Id := Id}.Quand)
-        B.HighlightEvent().Subscribe(survol{Menu := Self, Action := Action, Id := Id}.Quand)
+        Dessus := survol{Menu := Self, Action := Action, Id := Id, Rang := Place, X := X + Largeur * 0.5, Y := Y}
+        B.HighlightEvent().Subscribe(Dessus.Quand)
+        B.UnhighlightEvent().Subscribe(Dessus.Fini)
         array{Poser(B, X, Y, Largeur, Hauteur, 3)}
 
-    BoutonTransferer():button_quiet =
-        B := button_quiet{DefaultText := TexteLibre("Changer de côté")}
+    # Nos boutons : l'image penchée de Fortnite, étirée à la taille voulue, et un mot dessus. Éteint : plus sombre.
+    Bouton(Mot:string, Sorte:string, Actif:logic, ?Petit:logic = false):button =
+        Fond := 
+            if (Petit?):
+                case (Sorte):
+                    "jaune" => Icones.T_h_petit_jaune
+                    "vert" => Icones.T_h_petit_vert
+                    "rouge" => Icones.T_h_petit_rouge
+                    _ => Icones.T_h_petit_bleu
+            else:
+                case (Sorte):
+                    "jaune" => Icones.T_h_bouton_jaune
+                    "vert" => Icones.T_h_bouton_vert
+                    "rouge" => Icones.T_h_bouton_rouge
+                    _ => Icones.T_h_bouton_bleu
+        Encre := if (not Actif?) then MakeColorFromSRGBValues(120, 136, 164) else if (Sorte = "jaune") then MakeColorFromSRGBValues(16, 26, 48) else NamedColors.White
+        Ecrit := text_block{DefaultText := TexteLibre(Mot), DefaultTextColor := Encre, DefaultTextSize := if (Petit?) then 19.0 else 23.0, DefaultJustification := text_justification.Center}
+        B := button{Slot := button_slot{Widget := overlay{Slots := array{overlay_slot{Widget := Image(Fond, if (Actif?) then NamedColors.White else MakeColorFromSRGBValues(74, 86, 110)), HorizontalAlignment := horizontal_alignment.Fill, VerticalAlignment := vertical_alignment.Fill}, overlay_slot{Widget := Ecrit, HorizontalAlignment := horizontal_alignment.Center, VerticalAlignment := vertical_alignment.Center}}}, HorizontalAlignment := horizontal_alignment.Fill, VerticalAlignment := vertical_alignment.Fill}}
+        B.SetEnabled(Actif)
+        B
+
+    # Le clavier voit sa touche ; à la manette et au doigt, le mot suffit.
+    AvecTouche(Mot:string, Touche:string):string =
+        if (Entree := GetPlayerInput[Joueur], Entree.PreferredInputMethod = input_method.KeyboardAndMouse) then "{Mot}   [{Touche}]" else Mot
+
+    BoutonTransferer():button =
+        B := Bouton(AvecTouche("Changer de côté", "F"), "bleu", true, ?Petit := false)
         set B.TriggeringInputAction = option{Use}
         B.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.Transferer, Id := ""}.Quand)
         B
 
-    BoutonFermer():button_loud =
-        F := button_loud{DefaultText := TexteLibre("Fermer")}
+    BoutonFermer():button =
+        F := Bouton(AvecTouche("Fermer", "Échap"), "jaune", true, ?Petit := false)
         set F.TriggeringInputAction = option{Back}
         F.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.Fermer, Id := ""}.Quand)
         F
@@ -770,28 +843,33 @@ menu_joueur := class:
         Pages := if (P := Ceil[ListeCoffre.Length * 1.0 / 64.0]) then Max(1, P) else 1
         if (Numero > Pages) then set Numero = Pages
         if (Numero < 1) then set Numero = 1
-        var Cases:[]canvas_slot = Entete("Coffre", "{Place} de chaque matériau. Clique un objet, ou vise-le et appuie sur F (Y à la manette) : il change de côté.", MakeColorFromSRGBValues(110, 220, 120)) + array:
+        var Cases:[]canvas_slot = Entete("Coffre", "{Place} de chaque matériau. Clique un objet, glisse-le de l'autre côté, ou appuie sur F (Y à la manette).", MakeColorFromSRGBValues(110, 220, 120)) + array:
             Poser(TexteDe("COFFRE", 18.0, MakeColorFromSRGBValues(110, 220, 120)), -606.0, -322.0, 300.0, 26.0, 2)
             Poser(TexteDe("SAC", 18.0, NamedColors.Gold), 20.0, -322.0, 300.0, 26.0, 2)
+        if (SurvoleRang >= 0):
+            if (Geste2 = action_menu.Retirer):
+                set Survole = if (Suivant := ListeCoffre[(Numero - 1) * 64 + SurvoleRang]) then Suivant else ""
+            else:
+                set Survole = if (Suivant := ListeSac[SurvoleRang]) then Suivant else ""
         for (I := 0..63, Colonne := Mod[I, 8], Rang := Quotient[I, 8]):
             Y := -294.0 + 77.0 * Rang
             XC := -606.0 + 73.5 * Colonne
             XS := 20.0 + 73.5 * Colonne
             if (Id := ListeCoffre[(Numero - 1) * 64 + I]):
-                set Cases += CaseCliquable(Dedans, Id, Place, XC, Y, 70.0, 73.0, "", ?Action := action_menu.Retirer)
+                set Cases += CaseCliquable(Dedans, Id, Place, XC, Y, 70.0, 73.0, "", ?Action := action_menu.Retirer, ?Place := I)
             else:
                 set Cases += array{CaseVide(action_menu.Retirer, XC, Y, 70.0, 73.0)}
             if (Id := ListeSac[I]):
-                set Cases += CaseCliquable(Sac, Id, Jeu.Capacite(Sac), XS, Y, 70.0, 73.0, "", ?Action := action_menu.Deposer)
+                set Cases += CaseCliquable(Sac, Id, Jeu.Capacite(Sac), XS, Y, 70.0, 73.0, "", ?Action := action_menu.Deposer, ?Place := I)
             else:
                 set Cases += array{CaseVide(action_menu.Deposer, XS, Y, 70.0, 73.0)}
         if (Pages > 1):
             for (I -> P : array{(-262.0, "<", action_menu.Precedent), (-82.0, ">", action_menu.Suivant)}):
-                Fleche := button{Slot := button_slot{Widget := canvas{Slots := array{Coin(Image(Icones.T_case, MakeColorFromSRGBValues(66, 80, 98)), 0.0, 0.0, 60.0, 30.0, 1), Coin(TexteAligne(P(1), 22.0, NamedColors.White, text_justification.Center), 0.0, 0.0, 60.0, 28.0, 2)}}, HorizontalAlignment := horizontal_alignment.Fill, VerticalAlignment := vertical_alignment.Fill}}
+                Fleche := button{Slot := button_slot{Widget := canvas{Slots := array{Coin(Image(Icones.T_h_touche_jaune, NamedColors.White), 0.0, 0.0, 60.0, 30.0, 1), Coin(TexteAligne(P(1), 22.0, NamedColors.Black, text_justification.Center), 0.0, 0.0, 60.0, 28.0, 2)}}, HorizontalAlignment := horizontal_alignment.Fill, VerticalAlignment := vertical_alignment.Fill}}
                 Fleche.OnClick().Subscribe(clic{Menu := Self, Action := P(2), Id := ""}.Quand)
                 set Cases += array{Poser(Fleche, P(0), -327.0, 60.0, 30.0, 3)}
             set Cases += array{Poser(TexteAligne("Page {Numero} sur {Pages}", 16.0, NamedColors.White, text_justification.Center), -200.0, -322.0, 116.0, 24.0, 3)}
-        Tout := button_quiet{DefaultText := TexteLibre("Déposer les matériaux")}
+        Tout := Bouton("Déposer les matériaux", "bleu", true, ?Petit := false)
         Tout.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.ToutDeposer, Id := ""}.Quand)
         set Cases += array:
             Poser(BoutonTransferer(), -600.0, 340.0, 390.0, 62.0, 3)
@@ -811,7 +889,7 @@ menu_joueur := class:
         Gris := MakeColorFromSRGBValues(176, 184, 194)
         X := 288.0
         var Cases:[]canvas_slot = array:
-            Poser(Image(Icones.T_case, MakeColorFromSRGBValues(28, 34, 42)), X, -294.0, 318.0, 604.0, 1)
+            Poser(Image(Icones.T_h_fiche, NamedColors.White), X, -294.0, 318.0, 604.0, 1)
         if (Choisi <> ""):
             Id := Choisi
             EstArme := if (SePorte[Id]) then true else false
@@ -831,7 +909,7 @@ menu_joueur := class:
             if (Forge?):
                 set Boutons += array{(if (RangForge(Sac, Id) >= 5) then "Reforger" else "Améliorer +{RangForge(Sac, Id) + 1}", if (Payer[Sac.Objets, Jeu.CoutForge(Sac, Id)]) then true else false, clic{Menu := Self, Action := action_menu.Ameliorer, Id := Id})}
             for (I -> D : Boutons):
-                B := button_quiet{DefaultText := TexteLibre(D(0))}
+                B := Bouton(D(0), "bleu", D(1), ?Petit := true)
                 B.SetEnabled(D(1))
                 B.OnClick().Subscribe(D(2).Quand)
                 set Cases += array{Poser(B, X + 14.0, -52.0 + 60.0 * I, 290.0, 54.0, 4)}
@@ -843,7 +921,7 @@ menu_joueur := class:
                     Iy := Bas + 38.0 * Rang
                     Ai := Combien(Sac, C.Id)
                     if (Vue := Jeu.ImagePour[Joueur, C.Id]):
-                        set Cases += array{Poser(Image(Vue, NamedColors.White), Ix, Iy, 32.0, 32.0, 3)}
+                        set Cases += array{PetiteImage(Vue, NomObjet(C.Id), Ix, Iy, 32.0)}
                     set Cases += array{Poser(TexteAligne("{if (Ai > 99) then "99+" else "{Ai}"}/{C.Nombre}", 15.0, if (Ai >= C.Nombre) then MakeColorFromSRGBValues(110, 220, 120) else MakeColorFromSRGBValues(255, 120, 110), text_justification.Left), Ix + 35.0, Iy + 6.0, 62.0, 22.0, 4)}
             if (A := ArmePorteeDe[Id], A.Munition <> ""):
                 set Cases += array{Poser(TexteAligne("{Combien(Sac, A.Munition)} {NomObjet(A.Munition)} en réserve.\nElles passent toutes seules dans l'arme.", 14.0, Gris, text_justification.Left), X + 14.0, 262.0, 292.0, 40.0, 3)}
@@ -908,7 +986,7 @@ menu_joueur := class:
         Niveau := NiveauDe(Sac.Xp)
         Gris := MakeColorFromSRGBValues(190, 198, 208)
         var Cases:[]canvas_slot = Onglets() + array:
-            Poser(color_block{DefaultColor := MakeColorFromSRGBValues(15, 19, 25), DefaultOpacity := 0.96}, -620.0, -430.0, 1240.0, 860.0, 0)
+            Poser(Image(Icones.T_h_panneau, NamedColors.White), -640.0, -446.0, 1280.0, 892.0, 0)
             Poser(Image(Icones.T_carte_monde, NamedColors.White), CarteX, CarteY, CarteLarge, CarteHaute, 1)
             Poser(Texte("Carte", 40.0), 170.0, -420.0, 440.0, 56.0, 2)
             Poser(TexteDe("Tu es niveau {Niveau}. Vert : à ta portée,\norange : difficile, rouge : trop fort pour toi.", 16.0, Gris), 170.0, -366.0, 440.0, 46.0, 2)
@@ -923,12 +1001,12 @@ menu_joueur := class:
                 Poser(color_block{DefaultColor := NamedColors.Black, DefaultOpacity := 0.55}, Ou(0) - 92.0, Bas - 27.0, 184.0, 54.0, 2)
                 Poser(TexteAligne(R.Nom, 18.0, NamedColors.White, text_justification.Center), Ou(0) - 92.0, Bas - 25.0, 184.0, 26.0, 3)
                 Poser(TexteAligne(Force, 15.0, Teinte, text_justification.Center), Ou(0) - 92.0, Bas + 1.0, 184.0, 22.0, 3)
-                Poser(color_block{DefaultColor := MakeColorFromSRGBValues(30, 37, 46), DefaultOpacity := 1.0}, 170.0, Haut, 440.0, 44.0, 1)
+                Poser(color_block{DefaultColor := MakeColorFromSRGBValues(24, 58, 112), DefaultOpacity := 1.0}, 170.0, Haut, 440.0, 44.0, 1)
                 Poser(color_block{DefaultColor := Teinte, DefaultOpacity := 1.0}, 170.0, Haut, 6.0, 44.0, 2)
                 Poser(TexteDe(R.Nom, 20.0, NamedColors.White), 190.0, Haut + 9.0, 260.0, 30.0, 2)
                 Poser(TexteAligne(Force, 18.0, Teinte, text_justification.Right), 440.0, Haut + 10.0, 156.0, 28.0, 2)
         # La légende, puis Fermer.
-        F := button_loud{DefaultText := TexteLibre("Fermer")}
+        F := Bouton(AvecTouche("Fermer", "Échap"), "jaune", true, ?Petit := false)
         set F.TriggeringInputAction = option{Back}
         F.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.Fermer, Id := ""}.Quand)
         set Cases += array:
@@ -1004,9 +1082,8 @@ menu_joueur := class:
     # Le haut d'une page en cartes : fond sombre, titre, sous-titre et trait de couleur.
     Entete(Titre:string, SousTitre:string, Trait:color):[]canvas_slot =
         Onglets() + array:
-            Poser(color_block{DefaultColor := MakeColorFromSRGBValues(15, 19, 25), DefaultOpacity := 0.96}, -620.0, -430.0, 1240.0, 860.0, 0)
-            Poser(color_block{DefaultColor := MakeColorFromSRGBValues(24, 32, 42), DefaultOpacity := 1.0}, -620.0, -430.0, 1240.0, 96.0, 1)
-            Poser(color_block{DefaultColor := Trait, DefaultOpacity := 1.0}, -620.0, -334.0, 1240.0, 4.0, 1)
+            Poser(Image(Icones.T_h_panneau, NamedColors.White), -640.0, -446.0, 1280.0, 892.0, 0)
+            Poser(color_block{DefaultColor := Trait, DefaultOpacity := 1.0}, -637.0, -334.0, 1274.0, 4.0, 1)
             Poser(Texte(Titre, 40.0), -590.0, -420.0, 900.0, 56.0, 2)
             Poser(TexteDe(SousTitre, 20.0, MakeColorFromSRGBValues(190, 198, 208)), -590.0, -368.0, 1160.0, 30.0, 2)
 
@@ -1047,8 +1124,8 @@ menu_joueur := class:
                         R := if (N := Boutique.Reste[V.Quoi.Id]) then N else 0
                         Assez := if (Pieces >= V.Prix) then true else false
                         Loge := if (Jeu.Capacite(Sac) - Combien(Sac, V.Quoi.Id) >= V.Quoi.Lot) then true else false
-                        Bouton := if (R = 0) then "Épuisé" else if (not Loge?) then "Sac plein" else "Acheter"
-                        set Cases += CarteAvecPrix(Sac, V.Quoi.Id, "{NomObjet(V.Quoi.Id)} x{V.Quoi.Lot}", "{if (V.Affaire?) then "L'affaire du jour ! " else ""}Encore {R} lot{if (R > 1) then "s" else ""}. Tu en as {Combien(Sac, V.Quoi.Id)}.", "Prix :", array{ingredient{Id := "piece", Nombre := V.Prix}}, array{(Bouton, if (R > 0, Assez?, Loge?) then true else false, clic{Menu := Self, Action := action_menu.Acheter, Id := V.Quoi.Id})}, X, Y)
+                        Legende := if (R = 0) then "Épuisé" else if (not Loge?) then "Sac plein" else "Acheter"
+                        set Cases += CarteAvecPrix(Sac, V.Quoi.Id, "{NomObjet(V.Quoi.Id)} x{V.Quoi.Lot}", "{if (V.Affaire?) then "L'affaire du jour ! " else ""}Encore {R} lot{if (R > 1) then "s" else ""}. Tu en as {Combien(Sac, V.Quoi.Id)}.", "Prix :", array{ingredient{Id := "piece", Nombre := V.Prix}}, array{(Legende, if (R > 0, Assez?, Loge?) then true else false, clic{Menu := Self, Action := action_menu.Acheter, Id := V.Quoi.Id})}, X, Y)
                 else if (A := AVendre[(Numero - PagesAchat - 1) * 8 + I]):
                     set Cases += CarteAvecPrix(Sac, A.Id, "{NomObjet(A.Id)} x{A.Lot}", "Tu en as {Combien(Sac, A.Id)}. Il paie {A.Vente} pièce{if (A.Vente > 1) then "s" else ""} le lot.", "", Rien, array{("Vendre", true, clic{Menu := Self, Action := action_menu.Vendre, Id := A.Id})}, X, Y)
         set Cases += Pied(if (Numero > 1) then true else false, if (Numero < Pages) then true else false, "Page précédente", if (Numero = PagesAchat) then "Vendre mes objets" else "Page suivante")
@@ -1076,11 +1153,10 @@ menu_joueur := class:
     CarteRendu(Sac:sauvegarde_joueur, Id:string, Rendu:[]ingredient, X:float, Y:float):[]canvas_slot =
         Vert := MakeColorFromSRGBValues(110, 220, 120)
         Gris := MakeColorFromSRGBValues(150, 158, 170)
-        B := button_quiet{DefaultText := TexteLibre("Broyer")}
+        B := Bouton("Broyer", "vert", true, ?Petit := true)
         B.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.Broyer, Id := Id}.Quand)
         var Cases:[]canvas_slot = array:
-            Poser(Image(Icones.T_case, MakeColorFromSRGBValues(34, 40, 49)), X, Y, 289.0, 310.0, 1)
-            Poser(Image(Icones.T_bord, MakeColorFromSRGBValues(70, 78, 90)), X, Y, 289.0, 310.0, 2)
+            Poser(Image(Icones.T_h_large, NamedColors.White), X, Y, 289.0, 310.0, 1)
             Poser(TexteAligne(Couper(NomForge(Sac, Id, NomObjet(Id)), 15, 2), 20.0, NamedColors.White, text_justification.Left), X + 112.0, Y + 12.0, 170.0, 54.0, 4)
             Poser(TexteAligne(if (Combien(Sac, Id) > 1) then "Tu en as {Combien(Sac, Id)}" else "Dans le sac", 14.0, Gris, text_justification.Left), X + 112.0, Y + 66.0, 170.0, 22.0, 4)
             Poser(TexteAligne(if (Rendu.Length > 0) then "Tu récupères :" else "Ne rend rien", 14.0, Gris, text_justification.Left), X + 12.0, Y + 112.0, 200.0, 20.0, 4)
@@ -1091,7 +1167,7 @@ menu_joueur := class:
             Ix := X + 9.0 + 89.0 * Colonne
             Iy := Y + 134.0 + 36.0 * Etage
             if (Vue := Jeu.ImagePour[Joueur, C.Id]):
-                set Cases += array{Poser(Image(Vue, NamedColors.White), Ix, Iy, 32.0, 32.0, 3)}
+                set Cases += array{PetiteImage(Vue, NomObjet(C.Id), Ix, Iy, 32.0)}
             else:
                 set Cases += array{Poser(TexteAligne(if (L := NomObjet(C.Id).Slice[0, 2]) then L else "?", 14.0, Gris, text_justification.Center), Ix, Iy + 6.0, 32.0, 20.0, 3)}
             set Cases += array{Poser(TexteAligne("+{C.Nombre}", 15.0, Vert, text_justification.Left), Ix + 34.0, Iy + 6.0, 55.0, 22.0, 4)}
@@ -1111,18 +1187,22 @@ menu_joueur := class:
         Cache.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.Fermer, Id := ""}.Quand)
         array{Poser(Cache, 0.0, 0.0, 2.0, 2.0, 0)} + for (I -> O : array{(page_menu.Sac, "Inventaire", action_menu.VersSac), (page_menu.Technologies, "Technos", action_menu.VersTechnologies), (page_menu.Construction, "Construire", action_menu.VersConstruction), (page_menu.Carte, "Carte", action_menu.VersCarte)}):
             Ici := if (O(0) = Page) then true else false
-            # Nos propres onglets : le texte des boutons de Fortnite est trop gros, « Inventaire » y est coupé.
+            Vue := case (O(1)):
+                "Inventaire" => Icones.T_h_p_sac
+                "Technos" => Icones.T_h_p_technos
+                "Construire" => Icones.T_h_p_construire
+                _ => Icones.T_h_p_carte_pliee
             Dedans := array:
-                Coin(Image(Icones.T_case, if (Ici?) then MakeColorFromSRGBValues(66, 80, 98) else MakeColorFromSRGBValues(24, 32, 42)), 0.0, 0.0, 306.0, 60.0, 1)
-                Coin(TexteAligne(O(1), 24.0, if (Ici?) then NamedColors.White else MakeColorFromSRGBValues(176, 186, 198), text_justification.Center), 4.0, 13.0, 298.0, 34.0, 3)
-                Coin(color_block{DefaultColor := NamedColors.Gold, DefaultOpacity := if (Ici?) then 1.0 else 0.0}, 28.0, 52.0, 250.0, 5.0, 4)
+                Coin(Image(if (Ici?) then Icones.T_h_onglet_jaune else Icones.T_h_onglet_bleu, NamedColors.White), 0.0, 0.0, 306.0, 60.0, 1)
+                Coin(Image(Vue, NamedColors.White), 40.0, 6.0, 48.0, 48.0, 3)
+                Coin(TexteAligne(O(1), 25.0, if (Ici?) then MakeColorFromSRGBValues(16, 26, 48) else NamedColors.White, text_justification.Left), 102.0, 13.0, 196.0, 36.0, 3)
             B := button{Slot := button_slot{Widget := canvas{Slots := Dedans}, HorizontalAlignment := horizontal_alignment.Fill, VerticalAlignment := vertical_alignment.Fill}}
             B.OnClick().Subscribe(clic{Menu := Self, Action := O(2), Id := ""}.Quand)
-            Poser(B, -620.0 + 311.5 * I, -496.0, 306.0, 60.0, 3)
+            Poser(B, -624.0 + 314.0 * I, -508.0, 306.0, 60.0, 3)
 
-    Ligne(Rang:int, Titre:string, Detail:string, Bouton:string, Actif:logic, Clic:clic):[]canvas_slot =
+    Ligne(Rang:int, Titre:string, Detail:string, Legende:string, Actif:logic, Clic:clic):[]canvas_slot =
         Haut := -300.0 + 96.0 * Rang
-        B := button_regular{DefaultText := TexteLibre(Bouton)}
+        B := Bouton(Legende, "bleu", Actif, ?Petit := false)
         B.SetEnabled(Actif)
         B.OnClick().Subscribe(Clic.Quand)
         # L'image de l'objet à gauche, quand la ligne parle d'un objet qui en a une (marchand, garage, broyeur).
@@ -1134,7 +1214,7 @@ menu_joueur := class:
             Poser(B, 130.0, Haut + 6.0, 460.0, 62.0, 3)
         if (T := Vue?):
             set Cases += array:
-                Poser(Image(Icones.T_case, MakeColorFromSRGBValues(34, 40, 49)), -590.0, Haut - 2.0, 80.0, 80.0, 1)
+                Poser(Image(Icones.T_h_case, NamedColors.White), -590.0, Haut - 2.0, 80.0, 80.0, 1)
                 Poser(Image(T, NamedColors.White), -584.0, Haut + 4.0, 68.0, 68.0, 2)
         Cases
 
@@ -1151,7 +1231,7 @@ menu_joueur := class:
             Poser(Texte(Titre, 28.0), -590.0, Haut, X + 570.0, 40.0, 2)
             Poser(Texte(Detail, 20.0), -590.0, Haut + 40.0, X + 570.0, 34.0, 2)
         for (I -> D : Boutons, L := Largeurs[I]):
-            B := button_regular{DefaultText := TexteLibre(D(0))}
+            B := Bouton(D(0), "bleu", D(1), ?Petit := true)
             B.SetEnabled(D(1))
             B.OnClick().Subscribe(D(2).Quand)
             set Cases += array{Poser(B, X, Haut + 6.0, L - 8.0, 62.0, 3)}
@@ -1159,13 +1239,13 @@ menu_joueur := class:
         Cases
 
     Pied(Avant:logic, Apres:logic, TexteAvant:string, TexteApres:string):[]canvas_slot =
-        A := button_quiet{DefaultText := TexteLibre(TexteAvant)}
+        A := Bouton(TexteAvant, "bleu", Avant, ?Petit := false)
         A.SetEnabled(Avant)
         A.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.Precedent, Id := ""}.Quand)
-        S := button_quiet{DefaultText := TexteLibre(TexteApres)}
+        S := Bouton(TexteApres, "bleu", Apres, ?Petit := false)
         S.SetEnabled(Apres)
         S.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.Suivant, Id := ""}.Quand)
-        F := button_loud{DefaultText := TexteLibre("Fermer")}
+        F := Bouton(AvecTouche("Fermer", "Échap"), "jaune", true, ?Petit := false)
         # Échap ferme le menu.
         set F.TriggeringInputAction = option{Back}
         F.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.Fermer, Id := ""}.Quand)
@@ -1207,10 +1287,34 @@ survol := class:
     Menu:menu_joueur
     Action:action_menu
     Id:string
+    Rang:int = -1
+    X:float = 0.0
+    Y:float = 0.0
 
     Quand(Message:widget_message):void =
         set Menu.Survole = Id
         set Menu.Geste2 = Action
+        set Menu.SurvoleRang = Rang
+        if (Id <> ""):
+            Menu.MontrerNom(NomObjet(Id), X, Y)
+
+    Fini(Message:widget_message):void =
+        Menu.CacherNom(NomObjet(Id))
+
+# La souris passe sur l'image d'un matériau. Rangee : le niveau, quand l'image est dans la liste des technologies.
+survol_nom := class:
+    Menu:menu_joueur
+    Nom:string
+    X:float
+    Y:float
+    Rangee:int
+
+    Quand(Message:widget_message):void =
+        Decale := if (Rangee > 0) then -246.0 + 162.0 * (Rangee - Menu.Numero) else 0.0
+        Menu.MontrerNom(Nom, X, Y + Decale)
+
+    Fini(Message:widget_message):void =
+        Menu.CacherNom(Nom)
 
 clic := class:
     Menu:menu_joueur

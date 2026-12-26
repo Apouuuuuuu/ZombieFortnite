@@ -190,6 +190,8 @@ jeu_zombie_device := class(creative_device):
     # Dégâts venant de nous, à ne pas compter comme des coups d'arme.
     var MesCoups:[agent]int = map{}
     var HeureTexte:[player]text_block = map{}
+    # Le soleil ou la lune, à gauche de l'heure.
+    var HeureImage:[player]texture_block = map{}
     var SacTexte:[player]text_block = map{}
     var MissionTexte:[player]text_block = map{}
     var MissionBarre:[player]color_block = map{}
@@ -286,6 +288,7 @@ jeu_zombie_device := class(creative_device):
         spawn { Combat().BoucleCorps() }
         spawn { Univers().BoucleRegions() }
         spawn { Univers().BoucleGardes() }
+        spawn { BoucleApercus() }
         BoucleJourNuit()
 
     # ---------- Annonces ----------
@@ -369,6 +372,8 @@ jeu_zombie_device := class(creative_device):
             Heure := HeureDebut + (HeureFin - HeureDebut) * (Ecoule / Duree)
             set Ciel.DayNightCycleTime = if (Heure >= 24.0) then Heure - 24.0 else Heure
             if (Reste := Ceil[Duree - Ecoule]):
+                for (Joueur -> Astre : HeureImage):
+                    Astre.SetImage(if (Nuit?) then Icones.T_h_p_lune else Icones.T_h_p_soleil)
                 for (Joueur -> Texte : HeureTexte):
                     Texte.SetText(TexteLibre("{Debut}{EnMinutes(Reste)}"))
             set ResteDuJour = Duree - Ecoule
@@ -818,11 +823,21 @@ jeu_zombie_device := class(creative_device):
     Commencer(Joueur:player, Id:string, Barre:logic, Matiere:int, ?Rang:int = 0):void =
         if (C := Chantiers[Joueur]):
             C.Fin.Signal()
-        spawn { Chantier(Joueur, Id, Barre, Matiere, Rang) }
+        # Deux clics rapides demandaient deux chantiers : le premier restait ouvert pour toujours, son aperçu avec,
+        # et le tir restait pris. Seul le dernier demandé démarre.
+        Numero := (NumeroChantier[Joueur] or 0) + 1
+        if (set NumeroChantier[Joueur] = Numero) {}
+        spawn { Chantier(Joueur, Id, Barre, Matiere, Rang, Numero) }
 
-    Chantier(Joueur:player, Id:string, Barre:logic, Matiere:int, Rang:int)<suspends>:void =
+    var NumeroChantier:[player]int = map{}
+
+    Chantier(Joueur:player, Id:string, Barre:logic, Matiere:int, Rang:int, Numero:int)<suspends>:void =
         # Le temps que l'ancien aperçu et le menu se ferment.
         Sleep(0.1)
+        if (not NumeroChantier[Joueur] = Numero):
+            return
+        if (Menu := Menus[Joueur], Menu.Affiche?):
+            Menu.Fermer()
         C := constructeur{Jeu := Self, Joueur := Joueur, Genre := (if (G := GenreDe[Id]) then option{G} else false), Barre := Barre, Matiere := Matiere, Rang := Rang}
         if (set Chantiers[Joueur] = C) {}
         C.Lancer()
@@ -850,8 +865,7 @@ jeu_zombie_device := class(creative_device):
                     X := -448.0 + 112.0 * I
                     Y := if (Choisi?) then -262.0 else -250.0
                     set Cases += array:
-                        PlacerBas(texture_block{DefaultImage := Icones.T_case, DefaultTint := if (Choisi?) then MakeColorFromSRGBValues(58, 70, 86) else MakeColorFromSRGBValues(24, 29, 36)}, X, Y, 106.0, 118.0, 1)
-                        PlacerBas(texture_block{DefaultImage := Icones.T_bord, DefaultTint := if (Choisi?) then NamedColors.Gold else MakeColorFromSRGBValues(70, 78, 90)}, X, Y, 106.0, 118.0, 2)
+                        PlacerBas(texture_block{DefaultImage := if (Choisi?) then Icones.T_h_case_choisie else Icones.T_h_case}, X, Y, 106.0, 118.0, 1)
                         PlacerBas(AuCentre(Nom, 15.0, if (Choisi?) then NamedColors.White else Gris), X + 2.0, Y + 74.0, 102.0, 20.0, 4)
                     if (Id := M.Pieces[I], G := GenreDe[Id], not Connait[Sac, G.Techno]):
                         if (T := ImageDe[Id]):
@@ -874,11 +888,10 @@ jeu_zombie_device := class(creative_device):
             else if (G := C.Genre?):
                 # Une machine : sa photo, son nom et ce qu'elle coûte.
                 set Cases += array:
-                    PlacerBas(texture_block{DefaultImage := Icones.T_case, DefaultTint := MakeColorFromSRGBValues(24, 29, 36)}, -230.0, -256.0, 460.0, 120.0, 1)
-                    PlacerBas(texture_block{DefaultImage := Icones.T_bord, DefaultTint := NamedColors.Gold}, -230.0, -256.0, 460.0, 120.0, 2)
+                    PlacerBas(texture_block{DefaultImage := Icones.T_h_plaque_carte}, -230.0, -256.0, 460.0, 120.0, 1)
                     PlacerBas(AuCentre(G.Nom, 20.0, NamedColors.White), -108.0, -246.0, 326.0, 28.0, 4)
                 if (T := ImageDe[G.Id]):
-                    set Cases += array{PlacerBas(texture_block{DefaultImage := T}, -220.0, -248.0, 104.0, 104.0, 3)}
+                    set Cases += array{PlacerBas(texture_block{DefaultImage := T}, -206.0, -244.0, 96.0, 96.0, 3)}
                 Reste := Combien(Sac, G.Id)
                 if (Reste > 0):
                     set Cases += array{PlacerBas(AuCentre("Tu en as {Reste} dans le sac", 17.0, Vert), -108.0, -202.0, 326.0, 26.0, 4)}
@@ -923,10 +936,10 @@ jeu_zombie_device := class(creative_device):
             if (set DernierMenu[Joueur] = Maintenant) {}
             OuvrirMenu(Joueur, if (Menu := Menus[Joueur], Menu.Page = page_menu.Technologies or Menu.Page = page_menu.Construction or Menu.Page = page_menu.Carte) then Menu.Page else page_menu.Sac)
 
-    # L'image d'un objet : la nôtre si on en a une ; pour une arme, à défaut, celle de l'objet Fortnite qui lui est prêté.
+    # L'image d'un objet : celle de Fortnite s'il existe dans Fortnite, sinon la nôtre ; pour une arme, à défaut, celle de l'objet Fortnite qui lui est prêté.
     var ImagesFortnite:[string]texture = map{}
     ImageDe(Id:string)<transacts><decides>:texture =
-        if (T := IconeDe[Id]) then T else if (T := ImagesFortnite[Id]) then T else if (T := ImageFortnite[Id]) then T else if (T := Picto[Id]) then T else IconePiece[Id]
+        if (T := ImagesFortnite[Id]) then T else if (ImageFortniteDe[Id], T := ImageFortnite[Id]) then T else if (T := IconeDe[Id]) then T else if (T := ImageFortnite[Id]) then T else if (T := Picto[Id]) then T else IconePiece[Id]
 
     ImagePour(Joueur:player, Id:string)<transacts><decides>:texture = ImageDe[Id]
 
@@ -984,6 +997,13 @@ jeu_zombie_device := class(creative_device):
                 ToucheMenu(Agent)
             else:
                 if (set DernierAccroupi[Joueur] = Maintenant) {}
+
+    # Toutes les secondes : un aperçu que personne ne tient retourne sous la base, quoi qu'il se soit passé.
+    BoucleApercus()<suspends>:void =
+        loop:
+            Sleep(1.0)
+            Tenus := for (Joueur : Joueurs(), EnChantier[Joueur], C := Chantiers[Joueur], C.Tenu >= 0) do C.Tenu
+            Magasin().Menage(Tenus)
 
     EnChantier(Joueur:player)<transacts><decides>:void =
         C := Chantiers[Joueur]
@@ -1427,7 +1447,7 @@ jeu_zombie_device := class(creative_device):
                 Y := 60.0 * Rang
                 set Rang += 1
                 set Cases += array:
-                    PlacerDroite(texture_block{DefaultImage := Icones.T_case, DefaultTint := MakeColorFromSRGBValues(20, 25, 32)}, -156.0, Y, 132.0, 56.0, 1)
+                    PlacerDroite(texture_block{DefaultImage := Icones.T_h_cadre_heure}, -156.0, Y, 132.0, 56.0, 1)
                     PlacerDroite(texture_block{DefaultImage := T}, -150.0, Y + 4.0, 48.0, 48.0, 2)
                     PlacerDroite(AuCentre("+{R(1)}", 24.0, NamedColors.White), -100.0, Y + 11.0, 72.0, 34.0, 3)
             Nouveau := canvas{Slots := Cases}
@@ -1651,50 +1671,54 @@ jeu_zombie_device := class(creative_device):
         if (Interface := GetPlayerUI[Joueur]):
             if (Ancien := Ecrans[Joueur]):
                 Interface.RemoveWidget(Ancien)
-            Heure := Libelle(NamedColors.White, 30.0)
+            Heure := AuCentre("", 23.0, NamedColors.White)
+            Astre := texture_block{DefaultImage := if (Nuit?) then Icones.T_h_p_lune else Icones.T_h_p_soleil}
+            if (set HeureImage[Joueur] = Astre) {}
             Sac := Libelle(MakeColorFromSRGBValues(214, 220, 228), 16.0)
             Aide := Libelle(NamedColors.White, 26.0)
             Boussole := Libelle(NamedColors.Gold, 22.0)
-            Objectif := Libelle(NamedColors.Gold, 20.0)
+            Objectif := Libelle(NamedColors.White, 16.0)
             Gagne := Libelle(NamedColors.LightGreen, 26.0)
             Annonce := text_block{DefaultTextColor := NamedColors.White, DefaultTextSize := 30.0, DefaultJustification := text_justification.Center, DefaultShadowOffset := option{(/UnrealEngine.com/Temporary/UI:)vector2{X := 2.0, Y := 2.0}}, DefaultShadowColor := NamedColors.Black, DefaultShadowOpacity := 0.9}
             if (set AnnonceTexte[Joueur] = Annonce) {}
             # Le bloc du niveau, à la façon de Palworld : niveau, barre d'expérience, points de technologie en bleu-vert, points spéciaux en violet.
-            Niveau := Libelle(NamedColors.White, 26.0)
+            Niveau := AuCentre("", 36.0, NamedColors.White)
             Xp := Libelle(MakeColorFromSRGBValues(200, 205, 212), 16.0)
-            Points := Libelle(NamedColors.White, 20.0)
+            Points := Libelle(NamedColors.White, 21.0)
             Speciaux := Libelle(MakeColorFromSRGBValues(200, 205, 212), 16.0)
-            Surligne := Pave(CouleurTechno(), 0.0, 322.0, 30.0)
-            Barre := Pave(NamedColors.Gold, 1.0, 1.0, 8.0)
+            Surligne := Pave(CouleurTechno(), 0.0, 214.0, 34.0)
+            Barre := Pave(MakeColorFromSRGBValues(255, 225, 26), 1.0, 1.0, 12.0)
             if (set XpBarre[Joueur] = Barre, set NiveauTexte[Joueur] = Niveau, set XpTexte[Joueur] = Xp, set PointsTexte[Joueur] = Points, set PointsFond[Joueur] = Surligne, set SpeciauxTexte[Joueur] = Speciaux) {}
             if (set HeureTexte[Joueur] = Heure, set SacTexte[Joueur] = Sac, set AideTexte[Joueur] = Aide, set BoussoleTexte[Joueur] = Boussole, set MissionTexte[Joueur] = Objectif, set GainsTexte[Joueur] = Gagne) {}
             if (set DerniereAide[Joueur] = "") {}
             if (not Menus[Joueur]):
                 if (set Menus[Joueur] = menu_joueur{Jeu := Self, Joueur := Joueur}) {}
-            Avance := Pave(NamedColors.Gold, 1.0, 1.0, 5.0)
+            Avance := Pave(MakeColorFromSRGBValues(255, 225, 26), 1.0, 1.0, 8.0)
             if (set MissionBarre[Joueur] = Avance) {}
             Ecran := canvas{Slots := array{
-                PlacerTexte(Heure, 0.5, 0.0, 14.0),
-                # Niveau et points
-                PlacerBloc(Pave(NamedColors.Black, 0.5, 338.0, 124.0), 28.0, 138.0 + D),
-                PlacerBloc(Pave(NamedColors.Gold, 1.0, 4.0, 124.0), 28.0, 138.0 + D),
-                PlacerEcrit(Niveau, 44.0, 142.0 + D),
-                PlacerEcrit(Xp, 190.0, 152.0 + D),
-                PlacerBloc(Pave(NamedColors.Black, 0.7, 306.0, 12.0), 44.0, 180.0 + D),
-                PlacerBloc(Barre, 46.0, 182.0 + D),
-                PlacerBloc(Surligne, 36.0, 198.0 + D),
-                PlacerImage(texture_block{DefaultImage := (if (T := IconeDe["point_techno"]) then T else Icones.T_pastille), DefaultTint := (if (IconeDe["point_techno"]) then NamedColors.White else CouleurTechno())}, 40.0, 199.0 + D, 28.0, 28.0),
-                PlacerEcrit(Points, 74.0, 199.0 + D),
-                PlacerEcrit(Speciaux, 44.0, 234.0 + D),
-                # Objectif : deux lignes et une barre d'avancement
-                PlacerBloc(Pave(NamedColors.Black, 0.5, 470.0, 72.0), 28.0, 272.0 + D),
-                PlacerBloc(Pave(NamedColors.Gold, 1.0, 4.0, 72.0), 28.0, 272.0 + D),
-                PlacerEcrit(Objectif, 44.0, 276.0 + D),
-                PlacerBloc(Pave(NamedColors.Black, 0.7, 446.0, 5.0), 44.0, 334.0 + D),
-                PlacerBloc(Avance, 44.0, 334.0 + D),
-                PlacerEcrit(Sac, 32.0, 356.0 + D),
+                PlacerHaut(texture_block{DefaultImage := Icones.T_h_cadre_heure}, -165.0, 8.0, 330.0, 54.0),
+                PlacerHaut(Astre, -158.0, 13.0, 44.0, 44.0),
+                PlacerHaut(Heure, -108.0, 18.0, 268.0, 40.0),
+                # Le niveau dans son écusson, l'expérience, et les points à dépenser.
+                PlacerImage(texture_block{DefaultImage := Icones.T_h_plaque}, 24.0, 134.0 + D, 350.0, 132.0),
+                PlacerImage(texture_block{DefaultImage := Icones.T_h_p_ecusson}, 46.0, 152.0 + D, 96.0, 96.0),
+                PlacerBoite(Niveau, 46.0, 177.0 + D, 96.0, 48.0),
+                PlacerEcrit(Xp, 154.0, 144.0 + D),
+                PlacerBloc(Pave(MakeColorFromSRGBValues(28, 60, 112), 1.0, 206.0, 12.0), 154.0, 170.0 + D),
+                PlacerBloc(Barre, 154.0, 170.0 + D),
+                PlacerBloc(Surligne, 150.0, 190.0 + D),
+                PlacerImage(texture_block{DefaultImage := Icones.T_h_p_point}, 154.0, 192.0 + D, 30.0, 30.0),
+                PlacerEcrit(Points, 192.0, 193.0 + D),
+                PlacerEcrit(Speciaux, 154.0, 230.0 + D),
+                # Objectif : un drapeau, deux lignes et une barre d'avancement.
+                PlacerImage(texture_block{DefaultImage := Icones.T_h_plaque_longue}, 24.0, 272.0 + D, 530.0, 86.0),
+                PlacerImage(texture_block{DefaultImage := Icones.T_h_p_drapeau}, 44.0, 290.0 + D, 50.0, 50.0),
+                PlacerEcrit(Objectif, 104.0, 281.0 + D),
+                PlacerBloc(Pave(MakeColorFromSRGBValues(28, 60, 112), 1.0, 430.0, 8.0), 104.0, 340.0 + D),
+                PlacerBloc(Avance, 104.0, 340.0 + D),
+                PlacerEcrit(Sac, 32.0, 366.0 + D),
                 PlacerTexte(Gagne, 0.9, 0.38, 0.0),
-                PlacerTexte(Boussole, 0.5, 0.0, 56.0),
+                PlacerTexte(Boussole, 0.5, 0.0, 68.0),
                 PlacerTexte(Annonce, 0.5, 0.0, 118.0),
                 PlacerTexte(Aide, 0.5, 1.0, -330.0)}}
             if (set Ecrans[Joueur] = Ecran) {}
@@ -1725,6 +1749,27 @@ jeu_zombie_device := class(creative_device):
             Alignment := Coin,
             SizeToContent := false,
             Widget := Image}
+
+    # Une boîte de taille fixe, comptée depuis le coin en haut à gauche : le texte s'y centre.
+    PlacerBoite(Quoi:widget, Gauche:float, Haut:float, Largeur:float, Hauteur:float):canvas_slot =
+        Coin := (/UnrealEngine.com/Temporary/UI:)vector2{X := 0.0, Y := 0.0}
+        canvas_slot{
+            Anchors := anchors{Minimum := Coin, Maximum := Coin},
+            Offsets := margin{Left := Gauche, Top := Haut, Right := Largeur, Bottom := Hauteur},
+            Alignment := Coin,
+            SizeToContent := false,
+            ZOrder := 1,
+            Widget := Quoi}
+
+    # Comptée depuis le milieu du haut de l'écran.
+    PlacerHaut(Quoi:widget, X:float, Y:float, Largeur:float, Hauteur:float):canvas_slot =
+        Milieu := (/UnrealEngine.com/Temporary/UI:)vector2{X := 0.5, Y := 0.0}
+        canvas_slot{
+            Anchors := anchors{Minimum := Milieu, Maximum := Milieu},
+            Offsets := margin{Left := X, Top := Y, Right := Largeur, Bottom := Hauteur},
+            Alignment := (/UnrealEngine.com/Temporary/UI:)vector2{X := 0.0, Y := 0.0},
+            SizeToContent := false,
+            Widget := Quoi}
 
     PlacerBloc(Bloc:color_block, Gauche:float, Haut:float):canvas_slot =
         Coin := (/UnrealEngine.com/Temporary/UI:)vector2{X := 0.0, Y := 0.0}
@@ -1860,9 +1905,9 @@ jeu_zombie_device := class(creative_device):
         Entier := XpPourMonter(Niveau)
         if (Barre := XpBarre[Joueur]):
             Fait := if (Niveau >= 80) then 1.0 else 1.0 - (XpManquante(Sac.Xp) * 1.0) / (Entier * 1.0)
-            Barre.SetDesiredSize((/UnrealEngine.com/Temporary/UI:)vector2{X := Max(1.0, 302.0 * Fait), Y := 8.0})
+            Barre.SetDesiredSize((/UnrealEngine.com/Temporary/UI:)vector2{X := Max(1.0, 206.0 * Fait), Y := 12.0})
         if (Texte := NiveauTexte[Joueur]):
-            Texte.SetText(TexteLibre("NIVEAU {Niveau}"))
+            Texte.SetText(TexteLibre("{Niveau}"))
         if (Texte := XpTexte[Joueur]):
             Texte.SetText(TexteLibre(if (Niveau >= 80) then "niveau maximum" else "{Entier - XpManquante(Sac.Xp)} / {Entier} XP"))
         # Les points de technologie : surlignés tant qu'il reste quelque chose à débloquer avec.
@@ -1873,13 +1918,13 @@ jeu_zombie_device := class(creative_device):
             for (T : ToutesTechnos, T.Niveau >= 1, T.Niveau <= Niveau, T.Pret?, T.Points <= (if (T.Special?) then Speciaux else Points), not Connait[Sac, T.Id]):
                 set Possibles += 1
         if (Texte := PointsTexte[Joueur]):
-            Texte.SetText(TexteLibre("Points de technologie   {Points}"))
+            Texte.SetText(TexteLibre("{Points} point{if (Points > 1) then "s" else ""}"))
             Texte.SetTextColor(if (Possibles > 0) then NamedColors.White else MakeColorFromSRGBValues(170, 176, 184))
         if (Fond := PointsFond[Joueur]):
             Fond.SetOpacity(if (Possibles > 0) then 0.45 else 0.0)
         if (Texte := SpeciauxTexte[Joueur]):
             if (Possibles > 0):
-                Texte.SetText(TexteLibre("{Possibles} technologie{if (Possibles > 1) then "s" else ""} à débloquer : touche I"))
+                Texte.SetText(TexteLibre("{Possibles} techno{if (Possibles > 1) then "s" else ""} à prendre : I"))
                 Texte.SetTextColor(MakeColorFromSRGBValues(120, 230, 235))
             else if (Speciaux > 0):
                 Texte.SetText(TexteLibre("Points spéciaux   {Speciaux}"))
@@ -1891,7 +1936,7 @@ jeu_zombie_device := class(creative_device):
         if (Texte := MissionTexte[Joueur]):
             Texte.SetText(TexteLibre(Carnet().Ligne(Joueur)))
         if (Barre := MissionBarre[Joueur]):
-            Barre.SetDesiredSize((/UnrealEngine.com/Temporary/UI:)vector2{X := Max(1.0, 446.0 * Carnet().Part(Joueur)), Y := 5.0})
+            Barre.SetDesiredSize((/UnrealEngine.com/Temporary/UI:)vector2{X := Max(1.0, 430.0 * Carnet().Part(Joueur)), Y := 8.0})
 
     # ---------- Outils ----------
 

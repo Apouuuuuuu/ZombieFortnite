@@ -155,7 +155,7 @@ zombie_comportement := class(npc_behavior):
 
     # Marche vers un but, et rend vrai s'il est resté coincé. Il s'arrête quand il arrive, quand la durée est passée,
     # quand on le bloque, ou dès qu'il n'avance plus.
-    Marcher(Corps:fort_character, Actions:npc_actions_component, But:navigation_target, Pres:float, Duree:float, ?Proie:?fort_character = false, ?Allure:movement_type = movement_types.Running)<suspends>:logic =
+    Marcher(Corps:fort_character, Actions:npc_actions_component, But:navigation_target, Pres:float, Duree:float, ?Proie:?fort_character = false, ?Allure:movement_type = movement_type.Running)<suspends>:logic =
         var Coince:logic = false
         race:
             BloqueEvent.Await()
@@ -226,7 +226,7 @@ zombie_comportement := class(npc_behavior):
                     set Mini = Ecart
                     set Vers = (Lui - Ici) * (700.0 / Max(1.0, Ecart))
         Ailleurs := Ici + Vers + vector3{Left := GetRandomFloat(-800.0, 800.0), Up := 0.0, Forward := GetRandomFloat(-800.0, 800.0)}
-        Bute := Marcher(Corps, Actions, MakeNavigationTarget(vector3{Left := Ailleurs.Left, Up := Ici.Up, Forward := Ailleurs.Forward}), 100.0, 5.0, ?Allure := movement_types.Walking)
+        Bute := Marcher(Corps, Actions, MakeNavigationTarget(vector3{Left := Ailleurs.Left, Up := Ici.Up, Forward := Ailleurs.Forward}), 100.0, 5.0, ?Allure := movement_type.Walking)
         if (Bute?):
             SeDegager(Corps, Actions, Ailleurs)
         else:

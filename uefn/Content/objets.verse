@@ -49,11 +49,27 @@ magasin := class:
         not ApercusPris[Rang]?
         set ApercusPris[Rang] = true
 
+    # Combien de fois encore renvoyer un aperçu sous la base : un seul envoi peut se perdre en route.
+    var AEnterrer:[int]int = map{}
+
     RendreApercu(Rang:int):void =
         if (set ApercusPris[Rang] = false) {}
+        if (set AEnterrer[Rang] = 4) {}
+        Enterrer(Rang, 4)
+
+    Enterrer(Rang:int, Fois:int):void =
         if (Prop := Jeu.Apercus[Rang]):
-            TeindreApercu(Prop, false)
-            Prop.SetGlobalTransform(transform{Translation := Dessous(Rang)})
+            # Minuscule, et chaque fois un peu ailleurs : Fortnite n'envoie que ce qui change.
+            Prop.SetGlobalTransform(transform{Translation := Dessous(Rang) + vector3{Left := 0.0, Up := -20.0 * Fois, Forward := 0.0}, Scale := vector3{Left := 0.02, Up := 0.02, Forward := 0.02}})
+
+    Menage(Tenus:[]int):void =
+        for (Rang -> Pris2 : ApercusPris, Pris2?):
+            Encore := for (T : Tenus, T = Rang) do T
+            if (Encore.Length = 0):
+                RendreApercu(Rang)
+        for (Rang -> Fois : AEnterrer, Fois > 0, not ApercusPris[Rang]?):
+            if (set AEnterrer[Rang] = Fois - 1) {}
+            Enterrer(Rang, Fois - 1)
 
     TeindreApercu(Prop:creative_prop, Rouge:logic):void =
         for (I := 0..5):

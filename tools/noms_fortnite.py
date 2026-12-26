@@ -4,6 +4,7 @@
 # NOMS : nom d'origine (celui de data.py) -> nom affiché, accordé à l'objet Fortnite qui est prêté.
 # IMAGES : pour ce qui n'est pas une arme portée (armes à lancer, repas, soins), l'objet Fortnite dont on prend l'image.
 NOMS = {
+    "Ferraille": "Métal",
     # Épée de base de Fortnite (BasicSword)
     "Couteau en silex": "Épée en silex", "Lance en pierre": "Épée en pierre", "Lance en os": "Épée en os", "Poings cloutés": "Épée dentelée",
     "Machette": "Épée en fer", "Lance en métal": "Épée longue", "Machette chauffante": "Épée chauffante", "Pic à glace": "Épée de glace",
@@ -86,6 +87,11 @@ DESCRIPTIONS = {
     "Ration militaire": "Tous les bonus à la fois, mais seulement pour soi.",
 }
 IMAGES = {
+    # Les matériaux que Fortnite a déjà.
+    "bois": "Wood_BR_PreSeason_Common", "pierre": "Stone_BR_PreSeason_Common", "ferraille": "Metal_BR_PreSeason_Common", "os": "AnimalBones_BR_CH2S6_Common",
+    "fibre": "FibrousHerbs_Creative_V1_Common", "charbon": "Coal_Creative_V1_Uncommon", "cuivre": "CopperOre_Creative_V1_Epic", "batterie": "Batteries_Creative_V1_Common",
+    "corde": "SturdyTwine_Creative_V1_Uncommon", "planche": "Planks_Creative_V1_Common", "poudre": "BlastPowder_Creative_V1_Uncommon", "essence": "GasCan_BR_CH2S3_Common",
+    "engrenage": "MechanicalParts_BR_CH2S6_Common", "piece": "Gold_BR_CH2S1_Common",
     "Flèche": "AmmoArrows_BR_CH2S6_Common", "Bandage": "Bandage_BR_PreSeason_Common", "Légumes grillés": "Corn_BR_CH2S3_Common",
     "Viande grillée": "Meat_BR_CH2S6_Uncommon", "Soupe": "Cabbage_BR_CH2S3_Common", "Petite potion de bouclier": "SmallShieldPotion_BR_CH1S2_Uncommon",
     "Balle légère": "AmmoLightBullets_BR_PreSeason_Common", "Balle grossière": "AmmoMediumBullets_BR_PreSeason_Common",

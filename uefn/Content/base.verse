@@ -72,7 +72,7 @@ Matieres:[]matiere = array:
 NomsDeBarre:[]string = array{"Mur", "Porte", "Fenêtre", "Passage", "Sol", "Escalier", "Toit", "Démonter"}
 
 # Ce que chaque joueur est en train de poser.
-constructeur := class:
+constructeur := class<unique>:
     Jeu:jeu_zombie_device
     Joueur:player
     # Vide quand on démonte.
@@ -181,6 +181,10 @@ constructeur := class:
             Jeu.BoutonTourner.PressedEvent.Subscribe(Tourner)
             Jeu.BoutonSuivant.PressedEvent.Subscribe(Suivant)
             Jeu.BoutonPrecedent.PressedEvent.Subscribe(Precedent)
+        # Ce qu'il avait en main, pour le lui rendre en sortant.
+        var Avant:[]entity = array{}
+        for (Inventaire : Joueur.FindDescendantComponents(inventory_component)):
+            set Avant += Inventaire.GetEquippedItems()
         # La pioche en main : le clic qui pose ne tire pas de balle, et on peut taper dès qu'on sort.
         for (Rangement : Joueur.FindDescendantComponents(fort_inventory_harvest_tool_component), Outil : Rangement.GetItems(), Fiche := Outil.GetComponent[item_component]):
             Fiche.Equip()
@@ -191,6 +195,9 @@ constructeur := class:
         race:
             Fin.Await()
             loop:
+                # Un autre chantier a pris la place : celui-ci s'arrête.
+                if (Actuel := Jeu.Chantiers[Joueur], not Actuel = Self):
+                    break
                 if (Perso := Joueur.GetFortCharacter[], Perso.IsActive[]):
                     var Boite:transform = Cachette
                     var Bonne:logic = false
@@ -227,8 +234,10 @@ constructeur := class:
                     break
                 Sleep(0.04)
         set EnCours = false
+        set Genre = false
         LacherModele()
         Jeu.Base().MontrerZone(-1)
+        spawn { RendreArme(Avant) }
         for (Abo : Abos):
             Abo.Cancel()
         for (Bouton : Boutons):
@@ -237,6 +246,13 @@ constructeur := class:
         Mauvais.RemoveFromParent()
         Jeu.CacherBarre(Joueur)
         Jeu.Aider(Joueur, "")
+
+    # L'arme d'avant revient en main, une fois le clic relâché.
+    RendreArme(Avant:[]entity)<suspends>:void =
+        Sleep(0.3)
+        if (not Jeu.EnChantier[Joueur], Joueur.IsActive[]):
+            for (Objet : Avant, Fiche := Objet.GetComponent[item_component]):
+                Fiche.Equip()
 
     # Le modèle d'aperçu tenu en ce moment : son rang dans formes.verse, et s'il est rouge.
     var Tenu:int = -1
@@ -252,7 +268,7 @@ constructeur := class:
         false
 
     Hologramme(G:genre_piece, V:piece_sauvee, Bonne:logic):logic =
-        if (F := FormeDe[G.Id]):
+        if (EnCours?, F := FormeDe[G.Id]):
             if (Tenu <> F.Rang):
                 LacherModele()
                 if (Jeu.Magasin().PrendreApercu[F.Rang]):

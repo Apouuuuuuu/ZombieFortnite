@@ -1107,6 +1107,20 @@ Articles:[]article = array:
 # Ce qui existe dans Fortnite garde l'image de Fortnite : armes à lancer, repas, soins, munitions.
 ImageFortniteDe(Id:string)<transacts><decides>:entity =
     case (Id):
+        "bois" => Wood_BR_PreSeason_Common{}
+        "pierre" => Stone_BR_PreSeason_Common{}
+        "ferraille" => Metal_BR_PreSeason_Common{}
+        "os" => AnimalBones_BR_CH2S6_Common{}
+        "fibre" => FibrousHerbs_Creative_V1_Common{}
+        "charbon" => Coal_Creative_V1_Uncommon{}
+        "cuivre" => CopperOre_Creative_V1_Epic{}
+        "batterie" => Batteries_Creative_V1_Common{}
+        "corde" => SturdyTwine_Creative_V1_Uncommon{}
+        "planche" => Planks_Creative_V1_Common{}
+        "poudre" => BlastPowder_Creative_V1_Uncommon{}
+        "essence" => GasCan_BR_CH2S3_Common{}
+        "engrenage" => MechanicalParts_BR_CH2S6_Common{}
+        "piece" => Gold_BR_CH2S1_Common{}
         "fleche" => AmmoArrows_BR_CH2S6_Common{}
         "bandage" => Bandage_BR_PreSeason_Common{}
         "legumes_grilles" => Corn_BR_CH2S3_Common{}
