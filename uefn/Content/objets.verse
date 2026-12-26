@@ -33,6 +33,13 @@ magasin := class:
         T := F.Taille * Fois
         transform{Translation := Ici + Decale, Rotation := Tourne, Scale := vector3{Left := T, Up := T, Forward := T}}
 
+    # Où l'on range un objet : enterré sous la base. Trop loin, Fortnite ne dit plus au joueur que l'objet a bougé,
+    # et il reste affiché à son ancienne place.
+    Dessous(Rang:int)<transacts>:vector3 =
+        A := if (N := Mod[Rang, 40]) then N else 0
+        B := if (N := Mod[Rang, 37]) then N else 0
+        vector3{Left := -1000.0 + 50.0 * A, Up := Jeu.SolUp() - 1800.0, Forward := -1000.0 + 50.0 * B}
+
     # ---------- Aperçus ----------
 
     var ApercusPris:[int]logic = map{}
@@ -46,7 +53,7 @@ magasin := class:
         if (set ApercusPris[Rang] = false) {}
         if (Prop := Jeu.Apercus[Rang]):
             TeindreApercu(Prop, false)
-            Prop.SetGlobalTransform(transform{Translation := vector3{Left := 13000.0, Up := -3000.0, Forward := -20000.0 + 40.0 * Rang}})
+            Prop.SetGlobalTransform(transform{Translation := Dessous(Rang)})
 
     TeindreApercu(Prop:creative_prop, Rouge:logic):void =
         for (I := 0..5):
@@ -92,7 +99,7 @@ magasin := class:
     # Un mur retourne sous la carte, le reste disparaît.
     Ranger(O:objet_fortnite):void =
         if (O.Rang >= 0):
-            O.Prop.SetGlobalTransform(transform{Translation := vector3{Left := 9000.0, Up := -3000.0, Forward := -24000.0 + 40.0 * O.Rang}})
+            O.Prop.SetGlobalTransform(transform{Translation := Dessous(O.Rang)})
             if (set Pris[O.Rang] = false) {}
         else if (O.Prop.IsValid[]):
             O.Prop.Dispose()

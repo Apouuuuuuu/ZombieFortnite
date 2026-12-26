@@ -11,6 +11,7 @@ def reserve(refaire=True):
         cl = unreal.load_class(None, c)
         for i in range(n):
             a = sub.spawn_actor_from_class(cl, unreal.Vector(-24000 + 900 * t, -9000, -3000), unreal.Rotator(0, 0, 0))
+            a.set_editor_property("is_spatially_loaded", False)
             a.set_folder_path("Reserve"); a.set_actor_label("R_%s_%d" % (k, i)); noms.append(a.get_path_name())
     return noms, [p + "." + p.split("/")[-1] for p in d["fiches"]]
 # Les coffres et les caisses de la carte (tools/monde_pose.json), et ce qui ne bouge pas : plans, nids, repaires, radios.
@@ -41,15 +42,20 @@ JEU = "/ce527335-62c8-4ca4-bee7-dc6a3851d4dc/ZombieFortnite.ZombieFortnite:Persi
 async def relier(ct, **listes):
     # relier(call_tool, apercus=[chemins], fouilles=[chemins]) : remplit les listes de l'appareil du jeu.
     script = json.loads(await ct('EditorToolset.ObjectToolset.GetProperties', instance={'refPath': JEU}, properties=['Script']))['Script']['refPath']
+    # L'éditeur refuse de remplacer une liste par une autre d'une taille différente : on la vide d'abord.
+    await ct('EditorToolset.ObjectToolset.SetProperties', instance={'refPath': script}, values=json.dumps({k: [] for k in listes}))
     return await ct('EditorToolset.ObjectToolset.SetProperties', instance={'refPath': script}, values=json.dumps({k: [{'refPath': p} for p in v] for k, v in listes.items()}))
 # Un modèle d'aperçu par pièce, en matière d'hologramme et sans collision, rangé sous la carte. L'ordre est celui de formes.verse.
 def apercus():
     sub = unreal.get_editor_subsystem(unreal.EditorActorSubsystem); d = json.load(open(S + "formes_pose.json", encoding="utf-8"))
     sub.destroy_actors([a for a in sub.get_all_level_actors() if str(a.get_folder_path()) == "Apercus"])
     mat = unreal.load_asset(JEU.split("/ZombieFortnite.")[0] + "/Materiaux/M_Fantome"); noms = []; rates = []
+    # Les murs viennent de leur classe de construction ; une porte montre un mur percé (le jeu dessine le battant).
+    classes = {k: c for k, n, c in d["reserve"]}
+    for k in ("porte_en_bois", "porte_en_pierre", "porte_en_metal", "sas_blinde", "portail_militaire", "herse", "porte_a_energie"): classes[k] = "/Game/Building/ActorBlueprints/Wall/WoodMines_DoorC.WoodMines_DoorC_C"
     for k, f in d["formes"].items():
         if k[:2] in ("x_", "p_"): noms.append(noms[0]); continue
-        try: cl = unreal.load_asset((lambda p: p + "." + p.split("/")[-1])(d["fiches"][f["rang"]])).get_prop_actor_class()
+        try: cl = unreal.load_class(None, classes[k]) if k in classes else unreal.load_asset((lambda p: p + "." + p.split("/")[-1])(d["fiches"][f["rang"]])).get_prop_actor_class()
         except Exception as e: rates.append((k, str(e)[:80])); noms.append(noms[0]); continue
         a = sub.spawn_actor_from_class(cl, unreal.Vector(-20000 + 40 * f["rang"], -13000, -3000), unreal.Rotator(0, 0, 0))
         a.set_folder_path("Apercus"); a.set_actor_label("G_" + k)

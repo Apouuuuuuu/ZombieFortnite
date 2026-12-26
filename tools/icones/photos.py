@@ -7,12 +7,22 @@ import cv2, numpy as np
 ICI = os.path.dirname(os.path.abspath(__file__)); R = os.path.join(ICI, "..", ".."); DO = sys.argv[1]; SO = os.path.join(ICI, "sorties_pieces"); os.makedirs(SO, exist_ok=True)
 F = json.load(open(os.path.join(R, "tools", "formes_pose.json"), encoding="utf-8"))["formes"]; faits, vides = [], []
 TRANSPARENTS = ['torche_murale', 'lampe', 'barricade_en_metal']
-for f in os.listdir(SO): os.remove(os.path.join(SO, f))
 for n in F:
     p = os.path.join(DO, n + ".png")
     if n.startswith(("x_", "p_")) or not os.path.exists(p): continue
-    a = cv2.imread(p); b = cv2.imread(os.path.join(DO, n + "_ciel.png")); d = np.abs(a.astype(np.int16) - b).max(2).astype(np.uint8)
+    a = cv2.imread(p); b = cv2.imread(os.path.join(DO, n + "_ciel.png"))
+    # L'exposition de l'éditeur bouge entre les deux clichés : on ramène le ciel seul aux teintes de l'autre, d'après les bords.
+    H0, L0 = a.shape[:2]; yy, xx = np.ogrid[:H0, :L0]; bord = (yy - H0 / 2) ** 2 + (xx - L0 / 2) ** 2 > (.38 * L0 / 2) ** 2
+    for c0 in range(3):
+        u, w = b[..., c0][bord], a[..., c0][bord]; niv = [x for x in range(256) if (u == x).sum() > 40]
+        if len(niv) > 3: b[..., c0] = np.interp(np.arange(256), niv, [np.median(w[u == x]) for x in niv]).astype(np.uint8)[b[..., c0]]
+    d = np.abs(a.astype(np.int16) - b).max(2).astype(np.uint8)
     m = (cv2.GaussianBlur(d, (3, 3), 0) > 14).astype(np.uint8)
+    # L'objet tient dans le milieu de l'image : ce qui bouge autour (la mer, les nuages) n'est pas lui.
+    H0, L0 = m.shape; yy, xx = np.ogrid[:H0, :L0]; m[(yy - H0 / 2) ** 2 + (xx - L0 / 2) ** 2 > (.34 * L0 / 2) ** 2] = 0
+    # Mer et nuages sont d'un bleu vif qu'aucun mur n'a.
+    if re.match('mur_|sol_|fenetre_|encadrement_|escalier_|toit_|porte_en|sas_|portail', n) and 'peint' not in n:
+        z = a.astype(np.int16); m[(z[..., 0] - z[..., 2] > 62) & (z[..., 0] > 1.45 * z[..., 2] + 20)] = 0; m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
     if n in TRANSPARENTS:
         # Halo de lumière ou grillage : ce qui a la teinte du ciel est du ciel.
         ca, cb = a / (a.sum(2, keepdims=True) + 1.0), b / (b.sum(2, keepdims=True) + 1.0); m[np.abs(ca - cb).max(2) < .13] = 0
@@ -23,7 +33,7 @@ for n in F:
         if st[i, 4] < max(30, gros * .004): m[L == i] = 0
     k, L, st, _ = cv2.connectedComponentsWithStats(1 - m)
     for i in range(1, k):
-        if st[i, 4] < 60: m[L == i] = 1
+        if st[i, 4] < (gros * .05 if n in ('encadrement_acier', 'sas_blinde') else 60): m[L == i] = 1
     ys, xs = np.nonzero(m)
     if len(xs) < 400: vides.append(n); continue
     x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1; c = max(x1 - x0, y1 - y0) * 1.06; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
@@ -33,6 +43,8 @@ for n in F:
     T = np.float32([[128 / c, 0, 64 - cx * 128 / c], [0, 128 / c, 64 - cy * 128 / c]]); pre = im.astype(np.float32); pre[..., :3] *= pre[..., 3:] / 255
     n2 = 512; T2 = T * (n2 / 128); g2 = cv2.warpAffine(pre, T2, (n2, n2), flags=cv2.INTER_CUBIC); o = cv2.resize(g2, (128, 128), interpolation=cv2.INTER_AREA); al = np.clip(o[..., 3:], 0, 255); o[..., :3] = np.clip(o[..., :3] / np.maximum(al, 1) * 255, 0, 255); o[..., 3:] = al
     cv2.imwrite(os.path.join(SO, "T_m_" + n + ".png"), o.astype(np.uint8)); faits.append(n)
+# Les pièces dont la photo n'a pas été refaite gardent leur image.
+faits = [n for n in F if os.path.exists(os.path.join(SO, 'T_m_' + n + '.png'))]
 s = '# Généré par tools/icones/photos.py : la photo de l\'objet Fortnite de chaque pièce de la base. Ne pas modifier à la main.\n\nusing { /Verse.org/Assets }\n\nIconePiece(Id:string)<transacts><decides>:texture =\n    Aucune:[]texture = array{}\n    case (Id):\n'
 s += "".join(f'        "{n}" => Icones.T_m_{n}\n' for n in faits) + "        _ => Aucune[0]\n"
 open(os.path.join(R, "uefn", "Content", "icones_pieces.verse"), "w", encoding="utf-8").write(s)

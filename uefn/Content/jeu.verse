@@ -191,10 +191,6 @@ jeu_zombie_device := class(creative_device):
     var MissionTexte:[player]text_block = map{}
     var MissionBarre:[player]color_block = map{}
     # Les derniers objets ramassés, en cases : le fond, l'image, la quantité, et le nom pour ceux qui n'ont pas d'image.
-    var RecentFonds:[player][]texture_block = map{}
-    var RecentImages:[player][]texture_block = map{}
-    var RecentNombres:[player][]text_block = map{}
-    var RecentNoms:[player][]text_block = map{}
     var GainsTexte:[player]text_block = map{}
     var XpBarre:[player]color_block = map{}
     var NiveauTexte:[player]text_block = map{}
@@ -784,7 +780,7 @@ jeu_zombie_device := class(creative_device):
 
     # ---------- Construire ----------
 
-    # La touche « construire » ouvre la barre de construction, et la referme.
+    # La touche « construire » ouvre le menu Construire ; pendant qu'on pose, elle arrête.
     ToucheBatir(Agent:agent):void =
         if (Joueur := player[Agent], Maintenant := GetSimulationElapsedTime(), Maintenant - (DernierMenu[Joueur] or -100.0) > 0.35):
             if (set DernierMenu[Joueur] = Maintenant) {}
@@ -793,16 +789,11 @@ jeu_zombie_device := class(creative_device):
             else if (Menu := Menus[Joueur], Menu.Affiche?):
                 Menu.Fermer()
             else:
-                OuvrirLaBarre(Joueur)
+                OuvrirConstruction(Joueur)
 
-    # Tout de suite un mur en main, dans la meilleure matière qu'on peut payer.
-    OuvrirLaBarre(Joueur:player):void =
-        Sac := SacAuComplet(Joueur)
-        if (Connait[Sac, "construction_en_bois"]):
-            var Mieux:int = 0
-            for (I -> M : Matieres, Connait[Sac, M.Techno], Id := M.Pieces[0], G := GenreDe[Id], Payer[Sac.Objets, CoutDe(G)]):
-                set Mieux = I
-            Commencer(Joueur, "mur_bois", true, Mieux)
+    OuvrirConstruction(Joueur:player):void =
+        if (PiecesConnues(SacAuComplet(Joueur)).Length > 0):
+            OuvrirMenu(Joueur, page_menu.Construction)
         else:
             Dire(Joueur, TexteLibre("Débloque d'abord la Construction en bois : elle coûte 1 point, au niveau 1"), 3.5)
             OuvrirMenu(Joueur, page_menu.Technologies)
@@ -841,7 +832,7 @@ jeu_zombie_device := class(creative_device):
         if (Interface := GetPlayerUI[Joueur], Ancienne := Barres[Joueur]):
             Interface.RemoveWidget(Ancienne)
 
-    # Sept cases : les six morceaux dans la matière choisie, et démonter. La case choisie est plus haute et dorée.
+    # Huit cases : les sept morceaux dans la matière choisie, et démonter. La case choisie est plus haute et dorée.
     MontrerBarre(Joueur:player, C:constructeur):void =
         CacherBarre(Joueur)
         if (Interface := GetPlayerUI[Joueur]):
@@ -853,13 +844,17 @@ jeu_zombie_device := class(creative_device):
             if (C.Barre?, M := Matieres[C.Matiere]):
                 for (I -> Nom : NomsDeBarre):
                     Choisi := if (I = C.Rang) then true else false
-                    X := -392.0 + 112.0 * I
+                    X := -448.0 + 112.0 * I
                     Y := if (Choisi?) then -262.0 else -250.0
                     set Cases += array:
                         PlacerBas(texture_block{DefaultImage := Icones.T_case, DefaultTint := if (Choisi?) then MakeColorFromSRGBValues(58, 70, 86) else MakeColorFromSRGBValues(24, 29, 36)}, X, Y, 106.0, 118.0, 1)
                         PlacerBas(texture_block{DefaultImage := Icones.T_bord, DefaultTint := if (Choisi?) then NamedColors.Gold else MakeColorFromSRGBValues(70, 78, 90)}, X, Y, 106.0, 118.0, 2)
                         PlacerBas(AuCentre(Nom, 15.0, if (Choisi?) then NamedColors.White else Gris), X + 2.0, Y + 74.0, 102.0, 20.0, 4)
-                    if (Id := M.Pieces[I], G := GenreDe[Id]):
+                    if (Id := M.Pieces[I], G := GenreDe[Id], not Connait[Sac, G.Techno]):
+                        if (T := ImageDe[Id]):
+                            set Cases += array{PlacerBas(texture_block{DefaultImage := T, DefaultTint := MakeColorFromSRGBValues(60, 66, 76)}, X + 19.0, Y + 6.0, 68.0, 68.0, 3)}
+                        set Cases += array{PlacerBas(AuCentre("à débloquer", 12.0, Gris), X + 2.0, Y + 95.0, 102.0, 18.0, 4)}
+                    else if (Id := M.Pieces[I], G := GenreDe[Id]):
                         if (T := ImageDe[Id]):
                             set Cases += array{PlacerBas(texture_block{DefaultImage := T}, X + 19.0, Y + 6.0, 68.0, 68.0, 3)}
                         Cout := CoutDe(G)
@@ -890,7 +885,7 @@ jeu_zombie_device := class(creative_device):
                         if (T := ImageDe[B.Id]):
                             set Cases += array{PlacerBas(texture_block{DefaultImage := T}, Ix, -208.0, 34.0, 34.0, 4)}
                         set Cases += array{PlacerBas(AuCentre("{B.Nombre}", 17.0, if (Combien(Sac, B.Id) >= B.Nombre) then Vert else Rouge), Ix + 32.0, -202.0, 44.0, 24.0, 4)}
-            Aides := if (C.Barre?) then "Tirer : poser, reste appuyé pour enchaîner     Molette : changer de morceau, puis de matière\nS'accroupir : tourner     B : sortir" else "Tirer : poser     S'accroupir : tourner\nViser : sortir     Molette : passer aux murs"
+            Aides := if (C.Barre?) then "Tirer : poser, reste appuyé pour enchaîner     Molette : changer de morceau, puis de matière\nS'accroupir : tourner     B : sortir" else "Tirer : poser     S'accroupir : tourner\nB : sortir     Molette : passer aux murs"
             set Cases += array{PlacerBas(AuCentre(Aides, 15.0, MakeColorFromSRGBValues(214, 220, 228)), -400.0, -126.0, 800.0, 46.0, 4)}
             Ecran := canvas{Slots := Cases}
             if (set Barres[Joueur] = Ecran) {}
@@ -1037,8 +1032,7 @@ jeu_zombie_device := class(creative_device):
     BoucleProduction()<suspends>:void =
         loop:
             Sleep(60.0)
-            if (Base().Nombre("etabli_de_reparation") > 0):
-                Base().Reparer(0.25)
+            Base().Reparer(0.1)
             for (Joueur : GetPlayspace().GetPlayers()):
                 Sac := LireSauvegarde(Joueur)
                 Ensemble := SacEtCoffre(Sac)
@@ -1644,17 +1638,7 @@ jeu_zombie_device := class(creative_device):
                 if (set Menus[Joueur] = menu_joueur{Jeu := Self, Joueur := Joueur}) {}
             Avance := Pave(NamedColors.Gold, 1.0, 1.0, 5.0)
             if (set MissionBarre[Joueur] = Avance) {}
-            # Six cases pour les derniers objets trouvés.
-            Fonds := for (I := 0..5) do texture_block{DefaultImage := Icones.T_case, DefaultTint := MakeColorFromSRGBValues(20, 24, 30)}
-            Images := for (I := 0..5) do texture_block{DefaultImage := Icones.T_vide}
-            Nombres := for (I := 0..5) do Libelle(NamedColors.White, 16.0)
-            Noms := for (I := 0..5) do Libelle(MakeColorFromSRGBValues(214, 220, 228), 11.0)
-            if (set RecentFonds[Joueur] = Fonds, set RecentImages[Joueur] = Images, set RecentNombres[Joueur] = Nombres, set RecentNoms[Joueur] = Noms) {}
-            var Cases:[]canvas_slot = array{}
-            for (I -> F : Fonds, Im := Images[I], Nb := Nombres[I], Nm := Noms[I]):
-                Gauche := 28.0 + 70.0 * I
-                set Cases += array{PlacerImage(F, Gauche, 356.0 + D, 64.0, 64.0), PlacerImage(Im, Gauche + 9.0, 359.0 + D, 46.0, 46.0), PlacerEcrit(Nm, Gauche + 5.0, 364.0 + D), PlacerEcrit(Nb, Gauche + 6.0, 398.0 + D)}
-            Ecran := canvas{Slots := Cases + array{
+            Ecran := canvas{Slots := array{
                 PlacerTexte(Heure, 0.5, 0.0, 14.0),
                 # Niveau et points
                 PlacerBloc(Pave(NamedColors.Black, 0.5, 338.0, 124.0), 28.0, 138.0 + D),
@@ -1673,7 +1657,7 @@ jeu_zombie_device := class(creative_device):
                 PlacerEcrit(Objectif, 44.0, 276.0 + D),
                 PlacerBloc(Pave(NamedColors.Black, 0.7, 446.0, 5.0), 44.0, 334.0 + D),
                 PlacerBloc(Avance, 44.0, 334.0 + D),
-                PlacerEcrit(Sac, 32.0, 428.0 + D),
+                PlacerEcrit(Sac, 32.0, 356.0 + D),
                 PlacerTexte(Gagne, 0.9, 0.38, 0.0),
                 PlacerTexte(Boussole, 0.5, 0.0, 56.0),
                 PlacerTexte(Annonce, 0.5, 0.0, 118.0),
@@ -1817,22 +1801,12 @@ jeu_zombie_device := class(creative_device):
         Sac := LireSauvegarde(Joueur)
         Avant := Combien(Sac, Id)
         if (Nombre > 0):
-            Retenir(Joueur, Id)
             Ramasser(Joueur, Id, Nombre)
         Voulu := if (Dans[Bruts, Id] or Dans[Composants, Id], Nombre > 0) then Max(Avant, Min(Avant + Nombre, Capacite(Sac))) else Max(0, Avant + Nombre)
         if (Voulu = Avant, Nombre > 0):
             Dire(Joueur, TexteLibre("Sac plein : {NomObjet(Id)}. Range dans ton coffre."), 2.0)
         if (EcrireSauvegarde[Joueur, Copie(Sac, ?Objets := Ajouter(Sac.Objets, Id, Voulu - Avant))]):
             Rafraichir(Joueur)
-
-    # Les derniers matériaux ramassés, pour l'écran. Le reste est dans la page « Sac ».
-    var Recents:[player][]string = map{}
-    Retenir(Joueur:player, Id:string):void =
-        Liste := if (L := Recents[Joueur]) then L else array{}
-        if (not Dans[Liste, Id]):
-            Suite := Liste + array{Id}
-            Coupee := if (Suite.Length > 14, Fin := Suite.Slice[Suite.Length - 14]) then Fin else Suite
-            if (set Recents[Joueur] = Coupee) {}
 
     Rafraichir(Joueur:player):void =
         Sac := LireSauvegarde(Joueur)
@@ -1846,28 +1820,6 @@ jeu_zombie_device := class(creative_device):
             set Ligne += "Courant : {Combat().Demande} sur {Combat().Produit}{if (Combat().Allume?) then "" else " (coupé)"}\n"
         if (Texte := SacTexte[Joueur]):
             Texte.SetText(TexteLibre(Ligne))
-        # Les six derniers objets ramassés, le plus récent à gauche. Au retour, ce qu'il a de plus courant.
-        Connus := if (L := Recents[Joueur], L.Length > 0) then L else (for (Id : Bruts, Combien(Sac, Id) > 0) do Id)
-        var Montres:[]string = array{}
-        for (N := 1..Connus.Length, Id := Connus[Connus.Length - N], Combien(Sac, Id) > 0, Montres.Length < 6):
-            set Montres += array{Id}
-        for (I := 0..5, Fond := RecentFonds[Joueur][I], Image := RecentImages[Joueur][I], Nombre := RecentNombres[Joueur][I], Nom := RecentNoms[Joueur][I]):
-            if (Id := Montres[I]):
-                Fond.SetVisibility(widget_visibility.Visible)
-                Nombre.SetText(TexteLibre("{Combien(Sac, Id)}"))
-                if (T := ImageDe[Id]):
-                    Image.SetImage(T)
-                    Image.SetVisibility(widget_visibility.Visible)
-                    Nom.SetText(TexteLibre(""))
-                else:
-                    Image.SetVisibility(widget_visibility.Hidden)
-                    NomEntier := NomObjet(Id)
-                    Nom.SetText(TexteLibre(if (Court := NomEntier.Slice[0, 8], NomEntier.Length > 8) then Court else NomEntier))
-            else:
-                Fond.SetVisibility(widget_visibility.Hidden)
-                Image.SetVisibility(widget_visibility.Hidden)
-                Nombre.SetText(TexteLibre(""))
-                Nom.SetText(TexteLibre(""))
         # Le bloc du niveau : la barre pleine, on monte de niveau.
         Niveau := NiveauDe(Sac.Xp)
         Entier := XpPourMonter(Niveau)

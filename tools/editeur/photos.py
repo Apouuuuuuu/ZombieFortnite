@@ -20,7 +20,7 @@ async def photos(ct, debut, fin, limite=50, choix=None):
         if time.time() - t > limite: return k, len(ids), rates
         n = ids[k]; g = d["formes"][n]; ch = d["fiches"][g["rang"]]
         try:
-            a = sub.spawn_actor_from_class(unreal.load_asset(ch + "." + ch.split("/")[-1]).get_prop_actor_class(), unreal.Vector(*ICI), unreal.Rotator(0, 0, 0)); a.set_folder_path("Catalogue")
+            cl = {k2: c2 for k2, _, c2 in d["reserve"]}.get(n); a = sub.spawn_actor_from_class(unreal.load_class(None, cl) if cl else unreal.load_asset(ch + "." + ch.split("/")[-1]).get_prop_actor_class(), unreal.Vector(*ICI), unreal.Rotator(0, 0, 0)); a.set_folder_path("Catalogue")
             mi, ma, _ = mesurer(a, ICI); e = max(ma[j] - mi[j] for j in range(3)); c = [ICI[j] + (mi[j] + ma[j]) / 2 for j in range(3)]
             # Un mur se voit de face (il est mince) ; le reste de trois quarts.
             dx, dy = ma[0] - mi[0], ma[1] - mi[1]; yaw = 205.0 if dx < dy else 245.0

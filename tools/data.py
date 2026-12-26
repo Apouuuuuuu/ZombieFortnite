@@ -83,7 +83,6 @@ COMP = """
 # Type | Niveau | Points | Nom | station | fabrication | rôle     (points : nombre, P = plan, xM = points de mutation)
 BASE = """
 Fabrication|1|1|Établi|À la main|5 bois|Fabrique les premiers objets
-Fabrication|2|1|Établi de réparation|À la main|10 bois, 10 pierres|Répare outils, armes et tenues
 Fabrication|2|1|Feu de camp|À la main|10 bois|Première cuisson et un peu de lumière
 Fabrication|10|3|Forge|Établi|40 pierres, 20 bois, 5 charbons|Fond la ferraille en lingots
 Fabrication|11|3|Établi renforcé|Établi|20 bois, 10 clous, 8 lingots de fer|Ouvre presque tout le milieu de jeu
@@ -187,6 +186,7 @@ Au sol|56|2|Mine gelante|Chaîne d'armement II|5 lingots d'acier, 3 givres vifs,
 Au sol|67|3|Mine à fragmentation|Chaîne d'armement II|5 lingots militaires, 20 clous, 2 explosifs|Touche une grande zone
 Au sol|76|4|Mine à plasma|Établi de pointe|5 lingots irradiés, 1 noyau thermique|Creuse un trou dans la horde
 Porte|1|1|Porte en bois|À la main|10 bois|Résistance faible
+Mur|2|1|Toit en bois|À la main|5 bois|Un toit pointu pour la base
 Porte|21|2|Porte en pierre|Établi renforcé|10 pierres, 1 ciment|Résistance moyenne
 Porte|36|2|Porte en métal|Établi renforcé|10 lingots de fer, 1 ciment|Bonne résistance
 Porte|42|3|Herse|Chaîne d'assemblage|15 lingots d'acier, 2 engrenages, 2 cordes|Tombe sur les zombies

@@ -618,6 +618,141 @@ ActionsDe:[string]string = map:
 
 Eclaires:[]string = array{"lampe", "projecteur", "enseigne_lumineuse", "marmite", "four_electrique", "four_geant", "forge_a_acier", "tourelle_tesla", "ecran_geant", "champ_de_force", "teleporteur", "chauffage_electrique", "generateur_a_noyau"}
 
+# Le rayon du menu Construire où se range chaque pièce, par technologie. Les murs, sols et toits ont leur matière.
+RayonDe:[string]string = map:
+    "etabli" => "Stations"
+    "feu_de_camp" => "Stations"
+    "forge" => "Stations"
+    "etabli_renforce" => "Stations"
+    "table_de_soins" => "Stations"
+    "broyeur" => "Stations"
+    "marmite" => "Stations"
+    "atelier_d_armes" => "Stations"
+    "garage" => "Stations"
+    "laboratoire" => "Stations"
+    "chaine_d_assemblage" => "Stations"
+    "forge_a_acier" => "Stations"
+    "chaine_d_armement" => "Stations"
+    "chaine_d_assemblage_ii" => "Stations"
+    "four_electrique" => "Stations"
+    "table_de_soins_electrique" => "Stations"
+    "cuisiniere_electrique" => "Stations"
+    "raffinerie" => "Stations"
+    "chaine_d_armement_ii" => "Stations"
+    "raffinerie_avancee" => "Stations"
+    "four_geant" => "Stations"
+    "etabli_de_pointe" => "Stations"
+    "generateur_a_manivelle" => "Courant"
+    "generateur_a_essence" => "Courant"
+    "generateur_a_charbon" => "Courant"
+    "batterie_de_stockage" => "Courant"
+    "panneau_solaire" => "Courant"
+    "eolienne" => "Courant"
+    "grand_generateur" => "Courant"
+    "generateur_a_noyau" => "Courant"
+    "potager" => "Machines"
+    "camp_de_bucherons" => "Machines"
+    "carriere_de_pierre" => "Machines"
+    "collecteur_d_eau" => "Machines"
+    "mine_de_ferraille" => "Machines"
+    "pompe_a_eau" => "Machines"
+    "serre" => "Machines"
+    "tapis_roulant" => "Machines"
+    "mine_de_charbon" => "Machines"
+    "pompe_a_petrole" => "Machines"
+    "foreuse" => "Machines"
+    "mine_de_soufre" => "Machines"
+    "derrick" => "Machines"
+    "extracteur_profond" => "Machines"
+    "duplicateur" => "Machines"
+    "ferme_automatique" => "Machines"
+    "coffre_en_bois" => "Rangement"
+    "coffre_en_metal" => "Rangement"
+    "armurerie" => "Rangement"
+    "refrigerateur" => "Rangement"
+    "citerne" => "Rangement"
+    "coffre_en_acier" => "Rangement"
+    "coffre_blinde" => "Rangement"
+    "coffre_quantique" => "Rangement"
+    "lit" => "Confort"
+    "cloche_d_alarme" => "Confort"
+    "table_de_cartes" => "Confort"
+    "infirmerie" => "Confort"
+    "bon_lit" => "Confort"
+    "radio" => "Confort"
+    "lits_superposes" => "Confort"
+    "salle_d_entrainement" => "Confort"
+    "chauffage_electrique" => "Confort"
+    "centre_de_commande" => "Confort"
+    "infirmerie_de_pointe" => "Confort"
+    "torche_murale" => "Confort"
+    "canape" => "Confort"
+    "socle_a_trophee" => "Confort"
+    "pots_de_peinture" => "Confort"
+    "lampe" => "Confort"
+    "enseigne_lumineuse" => "Confort"
+    "ecran_geant" => "Confort"
+    "piscine" => "Confort"
+    "monument" => "Confort"
+    "sacs_de_sable" => "Défense"
+    "barricade_en_bois" => "Défense"
+    "barbeles" => "Défense"
+    "filet_tombant" => "Défense"
+    "barricade_en_pierre" => "Défense"
+    "chaudron_d_huile" => "Défense"
+    "barricade_en_metal" => "Défense"
+    "barbeles_electriques" => "Défense"
+    "lames_tournantes" => "Défense"
+    "mur_electrifie" => "Défense"
+    "mur_aimante" => "Défense"
+    "barricade_blindee" => "Défense"
+    "mur_laser" => "Défense"
+    "barricade_irradiee" => "Défense"
+    "pics_en_bois" => "Défense"
+    "douve_de_pieux" => "Défense"
+    "piege_a_ours" => "Défense"
+    "chausse_trappes" => "Défense"
+    "fosse" => "Défense"
+    "mine" => "Défense"
+    "mine_electrique" => "Défense"
+    "mine_a_acide" => "Défense"
+    "plaque_electrique" => "Défense"
+    "mine_gelante" => "Défense"
+    "mine_a_fragmentation" => "Défense"
+    "mine_a_plasma" => "Défense"
+    "porte_en_bois" => "Défense"
+    "toit_en_bois" => "Défense"
+    "porte_en_pierre" => "Défense"
+    "porte_en_metal" => "Défense"
+    "herse" => "Défense"
+    "sas_blinde" => "Défense"
+    "portail_militaire" => "Défense"
+    "porte_a_energie" => "Défense"
+    "catapulte" => "Défense"
+    "arbalete_fixe" => "Défense"
+    "canon_de_rempart" => "Défense"
+    "tourelle_automatique_niv_1" => "Défense"
+    "tourelle_automatique_niv_2" => "Défense"
+    "tourelle_automatique_niv_3" => "Défense"
+    "tourelle_a_pompe" => "Défense"
+    "tourelle_a_acide" => "Défense"
+    "tourelle_lance_flammes" => "Défense"
+    "tourelle_lance_missiles" => "Défense"
+    "tourelle_givrante" => "Défense"
+    "tourelle_mitrailleuse" => "Défense"
+    "tourelle_lourde" => "Défense"
+    "nid_de_drones" => "Défense"
+    "tourelle_tesla" => "Défense"
+    "tourelle_laser" => "Défense"
+    "tourelle_a_plasma" => "Défense"
+    "tour_de_guet" => "Défense"
+    "projecteur" => "Défense"
+    "sirene_leurre" => "Défense"
+    "ventilateur" => "Défense"
+    "robot_de_reparation" => "Défense"
+    "drone_de_surveillance" => "Défense"
+    "champ_de_force" => "Défense"
+
 PiecesNouvelles:[]genre_piece = array:
     genre_piece{Id := "marmite", Nom := "Marmite", Techno := "marmite", Place := place_piece.Objet, Vie := 570.0, Largeur := 1.69, Profondeur := 1.32, Hauteur := 2.48, Maxi := 2, Cible := false, Cout := array{}}
     genre_piece{Id := "atelier_d_armes", Nom := "Atelier d'armes", Techno := "atelier_d_armes", Place := place_piece.Objet, Vie := 570.0, Largeur := 2.28, Profondeur := 1.32, Hauteur := 1.84, Maxi := 2, Cible := false, Cout := array{}}
@@ -738,16 +873,19 @@ PiecesNouvelles:[]genre_piece = array:
     genre_piece{Id := "encadrement_metal", Nom := "Passage en métal", Techno := "construction_en_metal", Place := place_piece.Bord, Vie := 1200.0, Largeur := 5.12, Profondeur := 0.4, Hauteur := 3.84, Maxi := 999, Cible := true, Cout := array{ingredient{Id := "lingot_de_fer", Nombre := 2}, ingredient{Id := "ciment", Nombre := 1}}}
     genre_piece{Id := "fenetre_metal", Nom := "Mur avec fenêtre en métal", Techno := "construction_en_metal", Place := place_piece.Bord, Vie := 1200.0, Largeur := 5.12, Profondeur := 0.4, Hauteur := 3.84, Maxi := 999, Cible := true, Cout := array{ingredient{Id := "lingot_de_fer", Nombre := 2}, ingredient{Id := "ciment", Nombre := 1}}}
     genre_piece{Id := "escalier_metal", Nom := "Escalier en métal", Techno := "construction_en_metal", Place := place_piece.Objet, Vie := 1200.0, Largeur := 5.12, Profondeur := 5.12, Hauteur := 3.84, Maxi := 999, Cible := false, Cout := array{ingredient{Id := "lingot_de_fer", Nombre := 2}, ingredient{Id := "ciment", Nombre := 1}}}
+    genre_piece{Id := "toit_metal", Nom := "Toit pointu en métal", Techno := "construction_en_metal", Place := place_piece.Plancher, Vie := 1200.0, Largeur := 5.12, Profondeur := 5.12, Hauteur := 2.0, Maxi := 999, Cible := false, Cout := array{ingredient{Id := "lingot_de_fer", Nombre := 2}, ingredient{Id := "ciment", Nombre := 1}}}
     genre_piece{Id := "sol_acier", Nom := "Sol ou toit en acier", Techno := "construction_en_acier", Place := place_piece.Plancher, Vie := 2200.0, Largeur := 5.12, Profondeur := 5.12, Hauteur := 0.12, Maxi := 999, Cible := false, Cout := array{ingredient{Id := "lingot_d_acier", Nombre := 2}, ingredient{Id := "ciment", Nombre := 1}}}
     genre_piece{Id := "mur_acier", Nom := "Mur en acier", Techno := "construction_en_acier", Place := place_piece.Bord, Vie := 2200.0, Largeur := 5.12, Profondeur := 0.4, Hauteur := 3.84, Maxi := 999, Cible := true, Cout := array{ingredient{Id := "lingot_d_acier", Nombre := 2}, ingredient{Id := "ciment", Nombre := 1}}}
     genre_piece{Id := "encadrement_acier", Nom := "Passage en acier", Techno := "construction_en_acier", Place := place_piece.Bord, Vie := 2200.0, Largeur := 5.12, Profondeur := 0.4, Hauteur := 3.84, Maxi := 999, Cible := true, Cout := array{ingredient{Id := "lingot_d_acier", Nombre := 2}, ingredient{Id := "ciment", Nombre := 1}}}
     genre_piece{Id := "fenetre_acier", Nom := "Mur avec fenêtre en acier", Techno := "construction_en_acier", Place := place_piece.Bord, Vie := 2200.0, Largeur := 5.12, Profondeur := 0.4, Hauteur := 3.84, Maxi := 999, Cible := true, Cout := array{ingredient{Id := "lingot_d_acier", Nombre := 2}, ingredient{Id := "ciment", Nombre := 1}}}
     genre_piece{Id := "escalier_acier", Nom := "Escalier en acier", Techno := "construction_en_acier", Place := place_piece.Objet, Vie := 2200.0, Largeur := 5.12, Profondeur := 5.12, Hauteur := 3.84, Maxi := 999, Cible := false, Cout := array{ingredient{Id := "lingot_d_acier", Nombre := 2}, ingredient{Id := "ciment", Nombre := 1}}}
+    genre_piece{Id := "toit_acier", Nom := "Toit pointu en acier", Techno := "construction_en_acier", Place := place_piece.Plancher, Vie := 2200.0, Largeur := 5.12, Profondeur := 5.12, Hauteur := 2.0, Maxi := 999, Cible := false, Cout := array{ingredient{Id := "lingot_d_acier", Nombre := 2}, ingredient{Id := "ciment", Nombre := 1}}}
     genre_piece{Id := "sol_blinde", Nom := "Sol ou toit blindé", Techno := "construction_en_blinde", Place := place_piece.Plancher, Vie := 4000.0, Largeur := 5.12, Profondeur := 5.12, Hauteur := 0.12, Maxi := 999, Cible := false, Cout := array{ingredient{Id := "lingot_militaire", Nombre := 2}, ingredient{Id := "ciment", Nombre := 1}}}
     genre_piece{Id := "mur_blinde", Nom := "Mur blindé", Techno := "construction_en_blinde", Place := place_piece.Bord, Vie := 4000.0, Largeur := 5.12, Profondeur := 0.4, Hauteur := 3.84, Maxi := 999, Cible := true, Cout := array{ingredient{Id := "lingot_militaire", Nombre := 2}, ingredient{Id := "ciment", Nombre := 1}}}
     genre_piece{Id := "encadrement_blinde", Nom := "Passage blindé", Techno := "construction_en_blinde", Place := place_piece.Bord, Vie := 4000.0, Largeur := 5.12, Profondeur := 0.4, Hauteur := 3.84, Maxi := 999, Cible := true, Cout := array{ingredient{Id := "lingot_militaire", Nombre := 2}, ingredient{Id := "ciment", Nombre := 1}}}
     genre_piece{Id := "fenetre_blinde", Nom := "Mur avec fenêtre blindé", Techno := "construction_en_blinde", Place := place_piece.Bord, Vie := 4000.0, Largeur := 5.12, Profondeur := 0.4, Hauteur := 3.84, Maxi := 999, Cible := true, Cout := array{ingredient{Id := "lingot_militaire", Nombre := 2}, ingredient{Id := "ciment", Nombre := 1}}}
     genre_piece{Id := "escalier_blinde", Nom := "Escalier blindé", Techno := "construction_en_blinde", Place := place_piece.Objet, Vie := 4000.0, Largeur := 5.12, Profondeur := 5.12, Hauteur := 3.84, Maxi := 999, Cible := false, Cout := array{ingredient{Id := "lingot_militaire", Nombre := 2}, ingredient{Id := "ciment", Nombre := 1}}}
+    genre_piece{Id := "toit_blinde", Nom := "Toit pointu blindé", Techno := "construction_en_blinde", Place := place_piece.Plancher, Vie := 4000.0, Largeur := 5.12, Profondeur := 5.12, Hauteur := 2.0, Maxi := 999, Cible := false, Cout := array{ingredient{Id := "lingot_militaire", Nombre := 2}, ingredient{Id := "ciment", Nombre := 1}}}
 
 RangPiece:[string]int = map:
     "marmite" => 0
@@ -869,16 +1007,19 @@ RangPiece:[string]int = map:
     "encadrement_metal" => 116
     "fenetre_metal" => 117
     "escalier_metal" => 118
-    "sol_acier" => 119
-    "mur_acier" => 120
-    "encadrement_acier" => 121
-    "fenetre_acier" => 122
-    "escalier_acier" => 123
-    "sol_blinde" => 124
-    "mur_blinde" => 125
-    "encadrement_blinde" => 126
-    "fenetre_blinde" => 127
-    "escalier_blinde" => 128
+    "toit_metal" => 119
+    "sol_acier" => 120
+    "mur_acier" => 121
+    "encadrement_acier" => 122
+    "fenetre_acier" => 123
+    "escalier_acier" => 124
+    "toit_acier" => 125
+    "sol_blinde" => 126
+    "mur_blinde" => 127
+    "encadrement_blinde" => 128
+    "fenetre_blinde" => 129
+    "escalier_blinde" => 130
+    "toit_blinde" => 131
 
 
 # Ce que les marchands vendent et reprennent, par lots, en pièces.

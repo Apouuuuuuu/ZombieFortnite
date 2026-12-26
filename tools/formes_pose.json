@@ -35,7 +35,6 @@
 "/CR_Legacy/Playsets/PlaysetProps/PPID_Neo_Residential_Wall_01_7651df49",
 "/CR_Legacy/Playsets/PlaysetProps/PPID_CR_Legacy_Neo_Residential_Wall_02",
 "/RRails_Comp/SetupAssets/Maps/PPIDs/PPID_RRails_Comp_Apollo_HighTower_SLC_WorkBench_01_8acdf10d",
-"/Drome_Comp/SetupAssets/Maps/PPIDs/PPID_Drome_Comp_BP_RustBucket_TableToolsSet_A_3fa20791",
 "/CR_Legacy/Playsets/PlaysetProps/PPID_CR_Legacy_CP_Prop_EnvCampFire_SolidPit",
 "/CR_Legacy/Playsets/PlaysetProps/PPID_Athena_Prop_Bedroom_HopeChest_02",
 "/CR_Legacy/Playsets/PlaysetProps/PPID_CR_Legacy_MilitaryBase_Cot",
@@ -180,158 +179,163 @@
 "/SevenB_Comp/SetupAssets/Maps/PPIDs/PPID_SevenB_Comp_Apollo_Outdoor_Cooler_01_934d4bff",
 "/CR_Legacy/Playsets/PlaysetProps/PPID_Athena_Prop_ToolBox_01",
 "/CR_Legacy/Playsets/PlaysetProps/PPID_Athena_Prop_Storage_Suitcases_01",
-"/CRG_Props/SetupAssets/Maps/PPIDs/PPID_CRG_Props_CP_Supply_Drop_2_Crate_8e5d2325"
+"/CRG_Props/SetupAssets/Maps/PPIDs/PPID_CRG_Props_CP_Supply_Drop_2_Crate_8e5d2325",
+"/CR_Legacy/Playsets/PlaysetProps/PPID_CR_Legacy_BP_FORT_Logcabin_Floor_d55f3c2d",
+"/CR_Legacy/Playsets/PlaysetProps/PPID_SM_FORT_Floors_Generic_BasicTile_01d37f6a",
+"/CR_Legacy/Playsets/PlaysetProps/PPID_CR_Legacy_Apollo_Fortilla_Floor_Metal_01B",
+"/CRP_Mole/SetupAssets/Maps/PPIDs/PPID_CRP_Mole_CP_Mole_WepLab_Floor_01",
+"/CR_Legacy/Playsets/PlaysetProps/PPID_CR_Legacy_MilitaryBase_Floor_Base"
 ],
 "reserve": [
 [
 "mur_bois",
 70,
-"/Game/Building/ActorBlueprints/Wall/LogCabin_Wall.LogCabin_Wall_C"
+"/Game/Building/ActorBlueprints/Player/Wood/L1/PBWA_W1_Solid.PBWA_W1_Solid_C"
 ],
 [
 "fenetre_bois",
 16,
-"/Game/Athena/Artemis/Environments/BuildingActors/LogCabin/Walls/LogCabin_Wall_Window_01.LogCabin_Wall_Window_01_C"
+"/Game/Building/ActorBlueprints/Player/Wood/L1/PBWA_W1_WindowC.PBWA_W1_WindowC_C"
 ],
 [
 "encadrement_bois",
 10,
-"/Game/Athena/Apollo/Environments/BuildingActors/Wood/Bridges/Apollo_WoodMines_Archway.Apollo_WoodMines_Archway_C"
+"/Game/Building/ActorBlueprints/Player/Wood/L1/PBWA_W1_Archway.PBWA_W1_Archway_C"
 ],
 [
 "porte_en_bois",
-8,
-"/Game/Building/ActorBlueprints/Wall/LogCabin_Wall_Door_Center.LogCabin_Wall_Door_Center_C"
+12,
+"/Game/Building/ActorBlueprints/Player/Wood/L1/PBWA_W1_DoorC.PBWA_W1_DoorC_C"
 ],
 [
 "sol_bois",
 60,
-"/Game/Building/ActorBlueprints/Floor/BP_FORT_Logcabin_Floor.BP_FORT_Logcabin_Floor_C"
+"/Game/Building/ActorBlueprints/Player/Wood/L1/PBWA_W1_Floor.PBWA_W1_Floor_C"
 ],
 [
 "escalier_bois",
-10,
-"/Game/Building/ActorBlueprints/Stairs/Basic_StairW.Basic_StairW_C"
+14,
+"/Game/Building/ActorBlueprints/Player/Wood/L1/PBWA_W1_StairW.PBWA_W1_StairW_C"
 ],
 [
 "mur_pierre",
 45,
-"/Game/Building/ActorBlueprints/Wall/BrickSimple_AAA_SolidWall.BrickSimple_AAA_SolidWall_C"
+"/Game/Building/ActorBlueprints/Player/Stone/L1/PBWA_S1_Solid.PBWA_S1_Solid_C"
 ],
 [
 "fenetre_pierre",
 10,
-"/Game/Building/ActorBlueprints/Wall/BrickSimple_Window_A.BrickSimple_Window_A_C"
+"/Game/Building/ActorBlueprints/Player/Stone/L1/PBWA_S1_WindowsC.PBWA_S1_WindowsC_C"
 ],
 [
 "encadrement_pierre",
 6,
-"/Game/Building/ActorBlueprints/Wall/BrickSimple_Archway01.BrickSimple_Archway01_C"
+"/Game/Building/ActorBlueprints/Player/Stone/L1/PBWA_S1_Archway.PBWA_S1_Archway_C"
 ],
 [
 "porte_en_pierre",
-6,
-"/Game/Building/ActorBlueprints/Wall/BrickSimple_DoorWayCenter_EXT.BrickSimple_DoorWayCenter_EXT_C"
+8,
+"/Game/Building/ActorBlueprints/Player/Stone/L1/PBWA_S1_DoorC.PBWA_S1_DoorC_C"
 ],
 [
 "sol_pierre",
 36,
-"/Game/Building/ActorBlueprints/Floor/SM_FORT_Floors_Generic_BasicTile.SM_FORT_Floors_Generic_BasicTile_C"
+"/Game/Building/ActorBlueprints/Player/Stone/L1/PBWA_S1_Floor.PBWA_S1_Floor_C"
 ],
 [
 "escalier_pierre",
-6,
-"/Game/Building/ActorBlueprints/Transylvania/Stairs/BP_TRV_GothicRuins_StairW.BP_TRV_GothicRuins_StairW_C"
+8,
+"/Game/Building/ActorBlueprints/Player/Stone/L1/PBWA_S1_StairW.PBWA_S1_StairW_C"
 ],
 [
 "mur_metal",
 45,
-"/Game/Athena/Apollo/Environments/BuildingActors/Fortilla/Walls/Apollo_Fortilla_CorrugatedWall_01.Apollo_Fortilla_CorrugatedWall_01_C"
+"/Game/Building/ActorBlueprints/Player/Metal/L1/PBWA_M1_Solid.PBWA_M1_Solid_C"
 ],
 [
 "fenetre_metal",
 10,
-"/Game/Athena/Apollo/Environments/BuildingActors/Fortilla/Walls/Apollo_Fortilla_Wall_Windows_02.Apollo_Fortilla_Wall_Windows_02_C"
+"/Game/Building/ActorBlueprints/Player/Metal/L1/PBWA_M1_WindowC.PBWA_M1_WindowC_C"
 ],
 [
 "encadrement_metal",
 6,
-"/Game/Creative/Sets/MilitaryBase/BuildingPieces/MilitaryBase_Archway_02.MilitaryBase_Archway_02_C"
+"/Game/Building/ActorBlueprints/Player/Metal/L1/PBWA_M1_Archway.PBWA_M1_Archway_C"
 ],
 [
 "porte_en_metal",
-6,
-"/Game/Athena/Apollo/Environments/BuildingActors/Fortilla/Walls/Apollo_Fortilla_Wall_Door_03.Apollo_Fortilla_Wall_Door_03_C"
+8,
+"/Game/Building/ActorBlueprints/Player/Metal/L1/PBWA_M1_DoorC.PBWA_M1_DoorC_C"
 ],
 [
 "sol_metal",
 36,
-"/Game/Athena/Apollo/Environments/BuildingActors/Fortilla/Floors/Apollo_Fortilla_Floor_Metal_01B.Apollo_Fortilla_Floor_Metal_01B_C"
+"/Game/Building/ActorBlueprints/Player/Metal/L1/PBWA_M1_Floor.PBWA_M1_Floor_C"
 ],
 [
 "escalier_metal",
-6,
-"/Game/Athena/Apollo/Environments/BuildingActors/Fortilla/Stairs/Apollo_Fortilla_Stairs_01.Apollo_Fortilla_Stairs_01_C"
+8,
+"/Game/Building/ActorBlueprints/Player/Metal/L1/PBWA_M1_StairW.PBWA_M1_StairW_C"
 ],
 [
 "mur_acier",
 45,
-"/Game/Athena/Apollo/Environments/BuildingActors/Complex/Walls/Apollo_Order_Complex_Wall_01.Apollo_Order_Complex_Wall_01_C"
+"/Game/Building/ActorBlueprints/Player/Metal/L2/PBWA_M2_Solid.PBWA_M2_Solid_C"
 ],
 [
 "fenetre_acier",
 10,
-"/Game/Athena/Apollo/Environments/BuildingActors/Complex/Walls/Apollo_Order_Complex_Wall_07.Apollo_Order_Complex_Wall_07_C"
+"/Game/Building/ActorBlueprints/Player/Metal/L2/PBWA_M2_WindowC.PBWA_M2_WindowC_C"
 ],
 [
 "encadrement_acier",
 6,
-"/Game/Athena/Apollo/Environments/BuildingActors/Complex/Walls/Apollo_Order_Complex_Wall_Interior_Arch_01.Apollo_Order_Complex_Wall_Interior_Arch_01_C"
+"/Game/Building/ActorBlueprints/Player/Metal/L2/PBWA_M2_Archway.PBWA_M2_Archway_C"
 ],
 [
 "sas_blinde",
-4,
-"/Game/Athena/Apollo/Environments/BuildingActors/Complex/Walls/Apollo_Order_Complex_Wall_Door_01.Apollo_Order_Complex_Wall_Door_01_C"
+8,
+"/Game/Building/ActorBlueprints/Player/Metal/L2/PBWA_M2_DoorC.PBWA_M2_DoorC_C"
 ],
 [
 "sol_acier",
 36,
-"/MoleEnvironments/Blueprints/Creative/WeaponsLab/CP_Mole_WepLab_Floor_01.CP_Mole_WepLab_Floor_01_C"
+"/Game/Building/ActorBlueprints/Player/Metal/L2/PBWA_M2_Floor.PBWA_M2_Floor_C"
 ],
 [
 "escalier_acier",
-6,
-"/Game/Building/ActorBlueprints/Neo/Stairs/Neo_StairW_02.Neo_StairW_02_C"
+8,
+"/Game/Building/ActorBlueprints/Player/Metal/L2/PBWA_M2_StairW.PBWA_M2_StairW_C"
 ],
 [
 "mur_blinde",
 45,
-"/Game/Creative/Sets/MilitaryBase/BuildingPieces/MilitaryBase_SolidWall_01a.MilitaryBase_SolidWall_01a_C"
+"/Game/Building/ActorBlueprints/Player/Metal/L3/PBWA_M3_Solid.PBWA_M3_Solid_C"
 ],
 [
 "fenetre_blinde",
 10,
-"/Game/Creative/Sets/MilitaryBase/BuildingPieces/MilitaryBase_Window_Double.MilitaryBase_Window_Double_C"
+"/Game/Building/ActorBlueprints/Player/Metal/L3/PBWA_M3_WindowC.PBWA_M3_WindowC_C"
 ],
 [
 "encadrement_blinde",
 6,
-"/Game/Creative/Sets/MilitaryBase/BuildingPieces/MilitaryBase_Archway_01.MilitaryBase_Archway_01_C"
+"/Game/Building/ActorBlueprints/Player/Metal/L3/PBWA_M3_Archway.PBWA_M3_Archway_C"
 ],
 [
 "portail_militaire",
-4,
-"/Game/Creative/Sets/MilitaryBase/BuildingPieces/MilitaryBase_Door_01.MilitaryBase_Door_01_C"
+8,
+"/Game/Building/ActorBlueprints/Player/Metal/L3/PBWA_M3_DoorC.PBWA_M3_DoorC_C"
 ],
 [
 "sol_blinde",
 36,
-"/Game/Creative/Sets/MilitaryBase/BuildingPieces/MilitaryBase_Floor_Base.MilitaryBase_Floor_Base_C"
+"/Game/Building/ActorBlueprints/Player/Metal/L3/PBWA_M3_Floor_2.PBWA_M3_Floor_2_C"
 ],
 [
 "escalier_blinde",
-6,
-"/Game/Creative/Sets/MilitaryBase/BuildingPieces/MilitaryBase_Stairs_Wide.MilitaryBase_Stairs_Wide_C"
+8,
+"/Game/Building/ActorBlueprints/Player/Metal/L3/PBWA_M3_StairW.PBWA_M3_StairW_C"
 ],
 [
 "herse",
@@ -422,6 +426,31 @@
 "mur_peint_jaune",
 12,
 "/Game/Creative/BuildingActors/PowerPlant/CP_Neo_Residential_Wall_01_DoorSide_Orange.CP_Neo_Residential_Wall_01_DoorSide_Orange_C"
+],
+[
+"toit_en_bois",
+40,
+"/Game/Building/ActorBlueprints/Player/Wood/L1/PBWA_W1_RoofC.PBWA_W1_RoofC_C"
+],
+[
+"toit_pierre",
+24,
+"/Game/Building/ActorBlueprints/Player/Stone/L1/PBWA_S1_RoofC.PBWA_S1_RoofC_C"
+],
+[
+"toit_metal",
+24,
+"/Game/Building/ActorBlueprints/Player/Metal/L1/PBWA_M1_RoofC.PBWA_M1_RoofC_C"
+],
+[
+"toit_acier",
+24,
+"/Game/Building/ActorBlueprints/Player/Metal/L2/PBWA_M2_RoofC.PBWA_M2_RoofC_C"
+],
+[
+"toit_blinde",
+24,
+"/Game/Building/ActorBlueprints/Player/Metal/L3/PBWA_M3_RoofC.PBWA_M3_RoofC_C"
 ]
 ],
 "formes": {
@@ -462,18 +491,18 @@
 "haut": 0,
 "taille": 1.0,
 "quart": 0,
-"n": 8,
+"n": 12,
 "debut": 96
 },
 "sol_bois": {
 "rang": 4,
 "avant": -0.0,
 "gauche": 256.0,
-"haut": -10,
+"haut": -12,
 "taille": 1.0,
 "quart": 0,
 "n": 60,
-"debut": 104
+"debut": 108
 },
 "escalier_bois": {
 "rang": 5,
@@ -482,8 +511,8 @@
 "haut": 0,
 "taille": 1.0,
 "quart": 0,
-"n": 10,
-"debut": 164
+"n": 14,
+"debut": 168
 },
 "mur_pierre": {
 "rang": 6,
@@ -493,7 +522,7 @@
 "taille": 1.0,
 "quart": 0,
 "n": 45,
-"debut": 174
+"debut": 182
 },
 "fenetre_pierre": {
 "rang": 7,
@@ -503,7 +532,7 @@
 "taille": 1.0,
 "quart": 0,
 "n": 10,
-"debut": 219
+"debut": 227
 },
 "encadrement_pierre": {
 "rang": 8,
@@ -513,7 +542,7 @@
 "taille": 1.0,
 "quart": 0,
 "n": 6,
-"debut": 229
+"debut": 237
 },
 "porte_en_pierre": {
 "rang": 9,
@@ -522,18 +551,18 @@
 "haut": 0,
 "taille": 1.0,
 "quart": 0,
-"n": 6,
-"debut": 235
+"n": 8,
+"debut": 243
 },
 "sol_pierre": {
 "rang": 10,
 "avant": -0.0,
 "gauche": 256.0,
-"haut": -2,
+"haut": -13,
 "taille": 1.0,
 "quart": 0,
 "n": 36,
-"debut": 241
+"debut": 251
 },
 "escalier_pierre": {
 "rang": 11,
@@ -542,8 +571,8 @@
 "haut": 0,
 "taille": 1.0,
 "quart": 0,
-"n": 6,
-"debut": 277
+"n": 8,
+"debut": 287
 },
 "mur_metal": {
 "rang": 12,
@@ -553,7 +582,7 @@
 "taille": 1.0,
 "quart": 0,
 "n": 45,
-"debut": 283
+"debut": 295
 },
 "fenetre_metal": {
 "rang": 13,
@@ -563,7 +592,7 @@
 "taille": 1.0,
 "quart": 0,
 "n": 10,
-"debut": 328
+"debut": 340
 },
 "encadrement_metal": {
 "rang": 14,
@@ -573,7 +602,7 @@
 "taille": 1.0,
 "quart": 0,
 "n": 6,
-"debut": 338
+"debut": 350
 },
 "porte_en_metal": {
 "rang": 15,
@@ -582,18 +611,18 @@
 "haut": 0,
 "taille": 1.0,
 "quart": 0,
-"n": 6,
-"debut": 344
+"n": 8,
+"debut": 356
 },
 "sol_metal": {
 "rang": 16,
 "avant": -0.0,
 "gauche": 256.0,
-"haut": -2,
+"haut": -16,
 "taille": 1.0,
 "quart": 0,
 "n": 36,
-"debut": 350
+"debut": 364
 },
 "escalier_metal": {
 "rang": 17,
@@ -602,8 +631,8 @@
 "haut": 0,
 "taille": 1.0,
 "quart": 0,
-"n": 6,
-"debut": 386
+"n": 8,
+"debut": 400
 },
 "mur_acier": {
 "rang": 18,
@@ -613,7 +642,7 @@
 "taille": 1.0,
 "quart": 0,
 "n": 45,
-"debut": 392
+"debut": 408
 },
 "fenetre_acier": {
 "rang": 19,
@@ -623,7 +652,7 @@
 "taille": 1.0,
 "quart": 0,
 "n": 10,
-"debut": 437
+"debut": 453
 },
 "encadrement_acier": {
 "rang": 20,
@@ -633,7 +662,7 @@
 "taille": 1.0,
 "quart": 0,
 "n": 6,
-"debut": 447
+"debut": 463
 },
 "sas_blinde": {
 "rang": 21,
@@ -642,18 +671,18 @@
 "haut": 0,
 "taille": 1.0,
 "quart": 0,
-"n": 4,
-"debut": 453
+"n": 8,
+"debut": 469
 },
 "sol_acier": {
 "rang": 22,
 "avant": -0.0,
-"gauche": 0.0,
-"haut": -2,
+"gauche": 256.0,
+"haut": -17,
 "taille": 1.0,
 "quart": 0,
 "n": 36,
-"debut": 457
+"debut": 477
 },
 "escalier_acier": {
 "rang": 23,
@@ -662,8 +691,8 @@
 "haut": 0,
 "taille": 1.0,
 "quart": 0,
-"n": 6,
-"debut": 493
+"n": 8,
+"debut": 513
 },
 "mur_blinde": {
 "rang": 24,
@@ -673,7 +702,7 @@
 "taille": 1.0,
 "quart": 0,
 "n": 45,
-"debut": 499
+"debut": 521
 },
 "fenetre_blinde": {
 "rang": 25,
@@ -683,7 +712,7 @@
 "taille": 1.0,
 "quart": 0,
 "n": 10,
-"debut": 544
+"debut": 566
 },
 "encadrement_blinde": {
 "rang": 26,
@@ -693,7 +722,7 @@
 "taille": 1.0,
 "quart": 0,
 "n": 6,
-"debut": 554
+"debut": 576
 },
 "portail_militaire": {
 "rang": 27,
@@ -702,18 +731,18 @@
 "haut": 0,
 "taille": 1.0,
 "quart": 0,
-"n": 4,
-"debut": 560
+"n": 8,
+"debut": 582
 },
 "sol_blinde": {
 "rang": 28,
 "avant": -0.0,
 "gauche": 256.0,
-"haut": -6,
+"haut": -8,
 "taille": 1.0,
 "quart": 0,
 "n": 36,
-"debut": 564
+"debut": 590
 },
 "escalier_blinde": {
 "rang": 29,
@@ -722,8 +751,8 @@
 "haut": 0,
 "taille": 1.0,
 "quart": 0,
-"n": 6,
-"debut": 600
+"n": 8,
+"debut": 626
 },
 "herse": {
 "rang": 30,
@@ -733,7 +762,7 @@
 "taille": 1.0,
 "quart": 0,
 "n": 4,
-"debut": 606
+"debut": 634
 },
 "porte_a_energie": {
 "rang": 31,
@@ -743,7 +772,7 @@
 "taille": 1.0,
 "quart": 0,
 "n": 4,
-"debut": 610
+"debut": 638
 },
 "mur_peint_bleu": {
 "rang": 32,
@@ -753,7 +782,7 @@
 "taille": 1.0,
 "quart": 0,
 "n": 12,
-"debut": 614
+"debut": 642
 },
 "mur_peint_rouge": {
 "rang": 33,
@@ -763,7 +792,7 @@
 "taille": 1.0,
 "quart": 0,
 "n": 12,
-"debut": 626
+"debut": 654
 },
 "etabli": {
 "rang": 34,
@@ -775,18 +804,8 @@
 "n": 0,
 "debut": -1
 },
-"etabli_de_reparation": {
-"rang": 35,
-"avant": -0.0,
-"gauche": 0.0,
-"haut": 0.0,
-"taille": 1.0,
-"quart": 0,
-"n": 0,
-"debut": -1
-},
 "feu_de_camp": {
-"rang": 36,
+"rang": 35,
 "avant": -0.0,
 "gauche": 0.0,
 "haut": 2.0,
@@ -796,7 +815,7 @@
 "debut": -1
 },
 "coffre_en_bois": {
-"rang": 37,
+"rang": 36,
 "avant": -0.0,
 "gauche": -0.5,
 "haut": 0.0,
@@ -806,7 +825,7 @@
 "debut": -1
 },
 "lit": {
-"rang": 38,
+"rang": 37,
 "avant": -4.5,
 "gauche": 3.0,
 "haut": 0.0,
@@ -816,7 +835,7 @@
 "debut": -1
 },
 "potager": {
-"rang": 39,
+"rang": 38,
 "avant": 6.0,
 "gauche": 0.5,
 "haut": 6.0,
@@ -826,7 +845,7 @@
 "debut": -1
 },
 "torche_murale": {
-"rang": 40,
+"rang": 39,
 "avant": 1.1,
 "gauche": 24.8,
 "haut": 46.8,
@@ -836,7 +855,7 @@
 "debut": -1
 },
 "camp_de_bucherons": {
-"rang": 41,
+"rang": 40,
 "avant": 4.3,
 "gauche": 0.2,
 "haut": 4.0,
@@ -846,7 +865,7 @@
 "debut": -1
 },
 "carriere_de_pierre": {
-"rang": 42,
+"rang": 41,
 "avant": 5.0,
 "gauche": -11.8,
 "haut": 115.5,
@@ -856,7 +875,7 @@
 "debut": -1
 },
 "collecteur_d_eau": {
-"rang": 43,
+"rang": 42,
 "avant": 21.5,
 "gauche": 9.5,
 "haut": 1.0,
@@ -866,37 +885,37 @@
 "debut": -1
 },
 "pics_en_bois": {
-"rang": 44,
+"rang": 43,
 "avant": 3.3,
 "gauche": 25.4,
 "haut": 3.8,
 "taille": 0.939,
 "quart": 0,
 "n": 10,
-"debut": 638
+"debut": 666
 },
 "sacs_de_sable": {
-"rang": 45,
+"rang": 44,
 "avant": -126.0,
 "gauche": 0.5,
 "haut": 3.0,
 "taille": 1.0,
 "quart": 0,
 "n": 10,
-"debut": 648
+"debut": 676
 },
 "barricade_en_bois": {
-"rang": 46,
+"rang": 45,
 "avant": -67.0,
 "gauche": 14.0,
 "haut": 8.0,
 "taille": 1.0,
 "quart": 0,
 "n": 10,
-"debut": 658
+"debut": 686
 },
 "cloche_d_alarme": {
-"rang": 47,
+"rang": 46,
 "avant": -0.0,
 "gauche": 0.0,
 "haut": 281.6,
@@ -906,17 +925,17 @@
 "debut": -1
 },
 "douve_de_pieux": {
-"rang": 48,
+"rang": 47,
 "avant": -234.0,
 "gauche": 0.0,
 "haut": 0.0,
 "taille": 0.878,
 "quart": 0,
 "n": 10,
-"debut": 668
+"debut": 696
 },
 "forge": {
-"rang": 49,
+"rang": 48,
 "avant": -0.5,
 "gauche": -2.5,
 "haut": 1.0,
@@ -926,7 +945,7 @@
 "debut": -1
 },
 "canape": {
-"rang": 50,
+"rang": 49,
 "avant": 1.0,
 "gauche": 43.0,
 "haut": 1.0,
@@ -936,7 +955,7 @@
 "debut": -1
 },
 "etabli_renforce": {
-"rang": 51,
+"rang": 50,
 "avant": -0.0,
 "gauche": 35.0,
 "haut": 0.0,
@@ -946,7 +965,7 @@
 "debut": -1
 },
 "table_de_soins": {
-"rang": 52,
+"rang": 51,
 "avant": -6.5,
 "gauche": 0.0,
 "haut": 1.0,
@@ -956,17 +975,17 @@
 "debut": -1
 },
 "barbeles": {
-"rang": 53,
+"rang": 52,
 "avant": -226.8,
 "gauche": -4.4,
 "haut": 2.6,
 "taille": 0.879,
 "quart": 0,
 "n": 10,
-"debut": 678
+"debut": 706
 },
 "broyeur": {
-"rang": 54,
+"rang": 53,
 "avant": -1.2,
 "gauche": 0.0,
 "haut": 0.0,
@@ -976,7 +995,7 @@
 "debut": -1
 },
 "tour_de_guet": {
-"rang": 55,
+"rang": 54,
 "avant": -0.0,
 "gauche": 0.0,
 "haut": 0.0,
@@ -986,7 +1005,7 @@
 "debut": -1
 },
 "coffre_en_metal": {
-"rang": 56,
+"rang": 55,
 "avant": 4.6,
 "gauche": -0.7,
 "haut": 0.0,
@@ -996,27 +1015,27 @@
 "debut": -1
 },
 "piege_a_ours": {
-"rang": 57,
+"rang": 56,
 "avant": 0.5,
 "gauche": 1.5,
 "haut": 0.0,
 "taille": 1.0,
 "quart": 0,
 "n": 10,
-"debut": 688
+"debut": 716
 },
 "chausse_trappes": {
-"rang": 58,
+"rang": 57,
 "avant": 24.5,
 "gauche": 9.5,
 "haut": 1.0,
 "taille": 1.0,
 "quart": 0,
 "n": 10,
-"debut": 698
+"debut": 726
 },
 "filet_tombant": {
-"rang": 59,
+"rang": 58,
 "avant": -0.0,
 "gauche": 0.0,
 "haut": 166.0,
@@ -1026,7 +1045,7 @@
 "debut": -1
 },
 "socle_a_trophee": {
-"rang": 60,
+"rang": 59,
 "avant": -0.0,
 "gauche": 0.0,
 "haut": 0.0,
@@ -1036,7 +1055,7 @@
 "debut": -1
 },
 "marmite": {
-"rang": 61,
+"rang": 60,
 "avant": 14.5,
 "gauche": 0.0,
 "haut": 0.0,
@@ -1046,7 +1065,7 @@
 "debut": -1
 },
 "atelier_d_armes": {
-"rang": 62,
+"rang": 61,
 "avant": -2.0,
 "gauche": -2.0,
 "haut": 0.0,
@@ -1056,7 +1075,7 @@
 "debut": -1
 },
 "garage": {
-"rang": 63,
+"rang": 62,
 "avant": -0.0,
 "gauche": 246.6,
 "haut": -40.0,
@@ -1066,7 +1085,7 @@
 "debut": -1
 },
 "laboratoire": {
-"rang": 64,
+"rang": 63,
 "avant": -0.0,
 "gauche": 0.0,
 "haut": 0.0,
@@ -1076,7 +1095,7 @@
 "debut": -1
 },
 "chaine_d_assemblage": {
-"rang": 65,
+"rang": 64,
 "avant": 10.0,
 "gauche": -4.0,
 "haut": 0.0,
@@ -1086,7 +1105,7 @@
 "debut": -1
 },
 "forge_a_acier": {
-"rang": 66,
+"rang": 65,
 "avant": -6.6,
 "gauche": -9.9,
 "haut": 5.7,
@@ -1096,7 +1115,7 @@
 "debut": -1
 },
 "chaine_d_armement": {
-"rang": 67,
+"rang": 66,
 "avant": -5.5,
 "gauche": 7.0,
 "haut": 0.0,
@@ -1106,7 +1125,7 @@
 "debut": -1
 },
 "chaine_d_assemblage_ii": {
-"rang": 68,
+"rang": 67,
 "avant": 14.5,
 "gauche": 34.0,
 "haut": 0.0,
@@ -1116,7 +1135,7 @@
 "debut": -1
 },
 "four_electrique": {
-"rang": 69,
+"rang": 68,
 "avant": -0.0,
 "gauche": 55.5,
 "haut": 0.0,
@@ -1126,7 +1145,7 @@
 "debut": -1
 },
 "table_de_soins_electrique": {
-"rang": 70,
+"rang": 69,
 "avant": -11.0,
 "gauche": -1.0,
 "haut": 0.0,
@@ -1136,7 +1155,7 @@
 "debut": -1
 },
 "cuisiniere_electrique": {
-"rang": 71,
+"rang": 70,
 "avant": 0.6,
 "gauche": 46.4,
 "haut": -1.2,
@@ -1146,7 +1165,7 @@
 "debut": -1
 },
 "raffinerie": {
-"rang": 72,
+"rang": 71,
 "avant": -0.0,
 "gauche": 0.0,
 "haut": -1.0,
@@ -1156,7 +1175,7 @@
 "debut": -1
 },
 "chaine_d_armement_ii": {
-"rang": 73,
+"rang": 72,
 "avant": -0.0,
 "gauche": 0.0,
 "haut": 0.0,
@@ -1166,7 +1185,7 @@
 "debut": -1
 },
 "raffinerie_avancee": {
-"rang": 74,
+"rang": 73,
 "avant": -223.0,
 "gauche": 0.0,
 "haut": 0.0,
@@ -1176,7 +1195,7 @@
 "debut": -1
 },
 "four_geant": {
-"rang": 75,
+"rang": 74,
 "avant": -0.0,
 "gauche": 15.5,
 "haut": 0.0,
@@ -1186,7 +1205,7 @@
 "debut": -1
 },
 "etabli_de_pointe": {
-"rang": 76,
+"rang": 75,
 "avant": -0.0,
 "gauche": -3.5,
 "haut": 0.0,
@@ -1196,7 +1215,7 @@
 "debut": -1
 },
 "generateur_a_manivelle": {
-"rang": 77,
+"rang": 76,
 "avant": 2.5,
 "gauche": 13.5,
 "haut": 0.0,
@@ -1206,7 +1225,7 @@
 "debut": -1
 },
 "generateur_a_essence": {
-"rang": 78,
+"rang": 77,
 "avant": 1.0,
 "gauche": 16.5,
 "haut": 1.0,
@@ -1216,7 +1235,7 @@
 "debut": -1
 },
 "generateur_a_charbon": {
-"rang": 79,
+"rang": 78,
 "avant": 12.5,
 "gauche": -2.5,
 "haut": 0.0,
@@ -1226,7 +1245,7 @@
 "debut": -1
 },
 "batterie_de_stockage": {
-"rang": 80,
+"rang": 79,
 "avant": -0.0,
 "gauche": 0.0,
 "haut": 0.0,
@@ -1236,7 +1255,7 @@
 "debut": -1
 },
 "panneau_solaire": {
-"rang": 81,
+"rang": 80,
 "avant": -0.5,
 "gauche": -13.3,
 "haut": 2.8,
@@ -1246,7 +1265,7 @@
 "debut": -1
 },
 "eolienne": {
-"rang": 82,
+"rang": 81,
 "avant": -7.5,
 "gauche": 96.0,
 "haut": 94.0,
@@ -1256,7 +1275,7 @@
 "debut": -1
 },
 "grand_generateur": {
-"rang": 83,
+"rang": 82,
 "avant": 17.5,
 "gauche": 9.0,
 "haut": 0.0,
@@ -1266,7 +1285,7 @@
 "debut": -1
 },
 "generateur_a_noyau": {
-"rang": 84,
+"rang": 83,
 "avant": -57.5,
 "gauche": 0.0,
 "haut": 0.0,
@@ -1276,7 +1295,7 @@
 "debut": -1
 },
 "mine_de_ferraille": {
-"rang": 85,
+"rang": 84,
 "avant": 0.5,
 "gauche": 84.5,
 "haut": -22.0,
@@ -1286,7 +1305,7 @@
 "debut": -1
 },
 "pompe_a_eau": {
-"rang": 86,
+"rang": 85,
 "avant": -7.0,
 "gauche": 0.0,
 "haut": 2.0,
@@ -1296,7 +1315,7 @@
 "debut": -1
 },
 "serre": {
-"rang": 87,
+"rang": 86,
 "avant": 7.8,
 "gauche": 0.0,
 "haut": 0.0,
@@ -1306,7 +1325,7 @@
 "debut": -1
 },
 "tapis_roulant": {
-"rang": 88,
+"rang": 87,
 "avant": -0.0,
 "gauche": -240.1,
 "haut": 0.0,
@@ -1316,7 +1335,7 @@
 "debut": -1
 },
 "mine_de_charbon": {
-"rang": 89,
+"rang": 88,
 "avant": -0.0,
 "gauche": 84.0,
 "haut": -24.0,
@@ -1326,7 +1345,7 @@
 "debut": -1
 },
 "pompe_a_petrole": {
-"rang": 90,
+"rang": 89,
 "avant": 0.5,
 "gauche": 3.0,
 "haut": 6.0,
@@ -1336,7 +1355,7 @@
 "debut": -1
 },
 "foreuse": {
-"rang": 91,
+"rang": 90,
 "avant": -0.0,
 "gauche": 94.7,
 "haut": 1.6,
@@ -1346,7 +1365,7 @@
 "debut": -1
 },
 "mine_de_soufre": {
-"rang": 92,
+"rang": 91,
 "avant": -0.0,
 "gauche": -59.0,
 "haut": 8.0,
@@ -1356,7 +1375,7 @@
 "debut": -1
 },
 "derrick": {
-"rang": 93,
+"rang": 92,
 "avant": -2.5,
 "gauche": 0.0,
 "haut": 0.0,
@@ -1366,7 +1385,7 @@
 "debut": -1
 },
 "extracteur_profond": {
-"rang": 94,
+"rang": 93,
 "avant": -0.0,
 "gauche": -7.0,
 "haut": 0.0,
@@ -1376,7 +1395,7 @@
 "debut": -1
 },
 "duplicateur": {
-"rang": 95,
+"rang": 94,
 "avant": -0.0,
 "gauche": -8.5,
 "haut": 0.0,
@@ -1386,7 +1405,7 @@
 "debut": -1
 },
 "ferme_automatique": {
-"rang": 96,
+"rang": 95,
 "avant": -1.0,
 "gauche": 13.5,
 "haut": 1.0,
@@ -1396,7 +1415,7 @@
 "debut": -1
 },
 "armurerie": {
-"rang": 97,
+"rang": 96,
 "avant": -2.6,
 "gauche": 1.3,
 "haut": 0.0,
@@ -1406,7 +1425,7 @@
 "debut": -1
 },
 "refrigerateur": {
-"rang": 98,
+"rang": 97,
 "avant": -0.0,
 "gauche": 60.0,
 "haut": 0.0,
@@ -1416,7 +1435,7 @@
 "debut": -1
 },
 "citerne": {
-"rang": 99,
+"rang": 98,
 "avant": -0.0,
 "gauche": -4.5,
 "haut": 0.0,
@@ -1426,7 +1445,7 @@
 "debut": -1
 },
 "coffre_en_acier": {
-"rang": 100,
+"rang": 99,
 "avant": 5.0,
 "gauche": 3.5,
 "haut": 4.0,
@@ -1436,7 +1455,7 @@
 "debut": -1
 },
 "coffre_blinde": {
-"rang": 101,
+"rang": 100,
 "avant": -0.0,
 "gauche": 54.0,
 "haut": 0.0,
@@ -1446,7 +1465,7 @@
 "debut": -1
 },
 "coffre_quantique": {
-"rang": 102,
+"rang": 101,
 "avant": 2.0,
 "gauche": 0.0,
 "haut": -1.0,
@@ -1456,7 +1475,7 @@
 "debut": -1
 },
 "table_de_cartes": {
-"rang": 103,
+"rang": 102,
 "avant": -0.0,
 "gauche": 0.0,
 "haut": 3.0,
@@ -1466,7 +1485,7 @@
 "debut": -1
 },
 "infirmerie": {
-"rang": 104,
+"rang": 103,
 "avant": -0.0,
 "gauche": 0.0,
 "haut": 0.0,
@@ -1476,7 +1495,7 @@
 "debut": -1
 },
 "bon_lit": {
-"rang": 105,
+"rang": 104,
 "avant": -107.0,
 "gauche": 139.0,
 "haut": 0.0,
@@ -1486,7 +1505,7 @@
 "debut": -1
 },
 "radio": {
-"rang": 106,
+"rang": 105,
 "avant": -43.2,
 "gauche": -66.6,
 "haut": 0.0,
@@ -1496,7 +1515,7 @@
 "debut": -1
 },
 "lits_superposes": {
-"rang": 107,
+"rang": 106,
 "avant": -0.0,
 "gauche": 5.0,
 "haut": -1.0,
@@ -1506,7 +1525,7 @@
 "debut": -1
 },
 "salle_d_entrainement": {
-"rang": 108,
+"rang": 107,
 "avant": -0.0,
 "gauche": -3.0,
 "haut": 0.0,
@@ -1516,7 +1535,7 @@
 "debut": -1
 },
 "chauffage_electrique": {
-"rang": 109,
+"rang": 108,
 "avant": -0.0,
 "gauche": 0.0,
 "haut": 0.0,
@@ -1526,7 +1545,7 @@
 "debut": -1
 },
 "centre_de_commande": {
-"rang": 110,
+"rang": 109,
 "avant": 108.5,
 "gauche": -96.0,
 "haut": 0.0,
@@ -1536,7 +1555,7 @@
 "debut": -1
 },
 "infirmerie_de_pointe": {
-"rang": 111,
+"rang": 110,
 "avant": -0.0,
 "gauche": 0.0,
 "haut": 0.0,
@@ -1546,7 +1565,7 @@
 "debut": -1
 },
 "lampe": {
-"rang": 112,
+"rang": 111,
 "avant": -69.8,
 "gauche": -0.5,
 "haut": -1.0,
@@ -1556,7 +1575,7 @@
 "debut": -1
 },
 "enseigne_lumineuse": {
-"rang": 113,
+"rang": 112,
 "avant": -4.0,
 "gauche": 30.4,
 "haut": 115.2,
@@ -1566,7 +1585,7 @@
 "debut": -1
 },
 "ecran_geant": {
-"rang": 114,
+"rang": 113,
 "avant": -0.0,
 "gauche": 9.0,
 "haut": 107.0,
@@ -1576,7 +1595,7 @@
 "debut": -1
 },
 "piscine": {
-"rang": 115,
+"rang": 114,
 "avant": -0.0,
 "gauche": 0.5,
 "haut": 1.0,
@@ -1586,7 +1605,7 @@
 "debut": -1
 },
 "monument": {
-"rang": 116,
+"rang": 115,
 "avant": -0.0,
 "gauche": 9.0,
 "haut": 11.0,
@@ -1596,17 +1615,17 @@
 "debut": -1
 },
 "barricade_en_pierre": {
-"rang": 117,
+"rang": 116,
 "avant": -0.0,
 "gauche": 0.0,
 "haut": 0.9,
 "taille": 0.892,
 "quart": 0,
 "n": 10,
-"debut": 708
+"debut": 736
 },
 "chaudron_d_huile": {
-"rang": 118,
+"rang": 117,
 "avant": -2.4,
 "gauche": 0.8,
 "haut": 3.2,
@@ -1616,17 +1635,17 @@
 "debut": -1
 },
 "barricade_en_metal": {
-"rang": 119,
+"rang": 118,
 "avant": -130.5,
 "gauche": 0.0,
 "haut": 0.0,
 "taille": 1.0,
 "quart": 0,
 "n": 10,
-"debut": 718
+"debut": 746
 },
 "barbeles_electriques": {
-"rang": 120,
+"rang": 119,
 "avant": 0.9,
 "gauche": 0.4,
 "haut": 8.9,
@@ -1636,7 +1655,7 @@
 "debut": -1
 },
 "lames_tournantes": {
-"rang": 121,
+"rang": 120,
 "avant": -2.8,
 "gauche": -240.1,
 "haut": 0.0,
@@ -1646,7 +1665,7 @@
 "debut": -1
 },
 "mur_electrifie": {
-"rang": 122,
+"rang": 121,
 "avant": 0.0,
 "gauche": 0.0,
 "haut": 0,
@@ -1656,7 +1675,7 @@
 "debut": -1
 },
 "mur_aimante": {
-"rang": 123,
+"rang": 122,
 "avant": 0.0,
 "gauche": 0.0,
 "haut": 0,
@@ -1666,17 +1685,17 @@
 "debut": -1
 },
 "barricade_blindee": {
-"rang": 124,
+"rang": 123,
 "avant": 1.4,
 "gauche": 31.9,
 "haut": 9.2,
 "taille": 0.925,
 "quart": 0,
 "n": 10,
-"debut": 728
+"debut": 756
 },
 "mur_laser": {
-"rang": 125,
+"rang": 124,
 "avant": 0.0,
 "gauche": 0.0,
 "haut": 0,
@@ -1686,7 +1705,7 @@
 "debut": -1
 },
 "barricade_irradiee": {
-"rang": 126,
+"rang": 125,
 "avant": -0.0,
 "gauche": 4.5,
 "haut": 10.0,
@@ -1696,27 +1715,27 @@
 "debut": -1
 },
 "fosse": {
-"rang": 127,
+"rang": 126,
 "avant": -0.0,
 "gauche": 230.4,
 "haut": 27.9,
 "taille": 0.9,
 "quart": 0,
 "n": 10,
-"debut": 738
+"debut": 766
 },
 "mine": {
-"rang": 128,
+"rang": 127,
 "avant": 0.1,
 "gauche": 66.4,
 "haut": 8.1,
 "taille": 0.26,
 "quart": 0,
 "n": 10,
-"debut": 748
+"debut": 776
 },
 "mine_electrique": {
-"rang": 129,
+"rang": 128,
 "avant": -0.0,
 "gauche": 0.0,
 "haut": 0.0,
@@ -1726,7 +1745,7 @@
 "debut": -1
 },
 "mine_a_acide": {
-"rang": 130,
+"rang": 129,
 "avant": -0.0,
 "gauche": 0.0,
 "haut": 0.0,
@@ -1736,7 +1755,7 @@
 "debut": -1
 },
 "plaque_electrique": {
-"rang": 131,
+"rang": 130,
 "avant": -0.0,
 "gauche": 0.0,
 "haut": 4.0,
@@ -1746,7 +1765,7 @@
 "debut": -1
 },
 "mine_a_fragmentation": {
-"rang": 132,
+"rang": 131,
 "avant": -0.0,
 "gauche": 0.0,
 "haut": 0.0,
@@ -1756,7 +1775,7 @@
 "debut": -1
 },
 "catapulte": {
-"rang": 133,
+"rang": 132,
 "avant": -0.0,
 "gauche": 85.6,
 "haut": 1.7,
@@ -1766,7 +1785,7 @@
 "debut": -1
 },
 "arbalete_fixe": {
-"rang": 134,
+"rang": 133,
 "avant": -2.0,
 "gauche": -2.0,
 "haut": 1.0,
@@ -1776,7 +1795,7 @@
 "debut": -1
 },
 "canon_de_rempart": {
-"rang": 135,
+"rang": 134,
 "avant": -0.0,
 "gauche": 2.5,
 "haut": 0.0,
@@ -1786,7 +1805,7 @@
 "debut": -1
 },
 "tourelle_automatique_niv_1": {
-"rang": 136,
+"rang": 135,
 "avant": -0.0,
 "gauche": 85.9,
 "haut": 26.7,
@@ -1796,7 +1815,7 @@
 "debut": -1
 },
 "tourelle_automatique_niv_2": {
-"rang": 137,
+"rang": 136,
 "avant": -0.0,
 "gauche": 93.8,
 "haut": 34.0,
@@ -1806,7 +1825,7 @@
 "debut": -1
 },
 "tourelle_automatique_niv_3": {
-"rang": 138,
+"rang": 137,
 "avant": -0.0,
 "gauche": 103.5,
 "haut": 0.0,
@@ -1816,7 +1835,7 @@
 "debut": -1
 },
 "tourelle_a_pompe": {
-"rang": 139,
+"rang": 138,
 "avant": -0.0,
 "gauche": 0.0,
 "haut": 0.0,
@@ -1826,7 +1845,7 @@
 "debut": -1
 },
 "tourelle_a_acide": {
-"rang": 140,
+"rang": 139,
 "avant": -0.0,
 "gauche": -3.0,
 "haut": 0.0,
@@ -1836,7 +1855,7 @@
 "debut": -1
 },
 "tourelle_lance_flammes": {
-"rang": 141,
+"rang": 140,
 "avant": -0.0,
 "gauche": 0.0,
 "haut": 0.0,
@@ -1846,7 +1865,7 @@
 "debut": -1
 },
 "tourelle_lance_missiles": {
-"rang": 142,
+"rang": 141,
 "avant": 0.5,
 "gauche": 0.5,
 "haut": 0.0,
@@ -1856,7 +1875,7 @@
 "debut": -1
 },
 "tourelle_givrante": {
-"rang": 143,
+"rang": 142,
 "avant": -0.0,
 "gauche": -1.0,
 "haut": 3.9,
@@ -1866,7 +1885,7 @@
 "debut": -1
 },
 "tourelle_mitrailleuse": {
-"rang": 144,
+"rang": 143,
 "avant": -0.0,
 "gauche": 19.5,
 "haut": 0.0,
@@ -1876,7 +1895,7 @@
 "debut": -1
 },
 "tourelle_lourde": {
-"rang": 145,
+"rang": 144,
 "avant": -0.0,
 "gauche": 60.0,
 "haut": 0.0,
@@ -1886,7 +1905,7 @@
 "debut": -1
 },
 "nid_de_drones": {
-"rang": 146,
+"rang": 145,
 "avant": -0.0,
 "gauche": 0.0,
 "haut": -1.0,
@@ -1896,7 +1915,7 @@
 "debut": -1
 },
 "tourelle_tesla": {
-"rang": 147,
+"rang": 146,
 "avant": -0.0,
 "gauche": 33.5,
 "haut": 0.0,
@@ -1906,7 +1925,7 @@
 "debut": -1
 },
 "tourelle_laser": {
-"rang": 148,
+"rang": 147,
 "avant": -0.0,
 "gauche": 30.0,
 "haut": 6.0,
@@ -1916,7 +1935,7 @@
 "debut": -1
 },
 "tourelle_a_plasma": {
-"rang": 149,
+"rang": 148,
 "avant": -0.0,
 "gauche": 0.0,
 "haut": 0.0,
@@ -1926,7 +1945,7 @@
 "debut": -1
 },
 "projecteur": {
-"rang": 150,
+"rang": 149,
 "avant": -163.4,
 "gauche": 0.0,
 "haut": 0.0,
@@ -1936,7 +1955,7 @@
 "debut": -1
 },
 "sirene_leurre": {
-"rang": 151,
+"rang": 150,
 "avant": -0.0,
 "gauche": 7.5,
 "haut": 0.0,
@@ -1946,7 +1965,7 @@
 "debut": -1
 },
 "ventilateur": {
-"rang": 152,
+"rang": 151,
 "avant": -0.0,
 "gauche": 2.5,
 "haut": 1.0,
@@ -1956,7 +1975,7 @@
 "debut": -1
 },
 "robot_de_reparation": {
-"rang": 153,
+"rang": 152,
 "avant": -1.6,
 "gauche": 10.4,
 "haut": 0.0,
@@ -1966,7 +1985,7 @@
 "debut": -1
 },
 "drone_de_surveillance": {
-"rang": 154,
+"rang": 153,
 "avant": -0.0,
 "gauche": 0.0,
 "haut": 0.0,
@@ -1976,7 +1995,7 @@
 "debut": -1
 },
 "champ_de_force": {
-"rang": 155,
+"rang": 154,
 "avant": -0.0,
 "gauche": 8.5,
 "haut": 2.0,
@@ -1986,7 +2005,7 @@
 "debut": -1
 },
 "canon_a_joueurs": {
-"rang": 156,
+"rang": 155,
 "avant": -0.0,
 "gauche": 0.7,
 "haut": 207.4,
@@ -1996,7 +2015,7 @@
 "debut": -1
 },
 "teleporteur": {
-"rang": 157,
+"rang": 156,
 "avant": 7.0,
 "gauche": 6.0,
 "haut": 0.0,
@@ -2006,7 +2025,7 @@
 "debut": -1
 },
 "baliste_geante": {
-"rang": 158,
+"rang": 157,
 "avant": 16.0,
 "gauche": -11.5,
 "haut": 0.0,
@@ -2016,7 +2035,7 @@
 "debut": -1
 },
 "aimant_geant": {
-"rang": 159,
+"rang": 158,
 "avant": -2.5,
 "gauche": 34.5,
 "haut": 2.0,
@@ -2026,7 +2045,7 @@
 "debut": -1
 },
 "foreuse_chauffante": {
-"rang": 160,
+"rang": 159,
 "avant": -0.0,
 "gauche": 3.5,
 "haut": 0.0,
@@ -2036,7 +2055,7 @@
 "debut": -1
 },
 "canon_a_impulsion": {
-"rang": 161,
+"rang": 160,
 "avant": -0.0,
 "gauche": 0.0,
 "haut": 0.0,
@@ -2046,7 +2065,7 @@
 "debut": -1
 },
 "purificateur_d_air": {
-"rang": 162,
+"rang": 161,
 "avant": 7.5,
 "gauche": 17.0,
 "haut": 1.0,
@@ -2056,7 +2075,7 @@
 "debut": -1
 },
 "x_coffre": {
-"rang": 163,
+"rang": 162,
 "avant": 0.0,
 "gauche": 15.0,
 "haut": 0,
@@ -2066,7 +2085,7 @@
 "debut": -1
 },
 "x_etal": {
-"rang": 164,
+"rang": 163,
 "avant": -6.0,
 "gauche": 18.5,
 "haut": 0.0,
@@ -2076,7 +2095,7 @@
 "debut": -1
 },
 "x_panneau": {
-"rang": 165,
+"rang": 164,
 "avant": 4.1,
 "gauche": 0.0,
 "haut": 0.0,
@@ -2086,7 +2105,7 @@
 "debut": -1
 },
 "x_nid": {
-"rang": 166,
+"rang": 165,
 "avant": -1.0,
 "gauche": -3.4,
 "haut": 276.7,
@@ -2096,7 +2115,7 @@
 "debut": -1
 },
 "x_plan": {
-"rang": 167,
+"rang": 166,
 "avant": -0.0,
 "gauche": 8.1,
 "haut": 36.9,
@@ -2106,7 +2125,7 @@
 "debut": -1
 },
 "mine_gelante": {
-"rang": 168,
+"rang": 167,
 "avant": 1.8,
 "gauche": 0.0,
 "haut": 0.0,
@@ -2116,7 +2135,7 @@
 "debut": -1
 },
 "mine_a_plasma": {
-"rang": 169,
+"rang": 168,
 "avant": -0.0,
 "gauche": 0.0,
 "haut": -0.5,
@@ -2126,7 +2145,7 @@
 "debut": -1
 },
 "x_usb": {
-"rang": 170,
+"rang": 169,
 "avant": -35.2,
 "gauche": 39.2,
 "haut": 0.0,
@@ -2136,7 +2155,7 @@
 "debut": -1
 },
 "p_caillou": {
-"rang": 171,
+"rang": 170,
 "avant": -0.4,
 "gauche": -0.4,
 "haut": 7.1,
@@ -2146,7 +2165,7 @@
 "debut": -1
 },
 "p_bouteille": {
-"rang": 172,
+"rang": 171,
 "avant": -0.0,
 "gauche": 0.0,
 "haut": 0.0,
@@ -2156,7 +2175,7 @@
 "debut": -1
 },
 "p_boule": {
-"rang": 173,
+"rang": 172,
 "avant": 0.6,
 "gauche": -0.8,
 "haut": 31.8,
@@ -2166,6 +2185,16 @@
 "debut": -1
 },
 "mur_peint_blanc": {
+"rang": 173,
+"avant": 0.0,
+"gauche": 0.0,
+"haut": 0,
+"taille": 1.0,
+"quart": 0,
+"n": 12,
+"debut": 786
+},
+"mur_peint_jaune": {
 "rang": 174,
 "avant": 0.0,
 "gauche": 0.0,
@@ -2173,20 +2202,10 @@
 "taille": 1.0,
 "quart": 0,
 "n": 12,
-"debut": 758
-},
-"mur_peint_jaune": {
-"rang": 175,
-"avant": 0.0,
-"gauche": 0.0,
-"haut": 0,
-"taille": 1.0,
-"quart": 0,
-"n": 12,
-"debut": 770
+"debut": 798
 },
 "x_munitions": {
-"rang": 176,
+"rang": 175,
 "avant": -0.0,
 "gauche": 0.5,
 "haut": 1.0,
@@ -2196,7 +2215,7 @@
 "debut": -1
 },
 "x_glaciere": {
-"rang": 177,
+"rang": 176,
 "avant": -0.0,
 "gauche": -0.8,
 "haut": 0.0,
@@ -2206,7 +2225,7 @@
 "debut": -1
 },
 "x_outils": {
-"rang": 178,
+"rang": 177,
 "avant": -0.0,
 "gauche": 4.2,
 "haut": 1.4,
@@ -2216,7 +2235,7 @@
 "debut": -1
 },
 "x_valise": {
-"rang": 179,
+"rang": 178,
 "avant": -0.0,
 "gauche": 1.4,
 "haut": 0.0,
@@ -2226,7 +2245,7 @@
 "debut": -1
 },
 "x_caisse": {
-"rang": 180,
+"rang": 179,
 "avant": -1.0,
 "gauche": 0.0,
 "haut": -25.0,
@@ -2234,6 +2253,56 @@
 "quart": 2,
 "n": 0,
 "debut": -1
+},
+"toit_en_bois": {
+"rang": 180,
+"avant": 0.0,
+"gauche": 256.0,
+"haut": 0,
+"taille": 1.0,
+"quart": 0,
+"n": 40,
+"debut": 810
+},
+"toit_pierre": {
+"rang": 181,
+"avant": 0.0,
+"gauche": 256.0,
+"haut": 0,
+"taille": 1.0,
+"quart": 0,
+"n": 24,
+"debut": 850
+},
+"toit_metal": {
+"rang": 182,
+"avant": 0.0,
+"gauche": 256.0,
+"haut": 0,
+"taille": 1.0,
+"quart": 0,
+"n": 24,
+"debut": 874
+},
+"toit_acier": {
+"rang": 183,
+"avant": 0.0,
+"gauche": 256.0,
+"haut": 0,
+"taille": 1.0,
+"quart": 0,
+"n": 24,
+"debut": 898
+},
+"toit_blinde": {
+"rang": 184,
+"avant": 0.0,
+"gauche": 256.0,
+"haut": 0,
+"taille": 1.0,
+"quart": 0,
+"n": 24,
+"debut": 922
 }
 },
 "dims": {
@@ -2411,11 +2480,6 @@
 2.56,
 0.7,
 2.24
-],
-"etabli_de_reparation": [
-2.72,
-1.4,
-0.96
 ],
 "feu_de_camp": [
 2.36,
@@ -3141,6 +3205,31 @@
 1.2,
 1.16,
 1.23
+],
+"toit_en_bois": [
+5.12,
+5.12,
+2.0
+],
+"toit_pierre": [
+5.12,
+5.12,
+2.0
+],
+"toit_metal": [
+5.12,
+5.12,
+2.0
+],
+"toit_acier": [
+5.12,
+5.12,
+2.0
+],
+"toit_blinde": [
+5.12,
+5.12,
+2.0
 ]
 }
 }

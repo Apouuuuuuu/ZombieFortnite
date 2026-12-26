@@ -68,6 +68,10 @@ NomObjet(Id:string)<transacts>:string =
 NomsObjets:[string]string = map:
 {chr(10).join(f'    "{k}" => "{v}"' for k, v in noms.items())}
 
+# Le nom sans accents, sans espaces et en minuscules, pour la page de recherche.
+CleDe:[string]string = map:
+{chr(10).join(f'    "{ident(t[2])}" => "@@{ident(t[2])}@@"' for t in T)}
+
 # Rang de chaque technologie dans la liste, pour la retrouver sans tout parcourir.
 RangTechno:[string]int = map:
 {chr(10).join(f'    "{ident(t[2])}" => {i}' for i, t in enumerate(T))}
@@ -76,7 +80,11 @@ TechnoDe(Id:string)<transacts><decides>:techno = ToutesTechnos[RangTechno[Id]]
 '''
 f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "uefn", "Content", "technologies.verse")
 from noms_fortnite import NOMS, IMAGES, afficher
-open(f, "w", encoding="utf-8").write(afficher(out)); print(len(T), "technologies")
+out = afficher(out)
+# Les noms affichés peuvent être ceux de Fortnite : la clé de recherche suit le nom que le joueur voit.
+vus = dict(re.findall(r'techno\{Niveau := \d+, Points := \d+, Id := "(\w+)", Nom := "([^"]*)"', out))
+out = re.sub(r'"@@(\w+)@@"', lambda m: '"' + ident(vus[m[1]]).replace("_", "") + '"', out)
+open(f, "w", encoding="utf-8").write(out); print(len(T), "technologies")
 
 # ---------- donnees.verse : ce que font les objets ----------
 DIM = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "dimensions.json"))); FDIM = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "formes_dims.json"), encoding="utf-8")); IDS = {ident(t[2]) for t in T}
@@ -103,7 +111,8 @@ prises = [f'    prise{{Id := "{sait(r[0])}", Soin := {fl(r[1])}, Bouclier := {fl
 machines = [f'    machine{{Id := "{sait(r[0])}", Donne := "{sait(r[1])}", Nombre := {r[2]}, Courant := {b(r[3])}}}' for r in rows(MACHINES)]
 courant = [(sait(r[0]), int(r[1])) for r in rows(COURANT)]
 # pièces
-P_ = {r[0]: r[1:] for r in rows(PLACES)}; pieces, modeles_p, deja = [], [], set("etabli etabli_de_reparation feu_de_camp coffre_en_bois lit potager torche_murale camp_de_bucherons carriere_de_pierre collecteur_d_eau pics_en_bois sacs_de_sable barricade_en_bois cloche_d_alarme douve_de_pieux forge canape etabli_renforce table_de_soins barbeles broyeur tour_de_guet coffre_en_metal piege_a_ours chausse_trappes filet_tombant socle_a_trophee porte_en_bois".split())
+RAYONS = {"Fabrication": "Stations", "Production": "Machines", "Énergie": "Courant", "Stockage": "Rangement", "Vie": "Confort", "Décoration": "Confort", "Tourelle": "Défense", "Mur": "Défense", "Au sol": "Défense", "Porte": "Défense", "Soutien": "Défense"}
+P_ = {r[0]: r[1:] for r in rows(PLACES)}; pieces, modeles_p, deja = [], [], set("etabli toit_en_bois feu_de_camp coffre_en_bois lit potager torche_murale camp_de_bucherons carriere_de_pierre collecteur_d_eau pics_en_bois sacs_de_sable barricade_en_bois cloche_d_alarme douve_de_pieux forge canape etabli_renforce table_de_soins barbeles broyeur tour_de_guet coffre_en_metal piege_a_ours chausse_trappes filet_tombant socle_a_trophee porte_en_bois".split())
 def piece(i, nom, techno, modele, place, vie, maxi, cible, cout="array{}"):
     d = FDIM.get(i) or DIM[modele]; pieces.append(f'    genre_piece{{Id := "{i}", Nom := "{nom}", Techno := "{techno}", Place := place_piece.{place}, Vie := {fl(vie)}, Largeur := {fl(d[0])}, Profondeur := {fl(max(d[1], .12))}, Hauteur := {fl(max(d[2], .12))}, Maxi := {maxi}, Cible := {b(cible)}, Cout := {cout}}}'); modeles_p.append((i, modele))
 AUTRES = [t for t in items if t[0] in ("Base", "Défenses") and ident(t[4]) not in deja] + [("Base", ty, l, p, n, st, rec, role) for l, p, ty, n, st, rec, role in speciales if n in ("Téléporteur", "Canon à joueurs")] + [("Défenses" if ty == "Tourelle" else "Base", ty, 40, 0, n, st, rec, role) for ty, n, st, rec, role, ou in plans if ty in ("Tourelle", "Production", "Vie")]
@@ -117,7 +126,7 @@ for cat, ty, l, p, n, st, rec, role in AUTRES:
     else: piece(i, n, i, mod, "Objet", (300 + l * 15) if cat == "Base" else 400 + l * 22, {"Tourelle": 6, "Production": 3, "Énergie": 4, "Stockage": 4, "Vie": 2, "Décoration": 4, "Fabrication": 2, "Soutien": 3}.get(ty, 3), 1 if ty == "Tourelle" else 0)
 for mat_, (k, vie) in NIVEAUX_MURS.items():
     te = ident("Construction en " + mat_.lower()); c = ", ".join(f'ingredient{{Id := "{ident(q)}", Nombre := {n}}}' for n, q in COUT_MUR[mat_]); c = "array{" + c + "}"; de = {"metal": "en métal", "acier": "en acier", "blinde": "blindé"}[k]
-    for a, nom_, m_, pl, ci in (("sol", "Sol ou toit", "sol", "Plancher", 0), ("mur", "Mur", "mur", "Bord", 1), ("encadrement", "Passage", "encadrement", "Bord", 1), ("fenetre", "Mur avec fenêtre", "fenetre", "Bord", 1), ("escalier", "Escalier", "rampe", "Objet", 0)): piece(f"{a}_{k}", f"{nom_} {de}", te, f"{m_}_{k}", pl, vie, 999, ci, c)
+    for a, nom_, m_, pl, ci in (("sol", "Sol ou toit", "sol", "Plancher", 0), ("mur", "Mur", "mur", "Bord", 1), ("encadrement", "Passage", "encadrement", "Bord", 1), ("fenetre", "Mur avec fenêtre", "fenetre", "Bord", 1), ("escalier", "Escalier", "rampe", "Objet", 0), ("toit", "Toit pointu", "sol", "Plancher", 0)): piece(f"{a}_{k}", f"{nom_} {de}", te, f"{m_}_{k}", pl, vie, 999, ci, c)
 C_ = [ident(r[1]) for r in rows(COMP)]; BRUT = [ident(r[1]) for r in rows(RAW)]; MUN = [r for r in rows(AMMO) if r[1] not in ("Caillou taillé", "Flèche", "Fléchette", "Flèche enflammée", "Flèche acide")]
 refait = [ident(r[0]) for r in rows(PRISES)] + [ident(r[0]) for r in rows(JETS) if r[5] == "1"] + [ident(r[1]) for r in MUN] + C_
 rec = [f'    recette_munition{{Recette := techno{{Niveau := {r[0]}, Points := 0, Id := "{ident(r[1])}", Nom := "{r[1]}", Station := "{ident(r[3]) if r[3] != "À la main" else ""}", Quantite := {r[2]}, Pret := true, Cout := array{{{", ".join(f'ingredient{{Id := "{ident(k)}", Nombre := {q}}}' for q, k in parse(r[4], 99, r[1]))}}}}}, Armes := array{{{", ".join(f'"{a}"' for a in munis.get(ident(r[1]), []))}}}}}' for r in MUN if r[1] not in MUNITIONS_A_PART]
@@ -246,6 +255,10 @@ ActionsDe:[string]string = map:
 {NL.join(f'    "{a}" => "{c}"' for a, _, c in util)}
 
 Eclaires:[]string = array{{{liste(ident(x) for x in ECLAIRE)}}}
+
+# Le rayon du menu Construire où se range chaque pièce, par technologie. Les murs, sols et toits ont leur matière.
+RayonDe:[string]string = map:
+{NL.join(f'    "{ident(t[4])}" => "{RAYONS[t[1]]}"' for t in items if t[0] in ("Base", "Défenses"))}
 
 PiecesNouvelles:[]genre_piece = array:
 {NL.join(pieces)}

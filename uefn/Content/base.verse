@@ -59,17 +59,17 @@ RayonBase:float = 3600.0
 matiere := struct<computes>:
     Nom:string
     Techno:string
-    # Mur, porte, fenêtre, passage, sol, escalier : dans l'ordre de la barre.
+    # Mur, porte, fenêtre, passage, sol, escalier, toit : dans l'ordre de la barre.
     Pieces:[]string
 
 Matieres:[]matiere = array:
-    matiere{Nom := "Bois", Techno := "construction_en_bois", Pieces := array{"mur_bois", "porte_en_bois", "fenetre_bois", "encadrement_bois", "sol_bois", "escalier_bois"}}
-    matiere{Nom := "Pierre", Techno := "construction_en_pierre", Pieces := array{"mur_pierre", "porte_en_pierre", "fenetre_pierre", "encadrement_pierre", "sol_pierre", "escalier_pierre"}}
-    matiere{Nom := "Métal", Techno := "construction_en_metal", Pieces := array{"mur_metal", "porte_en_metal", "fenetre_metal", "encadrement_metal", "sol_metal", "escalier_metal"}}
-    matiere{Nom := "Acier", Techno := "construction_en_acier", Pieces := array{"mur_acier", "sas_blinde", "fenetre_acier", "encadrement_acier", "sol_acier", "escalier_acier"}}
-    matiere{Nom := "Blindé", Techno := "construction_en_blinde", Pieces := array{"mur_blinde", "portail_militaire", "fenetre_blinde", "encadrement_blinde", "sol_blinde", "escalier_blinde"}}
+    matiere{Nom := "Bois", Techno := "construction_en_bois", Pieces := array{"mur_bois", "porte_en_bois", "fenetre_bois", "encadrement_bois", "sol_bois", "escalier_bois", "toit_en_bois"}}
+    matiere{Nom := "Pierre", Techno := "construction_en_pierre", Pieces := array{"mur_pierre", "porte_en_pierre", "fenetre_pierre", "encadrement_pierre", "sol_pierre", "escalier_pierre", "toit_pierre"}}
+    matiere{Nom := "Métal", Techno := "construction_en_metal", Pieces := array{"mur_metal", "porte_en_metal", "fenetre_metal", "encadrement_metal", "sol_metal", "escalier_metal", "toit_metal"}}
+    matiere{Nom := "Acier", Techno := "construction_en_acier", Pieces := array{"mur_acier", "sas_blinde", "fenetre_acier", "encadrement_acier", "sol_acier", "escalier_acier", "toit_acier"}}
+    matiere{Nom := "Blindé", Techno := "construction_en_blinde", Pieces := array{"mur_blinde", "portail_militaire", "fenetre_blinde", "encadrement_blinde", "sol_blinde", "escalier_blinde", "toit_blinde"}}
 
-NomsDeBarre:[]string = array{"Mur", "Porte", "Fenêtre", "Passage", "Sol", "Escalier", "Démonter"}
+NomsDeBarre:[]string = array{"Mur", "Porte", "Fenêtre", "Passage", "Sol", "Escalier", "Toit", "Démonter"}
 
 # Ce que chaque joueur est en train de poser.
 constructeur := class:
@@ -93,12 +93,15 @@ constructeur := class:
             set Tour = T
 
     Poser(Agent:agent):void =
-        if (Agent = Joueur):
+        # Le clic qui a choisi la pièce dans le menu, ou une touche encore enfoncée, ne pose rien.
+        if (Agent = Joueur, GetSimulationElapsedTime() - Depart > 0.35):
             set DebutAppui = GetSimulationElapsedTime()
             Valider(0.2)
 
     # Quand on a commencé à appuyer : un clic un peu long ne doit pas poser deux murs.
+    # Zéro : pas encore appuyé depuis que l'aperçu est là.
     var DebutAppui:float = 0.0
+    var Depart:float = 0.0
 
     # Un appui long pose à la suite, comme dans Fortnite.
     Valider(Ecart:float):void =
@@ -123,11 +126,22 @@ constructeur := class:
         if (not Barre?):
             set Barre = true
             set Rang = 0
-        else if (R := Mod[Rang + Pas + NomsDeBarre.Length, NomsDeBarre.Length]):
-            if (Rang + Pas < 0 or Rang + Pas >= NomsDeBarre.Length):
-                AutreMatiere(Pas)
-            set Rang = R
+        else:
+            # On saute les morceaux qu'on ne sait pas encore faire.
+            var Essais:int = 0
+            loop:
+                if (Rang + Pas < 0 or Rang + Pas >= NomsDeBarre.Length):
+                    AutreMatiere(Pas)
+                if (R := Mod[Rang + Pas + NomsDeBarre.Length, NomsDeBarre.Length]):
+                    set Rang = R
+                set Essais += 1
+                if (Essais > NomsDeBarre.Length or Rang = NomsDeBarre.Length - 1 or SaitFaire[Rang]):
+                    break
         Choisir()
+
+    SaitFaire(R:int)<transacts><decides>:void =
+        G := GenreDe[Matieres[Matiere].Pieces[R]]
+        Connait[LireSauvegarde(Joueur), G.Techno]
 
     # Au bout de la barre, on passe à la matière suivante parmi celles qu'on connaît.
     AutreMatiere(Pas:int):void =
@@ -171,6 +185,7 @@ constructeur := class:
         for (Rangement : Joueur.FindDescendantComponents(fort_inventory_harvest_tool_component), Outil : Rangement.GetItems(), Fiche := Outil.GetComponent[item_component]):
             Fiche.Equip()
         set EnCours = true
+        set Depart = GetSimulationElapsedTime()
         Jeu.Base().MontrerZone(1)
         Choisir()
         race:
@@ -188,7 +203,7 @@ constructeur := class:
                         set Boite = transform{Translation := Place.Translation, Rotation := Place.Rotation, Scale := vector3{Left := G.Profondeur + 0.08, Up := G.Hauteur + 0.04, Forward := G.Largeur + 0.04}}
                         Jeu.AiderBatir(Joueur, Self, G, Souci)
                         # Un mur, un sol, un escalier : on garde le doigt dessus et ça continue.
-                        if (Bonne?, Barre?, Jeu.BoutonPoser.IsHeld[Joueur], GetSimulationElapsedTime() - DebutAppui > 0.45):
+                        if (Bonne?, Barre?, Jeu.BoutonPoser.IsHeld[Joueur], DebutAppui > 0.0, GetSimulationElapsedTime() - DebutAppui > 0.45):
                             Valider(0.22)
                     else:
                         set ADemonter = Jeu.Base().PieceVisee(Perso)
@@ -200,8 +215,14 @@ constructeur := class:
                             Jeu.Aider(Joueur, "Regarde un morceau de la base à démonter")
                     # Le modèle de l'objet, en hologramme bleu, ou rouge quand on ne peut pas. Sans modèle libre, la boîte.
                     Montre := if (G := Genre?, V := Visee?) then Hologramme(G, V, Bonne) else Hologramme(false, Bonne)
-                    Bon.SetGlobalTransform(if (Bonne?, not Montre?) then Boite else Cachette)
-                    Mauvais.SetGlobalTransform(if (Bonne? or Montre?) then Cachette else Boite)
+                    # Le mur d'une porte a un trou : la boîte de lumière en dessine le battant, de la même couleur.
+                    Battant := if (G := Genre?, EstUnePorte[G.Id]) then true else false
+                    if (Montre?, Battant?, V := Visee?, G := Genre?):
+                        Place := Jeu.Base().Placement(V, G.Place)
+                        set Boite = transform{Translation := Place.Translation, Rotation := Place.Rotation, Scale := vector3{Left := 0.12, Up := 2.14, Forward := 1.4}}
+                    Visible := if (Montre?, not Battant?) then false else true
+                    Bon.SetGlobalTransform(if (Bonne?, Visible?) then Boite else Cachette)
+                    Mauvais.SetGlobalTransform(if (Bonne? or not Visible?) then Cachette else Boite)
                 else:
                     break
                 Sleep(0.04)
@@ -251,6 +272,11 @@ constructeur := class:
                 false
         else:
             false
+
+# Les murs à porte : leur aperçu est un mur percé, sans battant.
+EstUnePorte(Id:string)<transacts><decides>:void =
+    Portes := for (P : array{"porte_en_bois", "porte_en_pierre", "porte_en_metal", "sas_blinde", "portail_militaire", "herse", "porte_a_energie"}, P = Id) do 1
+    Portes.Length > 0
 
 SansCollision(M:mesh_component):void =
     set M.Collidable = false
@@ -466,6 +492,8 @@ base_du_joueur := class:
             "la base est pleine ({PiecesMaxi} morceaux)"
         else if (Nombre(G.Id) >= G.Maxi):
             "{G.Maxi} au maximum"
+        else if (not Connait[Sac, G.Techno], Combien(Sac, G.Id) = 0):
+            "à débloquer dans les technologies"
         else if (Jeu.Magasin().Restants(G.Id) <= 0):
             "plus de place pour ce morceau, démonte-en un"
         else if (Occupee[G, V]):
@@ -639,7 +667,7 @@ base_du_joueur := class:
                 Retirer(P)
                 Jeu.Dire(TexteLibre("Détruit : {P.Genre.Nom}"), 2.5)
 
-    # Une fois par minute, l'établi de réparation remet la base en état.
+    # Chaque minute, la base se remet un peu en état toute seule ; un robot ou un maçon va plus vite.
     Reparer(Part:float):void =
         for (P : Pieces, P.Vie < P.Genre.Vie):
             set P.Vie = Min(P.Genre.Vie, P.Vie + P.Genre.Vie * Part)
@@ -723,8 +751,9 @@ ToutesPieces:[]genre_piece = array:
     genre_piece{Id := "encadrement_pierre", Nom := "Passage en pierre", Techno := "construction_en_pierre", Place := place_piece.Bord, Vie := 600.0, Largeur := 5.12, Profondeur := 0.4, Hauteur := 3.84, Maxi := 999, Cible := true, Cout := array{ingredient{Id := "pierre", Nombre := 3}, ingredient{Id := "ciment", Nombre := 1}}}
     genre_piece{Id := "fenetre_pierre", Nom := "Mur avec fenêtre en pierre", Techno := "construction_en_pierre", Place := place_piece.Bord, Vie := 600.0, Largeur := 5.12, Profondeur := 0.4, Hauteur := 3.84, Maxi := 999, Cible := true, Cout := array{ingredient{Id := "pierre", Nombre := 3}, ingredient{Id := "ciment", Nombre := 1}}}
     genre_piece{Id := "escalier_pierre", Nom := "Escalier en pierre", Techno := "construction_en_pierre", Place := place_piece.Objet, Vie := 600.0, Largeur := 5.12, Profondeur := 5.12, Hauteur := 3.84, Maxi := 999, Cible := false, Cout := array{ingredient{Id := "pierre", Nombre := 5}}}
+    genre_piece{Id := "toit_en_bois", Nom := "Toit pointu en bois", Techno := "toit_en_bois", Place := place_piece.Plancher, Vie := 200.0, Largeur := 5.12, Profondeur := 5.12, Hauteur := 2.0, Maxi := 999, Cible := false, Cout := array{ingredient{Id := "bois", Nombre := 3}}}
+    genre_piece{Id := "toit_pierre", Nom := "Toit pointu en pierre", Techno := "construction_en_pierre", Place := place_piece.Plancher, Vie := 600.0, Largeur := 5.12, Profondeur := 5.12, Hauteur := 2.0, Maxi := 999, Cible := false, Cout := array{ingredient{Id := "pierre", Nombre := 3}}}
     genre_piece{Id := "etabli", Nom := "Établi", Techno := "etabli", Place := place_piece.Objet, Vie := 300.0, Largeur := 2.56, Profondeur := 0.7, Hauteur := 2.24, Maxi := 2, Cible := false, Cout := array{}}
-    genre_piece{Id := "etabli_de_reparation", Nom := "Établi de réparation", Techno := "etabli_de_reparation", Place := place_piece.Objet, Vie := 300.0, Largeur := 2.72, Profondeur := 1.4, Hauteur := 0.96, Maxi := 2, Cible := false, Cout := array{}}
     genre_piece{Id := "feu_de_camp", Nom := "Feu de camp", Techno := "feu_de_camp", Place := place_piece.Objet, Vie := 200.0, Largeur := 2.36, Profondeur := 2.32, Hauteur := 0.96, Maxi := 3, Cible := false, Cout := array{}}
     genre_piece{Id := "coffre_en_bois", Nom := "Coffre en bois", Techno := "coffre_en_bois", Place := place_piece.Objet, Vie := 200.0, Largeur := 1.56, Profondeur := 0.99, Hauteur := 1.05, Maxi := 8, Cible := false, Cout := array{}}
     genre_piece{Id := "lit", Nom := "Lit", Techno := "lit", Place := place_piece.Objet, Vie := 200.0, Largeur := 1.29, Profondeur := 3.24, Hauteur := 0.9, Maxi := 4, Cible := false, Cout := array{}}

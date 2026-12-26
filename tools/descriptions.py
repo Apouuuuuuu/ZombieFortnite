@@ -72,7 +72,7 @@ lingot irradié|Le métal le plus fort du jeu, fait avec les cristaux de la Zone
 puce IA|Fait viser et bouger tout seuls les objets ultimes.
 lentille|Concentre l'énergie pour les lasers.
 Établi|La première station à poser. On y fabrique les outils, les composants simples et les autres stations.
-Établi de réparation|Répare tout seul un quart de la vie des murs abîmés, chaque minute.
+Toit en bois|Un toit pointu, comme ceux de Fortnite. Il se pose au-dessus de tes murs.
 Feu de camp|Cuit les premiers légumes et éclaire la première nuit. Il faut lui donner du bois.
 Forge|Four à charbon qui fond la ferraille et le cuivre. Le premier lingot de fer change toute la partie.
 Broyeur|Casse une arme dont on ne veut plus et rend la moitié de ses matériaux.

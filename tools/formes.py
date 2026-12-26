@@ -14,14 +14,14 @@ RESERVE = {}
 for i, m in enumerate(MAT):
     g = i == 0
     RESERVE["mur_" + m] = 70 if g else 45; RESERVE["sol_" + m] = 60 if g else 36; RESERVE["fenetre_" + m] = 16 if g else 10
-    RESERVE["encadrement_" + m] = 10 if g else 6; RESERVE["escalier_" + m] = 10 if g else 6
-for p, n in dict(porte_en_bois=8, porte_en_pierre=6, porte_en_metal=6, herse=4, sas_blinde=4, portail_militaire=4, porte_a_energie=4, mur_peint_bleu=12, mur_peint_rouge=12, mur_peint_blanc=12, mur_peint_jaune=12).items(): RESERVE[p] = n
+    RESERVE["encadrement_" + m] = 10 if g else 6; RESERVE["escalier_" + m] = 14 if g else 8; RESERVE["toit_en_bois" if g else "toit_" + m] = 40 if g else 24
+for p, n in dict(porte_en_bois=12, porte_en_pierre=8, porte_en_metal=8, herse=4, sas_blinde=8, portail_militaire=8, porte_a_energie=4, mur_peint_bleu=12, mur_peint_rouge=12, mur_peint_blanc=12, mur_peint_jaune=12).items(): RESERVE[p] = n
 # Les pièges et les petites barrières se posent par dizaines eux aussi.
 for k in "sacs_de_sable pics_en_bois barricade_en_bois douve_de_pieux barbeles piege_a_ours chausse_trappes barricade_en_pierre barricade_en_metal barricade_blindee fosse mine".split():
     if k in M: RESERVE[k] = 10
 SOLS = {k for k in M if k.startswith("sol_")}
 MURS = {k for k in M if re.match(r"(mur_|fenetre_|encadrement_|porte_)", k)} | {"herse", "sas_blinde", "portail_militaire"}
-ESC = {k for k in M if k.startswith("escalier_")}
+ESC = {k for k in M if k.startswith("escalier_")}; TOITS = {k for k in M if k.startswith("toit_")}
 # Taille forcée, quand celle de Fortnite ne va pas (trop petit pour être vu, ou plus grand qu'une case).
 TAILLE = dict(x_nid=.24, mine=.26, fosse=.9, broyeur=2.4, armurerie=2.6, cloche_d_alarme=2.2, radio=1.8, chaudron_d_huile=1.6, torche_murale=.55, carriere_de_pierre=.42, camp_de_bucherons=.45, eolienne=1.0, tourelle_automatique_niv_3=.5, tourelle_automatique_niv_1=.62, tourelle_automatique_niv_2=.68, tourelle_a_pompe=.7, canon_a_joueurs=.36, x_coffre=1.0, x_glaciere=1.5, x_outils=1.4, x_valise=1.35, x_munitions=1.0, x_caisse=1.0, x_plan=.9, x_usb=1.6, robot_de_reparation=1.6, mine_a_acide=.6, mine_electrique=.45, mine_a_plasma=.45, mine_gelante=.5, x_panneau=.75, p_caillou=.09, p_bouteille=.7, p_boule=.3, projecteur=.7, sirene_leurre=1.0, enseigne_lumineuse=1.6)
 # Les objets Fortnite ont leur façade vers +Y : elle regarde le joueur. Une tourelle, elle, regarde dehors ; les objets déjà posés sur la carte (x_) gardent leur sens.
@@ -29,7 +29,7 @@ TOURELLES = re.findall(r'tourelle\{Id := "(\w+)"', open(os.path.join(C, "donnees
 def quart(k): return 2 if k in TOURELLES or k.startswith("x_") else 0
 def taille(k):
     if k in TAILLE: return TAILLE[k]
-    if k in SOLS | MURS | ESC: return 1.0
+    if k in SOLS | MURS | ESC | TOITS: return 1.0
     v = M[k]; l, p, h = (v["max"][i] - v["min"][i] for i in range(3)); s = 1.0
     s = min(s, 480 / max(l, p, 1), 620 / max(h, 1))
     if max(l, p, h) < 110: s = min(2.0, 130 / max(l, p, h))
@@ -39,8 +39,8 @@ for k in M:
     v = M[k]; s = taille(k); cx, cy = ((v["min"][i] + v["max"][i]) / 2 for i in (0, 1)); z = v["min"][2]
     # Un mur se centre sur sa largeur, un sol affleure le terrain, un coffre ignore son halo.
     if k in MURS: cx, cy, z = 0, 0, 0
-    haut = (6 - v["max"][2]) if k in SOLS else (0 if k in MURS | ESC else -z * s)
-    if k in ESC: cx, cy = 0, 256
+    haut = (6 - v["max"][2]) if k in SOLS else (0 if k in MURS | ESC | TOITS else -z * s)
+    if k in ESC | TOITS: cx, cy = 0, 256
     if k == "x_coffre": cx, cy, haut = 0, 15, 0
     F[k] = dict(rang=len(F), avant=round(-cx * s, 1), gauche=round(cy * s, 1), haut=round(haut, 1), taille=s, quart=quart(k), n=RESERVE.get(k, 0))
 debut = 0
@@ -50,6 +50,7 @@ def dims(k):
     v = M[k]; s = F[k]["taille"]
     if k in SOLS: return 5.12, 5.12, .12
     if k in ESC: return 5.12, 5.12, 3.84
+    if k in TOITS: return 5.12, 5.12, 2.0
     if k in MURS: return 5.12, .4, 3.84
     if k == "x_coffre": return 1.5, .9, 1.2  # sans son halo
     if k == "torche_murale": return .35, .4, 1.2
