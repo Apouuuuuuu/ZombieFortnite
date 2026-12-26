@@ -6,12 +6,17 @@ import json, os, re, sys
 import cv2, numpy as np
 ICI = os.path.dirname(os.path.abspath(__file__)); R = os.path.join(ICI, "..", ".."); DO = sys.argv[1]; SO = os.path.join(ICI, "sorties_pieces"); os.makedirs(SO, exist_ok=True)
 F = json.load(open(os.path.join(R, "tools", "formes_pose.json"), encoding="utf-8"))["formes"]; faits, vides = [], []
+TRANSPARENTS = ['torche_murale', 'lampe', 'barricade_en_metal']
 for f in os.listdir(SO): os.remove(os.path.join(SO, f))
 for n in F:
     p = os.path.join(DO, n + ".png")
     if n.startswith(("x_", "p_")) or not os.path.exists(p): continue
     a = cv2.imread(p); b = cv2.imread(os.path.join(DO, n + "_ciel.png")); d = np.abs(a.astype(np.int16) - b).max(2).astype(np.uint8)
-    m = (cv2.GaussianBlur(d, (3, 3), 0) > 14).astype(np.uint8); m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
+    m = (cv2.GaussianBlur(d, (3, 3), 0) > 14).astype(np.uint8)
+    if n in TRANSPARENTS:
+        # Halo de lumière ou grillage : ce qui a la teinte du ciel est du ciel.
+        ca, cb = a / (a.sum(2, keepdims=True) + 1.0), b / (b.sum(2, keepdims=True) + 1.0); m[np.abs(ca - cb).max(2) < .13] = 0
+    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
     # Les trous minuscules se bouchent, les poussières s'en vont.
     k, L, st, _ = cv2.connectedComponentsWithStats(m); gros = st[1:, 4].max() if k > 1 else 0
     for i in range(1, k):

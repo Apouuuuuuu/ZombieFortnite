@@ -1,5 +1,6 @@
 # Les menus du joueur : inventaire, technologies, fabrication, construction.
 
+using { /Fortnite.com/Characters }
 using { /Fortnite.com/UI }
 using { /UnrealEngine.com/Temporary/UI }
 using { /Verse.org/Assets }
@@ -7,6 +8,7 @@ using { /Verse.org/Colors }
 using { /Verse.org/Input }
 using { /Verse.org/Input/UI }
 using { /Verse.org/Simulation }
+using { /Verse.org/SpatialMath }
 
 LignesParPage:int = 6
 NiveauxParEcran:int = 4
@@ -640,17 +642,17 @@ menu_joueur := class:
             Poser(TexteDe("Toi", 18.0, Gris), 208.0, 144.0, 180.0, 28.0, 2)
             Poser(Image(Icones.T_pastille, MakeColorFromSRGBValues(90, 180, 255)), 176.0, 180.0, 22.0, 22.0, 2)
             Poser(TexteDe("Ton équipe", 18.0, Gris), 208.0, 178.0, 180.0, 28.0, 2)
-            Poser(Image(Icones.T_vie, MakeColorFromSRGBValues(120, 230, 120)), 394.0, 145.0, 24.0, 24.0, 2)
+            Poser(Image(Icones.T_maison, MakeColorFromSRGBValues(120, 230, 120)), 394.0, 145.0, 24.0, 24.0, 2)
             Poser(TexteDe("Ta base", 18.0, Gris), 428.0, 144.0, 180.0, 28.0, 2)
-            Poser(Image(Icones.T_point_special, NamedColors.White), 394.0, 179.0, 24.0, 24.0, 2)
+            Poser(Image(Icones.T_crane, NamedColors.White), 394.0, 179.0, 24.0, 24.0, 2)
             Poser(TexteDe("Repaire vidé", 18.0, Gris), 428.0, 178.0, 180.0, 28.0, 2)
             Poser(TexteDe("À trouver sur place : {Regions.Length} régions, {RepairesDuMonde.Length} repaires de zombies,\ndes coffres remplis chaque matin et des radios.", 16.0, Gris), 170.0, 226.0, 440.0, 60.0, 2)
             Poser(F, 250.0, 335.0, 340.0, 66.0, 3)
         Maison := SurLaCarte(vector3{Left := 0.0, Up := 0.0, Forward := 0.0})
-        set Cases += array{Poser(Image(Icones.T_vie, MakeColorFromSRGBValues(120, 230, 120)), Maison(0) - 14.0, Maison(1) - 58.0, 28.0, 28.0, 4)}
+        set Cases += array{Poser(Image(Icones.T_maison, MakeColorFromSRGBValues(120, 230, 120)), Maison(0) - 14.0, Maison(1) - 58.0, 28.0, 28.0, 4)}
         for (I -> E : RepairesDuMonde, Connait[Sac, "repaire_{I}"]):
             La := SurLaCarte(PositionDe(E))
-            set Cases += array{Poser(Image(Icones.T_point_special, NamedColors.White), La(0) - 9.0, La(1) - 9.0, 18.0, 18.0, 4)}
+            set Cases += array{Poser(Image(Icones.T_crane, NamedColors.White), La(0) - 9.0, La(1) - 9.0, 18.0, 18.0, 4)}
         canvas{Slots := Cases}
 
     # Les pastilles des joueurs bougent tant que la page est ouverte.
