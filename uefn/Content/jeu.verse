@@ -165,13 +165,13 @@ jeu_zombie_device := class(creative_device):
     DureeNuit:float = 90.0
     # Zombies en même temps le jour, puis la première nuit, puis en plus à chaque nuit.
     @editable
-    ZombiesJour:int = 12
+    ZombiesJour:int = 9
     @editable
-    ZombiesNuit:int = 10
+    ZombiesNuit:int = 8
     @editable
     ZombiesEnPlusParNuit:int = 2
     # Au-delà, la carte rame.
-    ZombiesMaxi:int = 46
+    ZombiesMaxi:int = 36
     # Le bouclier revient tout seul après ce temps sans être touché, en secondes.
     @editable
     AttenteBouclier:float = 10.0
@@ -411,7 +411,7 @@ jeu_zombie_device := class(creative_device):
                 Venu := Generer(Rang, Ou, Univers().VieDuZombie(Rang, Ou))
                 if (Z := Venu?):
                     HordeVivante().PeutEtrePorteur(Z)
-            Sleep(if (Nuit? or Manque > 3) then 0.9 else 1.8)
+            Sleep(if (Nuit? or Manque > 3) then 1.2 else 2.4)
 
     # Fait apparaître un zombie d'une sorte donnée.
     Generer(Rang:int, Ou:vector3, Vie:float)<suspends>:?agent =

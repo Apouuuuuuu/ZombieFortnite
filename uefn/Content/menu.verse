@@ -428,6 +428,15 @@ menu_joueur := class:
                 Metres := if (N := Round[T.Portee / 100.0]) then N else 0
                 Coup := if (N := Round[T.Degats]) then N else 0
                 set Lignes += array{("{Coup} dégâts par tir, {ParMinute} tirs par minute, portée {Metres} m.", NamedColors.White)}
+                if (Z := Jeu.Combat().PlusProcheZombie[P.Position, 1000000.0], Pres := Round[Distance(Z(1), P.Position) / 100.0]):
+                    set Lignes += array{("Zombie le plus proche : à {Pres} m.", if (Pres <= Metres) then Vert else MakeColorFromSRGBValues(170, 190, 220))}
+                    if (Pres > Metres):
+                        set Etat = "EN ATTENTE : aucun zombie à portée"
+                        set Teinte = Jaune
+                else:
+                    set Lignes += array{("Aucun zombie dans les environs.", MakeColorFromSRGBValues(170, 190, 220))}
+                    set Etat = "EN ATTENTE : aucun zombie à portée"
+                    set Teinte = Jaune
                 if (T.Munition <> ""):
                     Reserve := Combien(Sac, T.Munition)
                     set Lignes += array:

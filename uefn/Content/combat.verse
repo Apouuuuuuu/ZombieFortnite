@@ -36,6 +36,7 @@ combat := class:
     var ManivelleJusqua:float = 0.0
     var AppelVide:float = -100.0
     var AppelCourant:float = -100.0
+    var DernierPoint:float = -100.0
 
     Etat(Joueur:player):etat_joueur =
         if (E := Etats[Joueur]):
@@ -186,6 +187,11 @@ combat := class:
                 # Une horde qui brouille les tourelles les fait tirer deux fois moins souvent.
                 Lenteur := if (Jeu.HordeVivante().Connue["tourelle"]) then 2.0 else 1.0
                 set Jeu.Cause = "tourelle"
+                if (Maintenant - DernierPoint > 10.0):
+                    set DernierPoint = Maintenant
+                    for (P : Jeu.Base().Pieces, T := P.Tourelle?):
+                        Pres := if (Z := PlusProcheZombie[P.Position, 1000000.0]) then Distance(Z(1), P.Position) else -1.0
+                        Print("TOURELLE {T.Id} balles {P.Balles} courant {if (Allume?) then "oui" else "non"} produit {Produit} demande {Demande} zombie a {Pres} portee {T.Portee} horde {Jeu.Horde.Length}")
                 for (P : Jeu.Base().Pieces, T := P.Tourelle?, Maintenant - P.DernierTir >= T.Delai * Lenteur):
                     if (Allume? or not DemandeDuCourant[T.Id]):
                         TirerAvec(P, T, Maintenant)
@@ -284,8 +290,9 @@ combat := class:
         if (Minute?):
             set Reste -= 1
         if (Reste < 0 or (Reste = 0 and Minute?) or (Reste = 0 and not Reservoirs[Cle])):
-            if (Hote := Jeu.Base().Hote?, Combien(LireSauvegarde(Hote), Carburant) >= Nombre):
-                Jeu.Donner(Hote, Carburant, -Nombre)
+            # Le carburant se prend dans le coffre d'abord, puis dans le sac.
+            if (Hote := Jeu.Base().Hote?, Combien(Jeu.SacAuComplet(Hote), Carburant) >= Nombre):
+                Jeu.Prendre(Hote, Carburant, Nombre)
                 set Reste = Minutes
         set Reste = Max(0, Reste)
         if (set Reservoirs[Cle] = Reste) {}
