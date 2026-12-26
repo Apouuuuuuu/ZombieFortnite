@@ -4,7 +4,7 @@
 # NOMS : nom d'origine (celui de data.py) -> nom affiché, accordé à l'objet Fortnite qui est prêté.
 # IMAGES : pour ce qui n'est pas une arme portée (armes à lancer, repas, soins), l'objet Fortnite dont on prend l'image.
 NOMS = {
-    "Ferraille": "Métal",
+    "Ferraille": "Métal", "Mine de ferraille": "Mine de métal", "Bille de ferraille": "Bille de métal",
     # Épée de base de Fortnite (BasicSword)
     "Couteau en silex": "Épée en silex", "Lance en pierre": "Épée en pierre", "Lance en os": "Épée en os", "Poings cloutés": "Épée dentelée",
     "Machette": "Épée en fer", "Lance en métal": "Épée longue", "Machette chauffante": "Épée chauffante", "Pic à glace": "Épée de glace",

@@ -148,7 +148,7 @@ ToutesTechnos:[]techno = array:
     techno{Niveau := 24, Points := 2, Id := "sac_moyen", Nom := "Sac moyen", Station := "etabli_renforce", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "bois", Nombre := 20}, ingredient{Id := "fibre", Nombre := 50}, ingredient{Id := "cuir", Nombre := 20}}}
     techno{Niveau := 24, Points := 1, Id := "barre_energetique", Nom := "Piment", Station := "marmite", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "graine", Nombre := 4}, ingredient{Id := "eau", Nombre := 1}}}
     techno{Niveau := 24, Points := 3, Id := "moto", Nom := "Moto", Station := "garage", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "roue", Nombre := 2}, ingredient{Id := "chassis_leger", Nombre := 1}, ingredient{Id := "moteur_simple", Nombre := 1}}}
-    techno{Niveau := 25, Points := 3, Id := "mine_de_ferraille", Nom := "Mine de ferraille", Station := "etabli_renforce", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "pierre", Nombre := 50}, ingredient{Id := "lingot_de_fer", Nombre := 25}, ingredient{Id := "engrenage", Nombre := 4}}}
+    techno{Niveau := 25, Points := 3, Id := "mine_de_ferraille", Nom := "Mine de métal", Station := "etabli_renforce", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "pierre", Nombre := 50}, ingredient{Id := "lingot_de_fer", Nombre := 25}, ingredient{Id := "engrenage", Nombre := 4}}}
     techno{Niveau := 25, Points := 1, Id := "fumigene", Nom := "Grenade fumigène", Station := "etabli_renforce", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "charbon", Nombre := 2}, ingredient{Id := "soufre", Nombre := 1}, ingredient{Id := "tissu", Nombre := 1}}}
     techno{Niveau := 25, Points := 2, Id := "grenade", Nom := "Grenade", Station := "atelier_d_armes", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "pierre", Nombre := 10}, ingredient{Id := "poudre", Nombre := 1}}}
     techno{Niveau := 25, Points := 3, Id := "quad", Nom := "Quad", Station := "garage", Quantite := 1, Pret := true, Cout := array{ingredient{Id := "roue", Nombre := 4}, ingredient{Id := "chassis_leger", Nombre := 1}, ingredient{Id := "moteur_simple", Nombre := 1}, ingredient{Id := "lingot_de_fer", Nombre := 20}}}
@@ -624,7 +624,7 @@ NomsObjets:[string]string = map:
     "sac_moyen" => "Sac moyen"
     "barre_energetique" => "Piment"
     "moto" => "Moto"
-    "mine_de_ferraille" => "Mine de ferraille"
+    "mine_de_ferraille" => "Mine de métal"
     "fumigene" => "Grenade fumigène"
     "grenade" => "Grenade"
     "quad" => "Quad"
@@ -944,7 +944,7 @@ NomsObjets:[string]string = map:
     "balle_grossiere" => "Balle grossière"
     "mitraille" => "Mitraille"
     "balle_legere" => "Balle légère"
-    "bille_de_ferraille" => "Bille de ferraille"
+    "bille_de_ferraille" => "Bille de métal"
     "cartouche" => "Cartouche"
     "balle_de_fusil" => "Balle de fusil"
     "harpon" => "Harpon"
@@ -1091,7 +1091,7 @@ CleDe:[string]string = map:
     "sac_moyen" => "sacmoyen"
     "barre_energetique" => "piment"
     "moto" => "moto"
-    "mine_de_ferraille" => "minedeferraille"
+    "mine_de_ferraille" => "minedemetal"
     "fumigene" => "grenadefumigene"
     "grenade" => "grenade"
     "quad" => "quad"

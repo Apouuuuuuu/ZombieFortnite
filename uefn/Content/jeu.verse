@@ -192,6 +192,7 @@ jeu_zombie_device := class(creative_device):
     var HeureTexte:[player]text_block = map{}
     # Le soleil ou la lune, à gauche de l'heure.
     var HeureImage:[player]texture_block = map{}
+    var Messages:[player]canvas = map{}
     var SacTexte:[player]text_block = map{}
     var MissionTexte:[player]text_block = map{}
     var MissionBarre:[player]color_block = map{}
@@ -1717,12 +1718,21 @@ jeu_zombie_device := class(creative_device):
                 PlacerBloc(Pave(MakeColorFromSRGBValues(28, 60, 112), 1.0, 430.0, 8.0), 104.0, 340.0 + D),
                 PlacerBloc(Avance, 104.0, 340.0 + D),
                 PlacerEcrit(Sac, 32.0, 366.0 + D),
-                PlacerTexte(Gagne, 0.9, 0.38, 0.0),
                 PlacerTexte(Boussole, 0.5, 0.0, 68.0),
-                PlacerTexte(Annonce, 0.5, 0.0, 118.0),
                 PlacerTexte(Aide, 0.5, 1.0, -330.0)}}
             if (set Ecrans[Joueur] = Ecran) {}
             Interface.AddWidget(Ecran)
+            # Les messages restent visibles pendant un menu : ils sont à part.
+            if (Anciens := Messages[Joueur]):
+                Interface.RemoveWidget(Anciens)
+            Mots := canvas{Slots := array{PlacerTexte(Gagne, 0.9, 0.38, 0.0), PlacerTexte(Annonce, 0.5, 0.0, 118.0)}}
+            if (set Messages[Joueur] = Mots) {}
+            Interface.AddWidget(Mots, player_ui_slot{ZOrder := 20, InputMode := ui_input_mode.None})
+
+    # Pendant un menu, les plaques de l'écran de jeu dépasseraient derrière.
+    CacherEcran(Joueur:player, Cache:logic):void =
+        if (Ecran := Ecrans[Joueur]):
+            Ecran.SetVisibility(if (Cache?) then widget_visibility.Collapsed else widget_visibility.Visible)
 
     Libelle(Couleur:color, Taille:float):text_block =
         text_block{DefaultTextColor := Couleur, DefaultTextSize := Taille, DefaultShadowOffset := option{(/UnrealEngine.com/Temporary/UI:)vector2{X := 1.5, Y := 1.5}}, DefaultShadowColor := NamedColors.Black, DefaultShadowOpacity := 0.85}

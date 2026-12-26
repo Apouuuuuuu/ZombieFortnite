@@ -73,6 +73,8 @@ menu_joueur := class:
     var Geste2:action_menu = action_menu.Choisir
     # Sa place dans la page du coffre : quand un objet part, le suivant arrive sous la souris sans qu'elle bouge.
     var SurvoleRang:int = -1
+    # Combien de fois la page a été dessinée : une case de l'ancienne page qui s'efface ne compte plus.
+    var Dessin:int = 0
 
     # Glisser un objet : ce qu'on tenait quand on a appuyé, de quel côté, d'où, et où en est la souris.
     var Tenu:string = ""
@@ -114,16 +116,24 @@ menu_joueur := class:
                 X := if (CoteTenu = action_menu.Deposer) then -610.0 else 16.0
                 Laquelle.AddWidget(Poser(color_block{DefaultColor := NamedColors.Gold, DefaultOpacity := 0.16}, X, -298.0, 594.0, 624.0, 30))
 
-    # La position arrive en pixels, ou en parts d'écran selon l'appareil.
+    # Assez loin, et du bon côté : vers la droite pour sortir du coffre, vers la gauche pour y ranger.
+    # Sur PC la position arrive en centimètres d'écran (37,8 pixels chacun) ; ailleurs, peut-être en pixels ou en parts.
     Loin()<transacts><decides>:void =
-        Pas := Max(Abs(Jusque.Left - DepuisOu.Left), Max(Abs(Jusque.Up - DepuisOu.Up), Abs(Jusque.Forward - DepuisOu.Forward)))
-        Taille := Max(Abs(DepuisOu.Left), Max(Abs(DepuisOu.Up), Abs(DepuisOu.Forward)))
-        Pas > (if (Taille > 2.0) then 90.0 else 0.06)
+        Pas := Jusque.Left - DepuisOu.Left
+        Taille := Abs(DepuisOu.Left)
+        Mini := if (Taille > 120.0) then 90.0 else if (Taille > 1.5) then 2.2 else 0.05
+        if (CoteTenu = action_menu.Deposer) then Pas < -Mini else Pas > Mini
 
     QuandLache(T:tuple(player, float)):void =
-        Print("SOURIS {Tenu} de {DepuisOu.Left} {DepuisOu.Up} {DepuisOu.Forward} a {Jusque.Left} {Jusque.Up} {Jusque.Forward} glisse {if (Glisse?) then "oui" else "non"}")
         Quoi := Tenu
         set Tenu = ""
+        # Ce qui compte, c'est où on lâche : revenir sur ses pas annule.
+        if (Loin[]):
+            set Glisse = true
+        else:
+            if (Glisse?):
+                Dessiner()
+            set Glisse = false
         if (Glisse?, Quoi <> "", Page = page_menu.Coffre, Affiche?):
             if (CoteTenu = action_menu.Deposer) then Jeu.Deposer(Joueur, Quoi) else Jeu.Retirer(Joueur, Quoi)
             Dessiner()
@@ -199,6 +209,7 @@ menu_joueur := class:
         Enlever()
         Brancher(false)
         Ecouter(false)
+        Jeu.CacherEcran(Joueur, false)
 
     Enlever():void =
         if (Ancien := Affiche?, Interface := GetPlayerUI[Joueur]):
@@ -208,6 +219,7 @@ menu_joueur := class:
     Dessiner():void =
         Ancien := Affiche
         Brancher(true)
+        Jeu.CacherEcran(Joueur, true)
         Ecouter(if (Page = page_menu.Coffre) then true else false)
         if (Interface := GetPlayerUI[Joueur]):
             Nouveau := case (Page):
@@ -224,6 +236,7 @@ menu_joueur := class:
                 page_menu.Recherche => PageRecherche()
             set Affiche = option{Nouveau}
             set ToileVue = option{Nouveau}
+            set Dessin += 1
             set Bulle = false
             Interface.AddWidget(Nouveau, player_ui_slot{ZOrder := 10, InputMode := ui_input_mode.All})
             # L'ancienne page ne part qu'une fois la nouvelle à l'écran, sinon le menu clignote à chaque clic.
@@ -559,7 +572,7 @@ menu_joueur := class:
                 set Cases += array{PetiteImage(Vue, NomObjet(C.Id), Ix, Iy, 38.0)}
             else:
                 set Cases += array{Poser(TexteAligne(if (L := NomObjet(C.Id).Slice[0, 2]) then L else "?", 16.0, Gris, text_justification.Center), Ix, Iy + 8.0, 38.0, 22.0, 3)}
-            set Cases += array{Poser(TexteAligne("{if (Ai > 99) then "99+" else "{Ai}"}/{C.Nombre}", 16.0, if (Ai >= C.Nombre) then Vert else Rouge, text_justification.Left), Ix + 39.0, Iy + 8.0, 52.0, 24.0, 4)}
+            set Cases += array{Poser(TexteAligne(Prix(Ai, C.Nombre), 16.0, if (Ai >= C.Nombre) then Vert else Rouge, text_justification.Left), Ix + 39.0, Iy + 8.0, 52.0, 24.0, 4)}
         Cases
 
     # ---------- Construction ----------
@@ -656,7 +669,7 @@ menu_joueur := class:
                     set Cases += array{PetiteImage(Vue, NomObjet(C.Id), Ix, Iy, 30.0)}
                 else:
                     set Cases += array{Poser(TexteAligne(if (L := NomObjet(C.Id).Slice[0, 2]) then L else "?", 14.0, Gris, text_justification.Center), Ix, Iy + 5.0, 30.0, 20.0, 3)}
-                set Cases += array{Poser(TexteAligne("{if (Ai > 99) then "99+" else "{Ai}"}/{C.Nombre}", 13.0, if (Ai >= C.Nombre) then Vert else Rouge, text_justification.Left), Ix + 31.0, Iy + 6.0, 42.0, 22.0, 4)}
+                set Cases += array{Poser(TexteAligne(Prix(Ai, C.Nombre), 13.0, if (Ai >= C.Nombre) then Vert else Rouge, text_justification.Left), Ix + 31.0, Iy + 6.0, 42.0, 22.0, 4)}
         Cases
 
     NombreDePages(Lignes:int)<transacts>:int =
@@ -691,7 +704,7 @@ menu_joueur := class:
                     set Cases += array{PetiteImage(Vue, NomObjet(C.Id), Ix, Iy, 32.0)}
                 else:
                     set Cases += array{Poser(TexteAligne(if (L := NomObjet(C.Id).Slice[0, 2]) then L else "?", 14.0, Gris, text_justification.Center), Ix, Iy + 6.0, 32.0, 20.0, 3)}
-                set Cases += array{Poser(TexteAligne("{if (Ai > 99) then "99+" else "{Ai}"}/{C.Nombre}", 15.0, if (Ai >= C.Nombre) then Vert else Rouge, text_justification.Left), Ix + 34.0, Iy + 6.0, 55.0, 22.0, 4)}
+                set Cases += array{Poser(TexteAligne(Prix(Ai, C.Nombre), 15.0, if (Ai >= C.Nombre) then Vert else Rouge, text_justification.Left), Ix + 34.0, Iy + 6.0, 55.0, 22.0, 4)}
         # Le premier bouton sur toute la largeur, les deux suivants côte à côte dessous.
         for (I -> D : Boutons, I < 3):
             B := Bouton(D(0), "bleu", D(1), ?Petit := true)
@@ -787,7 +800,7 @@ menu_joueur := class:
             set Dedans += array{Coin(TexteAligne(Touche, 16.0, NamedColors.Gold, text_justification.Left), 9.0, 5.0, 24.0, 22.0, 5)}
         B := button{Slot := button_slot{Widget := canvas{Slots := Dedans}, HorizontalAlignment := horizontal_alignment.Fill, VerticalAlignment := vertical_alignment.Fill}}
         B.OnClick().Subscribe(clic{Menu := Self, Action := Action, Id := Id}.Quand)
-        Dessus := survol{Menu := Self, Action := Action, Id := Id, Rang := Place, X := X + Largeur * 0.5, Y := Y}
+        Dessus := survol{Menu := Self, Action := Action, Id := Id, Rang := Place, X := X + Largeur * 0.5, Y := Y, Dessin := Dessin}
         B.HighlightEvent().Subscribe(Dessus.Quand)
         B.UnhighlightEvent().Subscribe(Dessus.Fini)
         array{Poser(B, X, Y, Largeur, Hauteur, 3)}
@@ -812,6 +825,9 @@ menu_joueur := class:
         B := button{Slot := button_slot{Widget := overlay{Slots := array{overlay_slot{Widget := Image(Fond, if (Actif?) then NamedColors.White else MakeColorFromSRGBValues(74, 86, 110)), HorizontalAlignment := horizontal_alignment.Fill, VerticalAlignment := vertical_alignment.Fill}, overlay_slot{Widget := Ecrit, HorizontalAlignment := horizontal_alignment.Center, VerticalAlignment := vertical_alignment.Center}}}, HorizontalAlignment := horizontal_alignment.Fill, VerticalAlignment := vertical_alignment.Fill}}
         B.SetEnabled(Actif)
         B
+
+    # Assez : le nombre demandé. Pas assez : ce qu'on a sur ce qu'il faut.
+    Prix(Ai:int, Faut:int):string = if (Ai >= Faut) then "{Faut}" else "{Ai}/{Faut}"
 
     # Le clavier voit sa touche ; à la manette et au doigt, le mot suffit.
     AvecTouche(Mot:string, Touche:string):string =
@@ -922,7 +938,7 @@ menu_joueur := class:
                     Ai := Combien(Sac, C.Id)
                     if (Vue := Jeu.ImagePour[Joueur, C.Id]):
                         set Cases += array{PetiteImage(Vue, NomObjet(C.Id), Ix, Iy, 32.0)}
-                    set Cases += array{Poser(TexteAligne("{if (Ai > 99) then "99+" else "{Ai}"}/{C.Nombre}", 15.0, if (Ai >= C.Nombre) then MakeColorFromSRGBValues(110, 220, 120) else MakeColorFromSRGBValues(255, 120, 110), text_justification.Left), Ix + 35.0, Iy + 6.0, 62.0, 22.0, 4)}
+                    set Cases += array{Poser(TexteAligne(Prix(Ai, C.Nombre), 15.0, if (Ai >= C.Nombre) then MakeColorFromSRGBValues(110, 220, 120) else MakeColorFromSRGBValues(255, 120, 110), text_justification.Left), Ix + 35.0, Iy + 6.0, 62.0, 22.0, 4)}
             if (A := ArmePorteeDe[Id], A.Munition <> ""):
                 set Cases += array{Poser(TexteAligne("{Combien(Sac, A.Munition)} {NomObjet(A.Munition)} en réserve.\nElles passent toutes seules dans l'arme.", 14.0, Gris, text_justification.Left), X + 14.0, 262.0, 292.0, 40.0, 3)}
         Cases
@@ -1290,6 +1306,7 @@ survol := class:
     Rang:int = -1
     X:float = 0.0
     Y:float = 0.0
+    Dessin:int = 0
 
     Quand(Message:widget_message):void =
         set Menu.Survole = Id
@@ -1300,6 +1317,9 @@ survol := class:
 
     Fini(Message:widget_message):void =
         Menu.CacherNom(NomObjet(Id))
+        if (Dessin + 1 = Menu.Dessin, Menu.Survole = Id):
+            set Menu.Survole = ""
+            set Menu.SurvoleRang = -1
 
 # La souris passe sur l'image d'un matériau. Rangee : le niveau, quand l'image est dans la liste des technologies.
 survol_nom := class:
