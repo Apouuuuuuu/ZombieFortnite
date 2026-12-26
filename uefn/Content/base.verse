@@ -4,8 +4,8 @@
 using { /Fortnite.com/Characters }
 using { /Fortnite.com/Devices }
 using { /Fortnite.com/Game }
-using { /Fortnite.com/Input/Character }
-using { /Verse.org/Input }
+using { /Fortnite.com/Itemization }
+using { /UnrealEngine.com/Itemization }
 using { /Verse.org/SceneGraph }
 using { /Verse.org/Simulation }
 using { /Verse.org/SpatialMath }
@@ -120,18 +120,18 @@ constructeur := class:
             set Barre = true
             set Rang = 0
         else if (R := Mod[Rang + Pas + NomsDeBarre.Length, NomsDeBarre.Length]):
+            if (Rang + Pas < 0 or Rang + Pas >= NomsDeBarre.Length):
+                AutreMatiere(Pas)
             set Rang = R
         Choisir()
 
-    # « Recharger » change de matière, parmi celles qu'on connaît.
-    AutreMatiere(R:tuple(player, logic)):void =
-        if (R(0) = Joueur, Barre?):
-            Sac := LireSauvegarde(Joueur)
-            var Trouve:logic = false
-            for (Pas := 1..Matieres.Length, not Trouve?, N := Mod[Matiere + Pas, Matieres.Length], M := Matieres[N], Connait[Sac, M.Techno]):
-                set Trouve = true
-                set Matiere = N
-            Choisir()
+    # Au bout de la barre, on passe à la matière suivante parmi celles qu'on connaît.
+    AutreMatiere(Pas:int):void =
+        Sac := LireSauvegarde(Joueur)
+        var Trouve:logic = false
+        for (I := 1..Matieres.Length, not Trouve?, N := Mod[Matiere + Pas * I + Matieres.Length * Matieres.Length, Matieres.Length], M := Matieres[N], Connait[Sac, M.Techno]):
+            set Trouve = true
+            set Matiere = N
 
     Choisir():void =
         set Tour = 0
@@ -163,9 +163,9 @@ constructeur := class:
             Jeu.BoutonTourner.PressedEvent.Subscribe(Tourner)
             Jeu.BoutonSuivant.PressedEvent.Subscribe(Suivant)
             Jeu.BoutonPrecedent.PressedEvent.Subscribe(Precedent)
-        if (Entree := GetPlayerInput[Joueur]):
-            Entree.AddInputMapping(RangedWeaponMapping)
-            set Abos += array{Entree.GetInputEvents(Reload).TriggerActivationEvent.Subscribe(AutreMatiere)}
+        # La pioche en main : le clic qui pose ne tire pas de balle, et on peut taper dès qu'on sort.
+        for (Rangement : Joueur.FindDescendantComponents(fort_inventory_harvest_tool_component), Outil : Rangement.GetItems(), Fiche := Outil.GetComponent[item_component]):
+            Fiche.Equip()
         set EnCours = true
         Choisir()
         race:
@@ -201,8 +201,6 @@ constructeur := class:
         set EnCours = false
         for (Abo : Abos):
             Abo.Cancel()
-        if (Entree := GetPlayerInput[Joueur]):
-            Entree.RemoveInputMapping(RangedWeaponMapping)
         for (Bouton : Boutons):
             Bouton.Unregister(Joueur)
         Bon.RemoveFromParent()

@@ -20,7 +20,7 @@ LesMissions:[]mission = array:
     mission{Genre := "ramasser", Cible := "pierre", Nombre := 10, Texte := "Récolte 10 pierres : tape un rocher avec ta pioche", Xp := 20, Pieces := 5}
     mission{Genre := "techno", Cible := "etabli", Nombre := 1, Texte := "Ouvre l'inventaire (touche I), va dans Technos et débloque l'Établi", Xp := 25, Pieces := 5}
     mission{Genre := "piece", Cible := "etabli", Nombre := 1, Texte := "Pose l'Établi dans ta base : menu, page Construire", Xp := 30, Pieces := 10}
-    mission{Genre := "avoir", Cible := "batte", Nombre := 1, Texte := "Débloque le Marteau en bois et fabrique-le : menu, page Fabriquer", Xp := 30, Pieces := 10}
+    mission{Genre := "avoir", Cible := "batte", Nombre := 1, Texte := "Débloque le Marteau en bois et fabrique-le sur ton établi", Xp := 30, Pieces := 10}
     mission{Genre := "tuer", Cible := "", Nombre := 3, Texte := "Élimine 3 zombies", Xp := 40, Pieces := 15}
     mission{Genre := "techno", Cible := "construction_en_bois", Nombre := 1, Texte := "Débloque la Construction en bois : murs, portes, sols, escaliers", Xp := 30, Pieces := 10}
     mission{Genre := "piece", Cible := "mur_bois", Nombre := 4, Texte := "Appuie sur B pour construire et pose 4 murs en bois", Xp := 40, Pieces := 15}

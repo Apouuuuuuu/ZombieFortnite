@@ -666,6 +666,8 @@ menu_joueur := class:
         else if (Id = "gourde" or Id = "eau"):
             Combien(Sac, "eau") > 0
             "Boire"
+        else if (Id = "camp_mobile"):
+            "Fabriquer"
         else if (Jeu.EstUnGadget[Id]):
             "Utiliser"
         else if (Jeu.EstUnEffet[Id]):
@@ -793,7 +795,7 @@ menu_joueur := class:
         if (Numero > Pages) then set Numero = Pages
         if (Numero < 1) then set Numero = 1
         Essence := Combien(Sac, "essence")
-        var Cases:[]canvas_slot = Entete("Garage", if (Liste.Length = 0) then "Aucun véhicule. Ils se fabriquent dans la page Craft, près du garage." else "Le véhicule arrive devant le garage. Tu as {Essence} essence. Page {Numero} sur {Pages}.", MakeColorFromSRGBValues(255, 170, 60))
+        var Cases:[]canvas_slot = Entete("Garage", if (Liste.Length = 0) then "Aucun véhicule. Ils se fabriquent dans ta base, avec le garage posé." else "Le véhicule arrive devant le garage. Tu as {Essence} essence. Page {Numero} sur {Pages}.", MakeColorFromSRGBValues(255, 170, 60))
         Rien:[]ingredient = array{}
         for (I := 0..7, V := Liste[(Numero - 1) * 8 + I], Colonne := Mod[I, 4], Etage := Quotient[I, 4]):
             Plein := if (Essence >= V.Essence) then true else false
@@ -903,22 +905,22 @@ menu_joueur := class:
     Cadre(Titre:string, SousTitre:string):[]canvas_slot =
         Entete(Titre, SousTitre, MakeColorFromSRGBValues(204, 58, 16))
 
-    # Les cinq pages, au-dessus du cadre.
+    # Les quatre pages, au-dessus du cadre. Fabriquer n'y est pas : ça se fait depuis l'établi.
     Onglets():[]canvas_slot =
         Cache := button_quiet{DefaultText := TexteLibre("")}
         # La touche I, qui a ouvert le menu, le referme : un bouton minuscule, caché derrière le fond.
         set Cache.TriggeringInputAction = option{Inspect}
         Cache.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.Fermer, Id := ""}.Quand)
-        array{Poser(Cache, 0.0, 0.0, 2.0, 2.0, 0)} + for (I -> O : array{(page_menu.Sac, "Inventaire", action_menu.VersSac), (page_menu.Technologies, "Technos", action_menu.VersTechnologies), (page_menu.Fabrication, "Fabriquer", action_menu.VersFabrication), (page_menu.Construction, "Construire", action_menu.VersConstruction), (page_menu.Carte, "Carte", action_menu.VersCarte)}):
+        array{Poser(Cache, 0.0, 0.0, 2.0, 2.0, 0)} + for (I -> O : array{(page_menu.Sac, "Inventaire", action_menu.VersSac), (page_menu.Technologies, "Technos", action_menu.VersTechnologies), (page_menu.Construction, "Construire", action_menu.VersConstruction), (page_menu.Carte, "Carte", action_menu.VersCarte)}):
             Ici := if (O(0) = Page) then true else false
             # Nos propres onglets : le texte des boutons de Fortnite est trop gros, « Inventaire » y est coupé.
             Dedans := array:
-                Coin(Image(Icones.T_case, if (Ici?) then MakeColorFromSRGBValues(66, 80, 98) else MakeColorFromSRGBValues(24, 32, 42)), 0.0, 0.0, 244.0, 60.0, 1)
-                Coin(TexteAligne(O(1), 24.0, if (Ici?) then NamedColors.White else MakeColorFromSRGBValues(176, 186, 198), text_justification.Center), 4.0, 13.0, 236.0, 34.0, 3)
-                Coin(color_block{DefaultColor := NamedColors.Gold, DefaultOpacity := if (Ici?) then 1.0 else 0.0}, 22.0, 52.0, 200.0, 5.0, 4)
+                Coin(Image(Icones.T_case, if (Ici?) then MakeColorFromSRGBValues(66, 80, 98) else MakeColorFromSRGBValues(24, 32, 42)), 0.0, 0.0, 306.0, 60.0, 1)
+                Coin(TexteAligne(O(1), 24.0, if (Ici?) then NamedColors.White else MakeColorFromSRGBValues(176, 186, 198), text_justification.Center), 4.0, 13.0, 298.0, 34.0, 3)
+                Coin(color_block{DefaultColor := NamedColors.Gold, DefaultOpacity := if (Ici?) then 1.0 else 0.0}, 28.0, 52.0, 250.0, 5.0, 4)
             B := button{Slot := button_slot{Widget := canvas{Slots := Dedans}, HorizontalAlignment := horizontal_alignment.Fill, VerticalAlignment := vertical_alignment.Fill}}
             B.OnClick().Subscribe(clic{Menu := Self, Action := O(2), Id := ""}.Quand)
-            Poser(B, -620.0 + 249.0 * I, -496.0, 244.0, 60.0, 3)
+            Poser(B, -620.0 + 311.5 * I, -496.0, 306.0, 60.0, 3)
 
     Ligne(Rang:int, Titre:string, Detail:string, Bouton:string, Actif:logic, Clic:clic):[]canvas_slot =
         Haut := -300.0 + 96.0 * Rang
@@ -1018,6 +1020,8 @@ clic := class:
                 # Une arme à lancer : on la prépare, elle part avec « viser ». Un appareil se regarde sans le menu.
                 if (ArmeDeJetDe[Id]):
                     Menu.Jeu.ChoisirJet(Menu.Joueur, Id)
+                else if (Id = "camp_mobile"):
+                    Menu.Ouvrir(page_menu.Fabrication)
                 else:
                     if (Menu.Jeu.EstUnGadget[Id]):
                         Menu.Fermer()

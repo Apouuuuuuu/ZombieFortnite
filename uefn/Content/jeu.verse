@@ -879,7 +879,7 @@ jeu_zombie_device := class(creative_device):
                         if (T := ImageDe[B.Id]):
                             set Cases += array{PlacerBas(texture_block{DefaultImage := T}, Ix, -208.0, 34.0, 34.0, 4)}
                         set Cases += array{PlacerBas(AuCentre("{B.Nombre}", 17.0, if (Combien(Sac, B.Id) >= B.Nombre) then Vert else Rouge), Ix + 32.0, -202.0, 44.0, 24.0, 4)}
-            Aides := if (C.Barre?) then "Tirer : poser, reste appuyé pour enchaîner     Molette : changer de morceau\nRecharger : changer de matière     S'accroupir : tourner     Viser : sortir" else "Tirer : poser     S'accroupir : tourner\nViser : sortir     Molette : passer aux murs"
+            Aides := if (C.Barre?) then "Tirer : poser, reste appuyé pour enchaîner     Molette : changer de morceau, puis de matière\nS'accroupir : tourner     B : sortir" else "Tirer : poser     S'accroupir : tourner\nViser : sortir     Molette : passer aux murs"
             set Cases += array{PlacerBas(AuCentre(Aides, 15.0, MakeColorFromSRGBValues(214, 220, 228)), -400.0, -126.0, 800.0, 46.0, 4)}
             Ecran := canvas{Slots := Cases}
             if (set Barres[Joueur] = Ecran) {}
@@ -912,7 +912,7 @@ jeu_zombie_device := class(creative_device):
     ToucheMenu(Agent:agent):void =
         if (Joueur := player[Agent], Maintenant := GetSimulationElapsedTime(), Maintenant - (DernierMenu[Joueur] or -100.0) > 0.6):
             if (set DernierMenu[Joueur] = Maintenant) {}
-            OuvrirMenu(Joueur, if (Menu := Menus[Joueur]) then Menu.Page else page_menu.Technologies)
+            OuvrirMenu(Joueur, if (Menu := Menus[Joueur], Menu.Page = page_menu.Technologies or Menu.Page = page_menu.Construction or Menu.Page = page_menu.Carte) then Menu.Page else page_menu.Sac)
 
     # L'image d'un objet : la nôtre si on en a une ; pour une arme, à défaut, celle de l'objet Fortnite qui lui est prêté.
     var ImagesFortnite:[string]texture = map{}

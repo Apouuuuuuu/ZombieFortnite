@@ -44,7 +44,7 @@ La différence avec Palworld : il n'y a pas de créatures. Les machines travaill
 
 - **I** : ouvrir et fermer le menu (la touche d'inventaire de l'île, « Personnalisée 14 » dans les options de Fortnite). **S'accroupir deux fois** l'ouvre aussi (manette). **Échap** ferme. Tab reste l'inventaire de Fortnite : une île n'a pas le droit de prendre cette touche.
 - **Viser** : lancer l'arme de jet choisie, sauf avec un arc, une arbalète ou une arme à feu en main.
-- **Construire** : **B** (« Personnalisée 16 » dans les options de Fortnite) ouvre une barre de pièces en bas de l'écran. Molette ou « objet suivant » : changer de pièce ; recharger : changer de matière ; tirer (maintenu) : poser ; s'accroupir : tourner ; viser : arrêter.
+- **Construire** : **B** (« Personnalisée 16 » dans les options de Fortnite) ouvre une barre de pièces en bas de l'écran. Molette ou « objet suivant » : changer de pièce ; au bout de la barre, la molette passe à la matière suivante ; tirer (maintenu) : poser ; s'accroupir : tourner ; viser : arrêter.
 - **Utiliser** ce qu'on a en main (repas, soin, appareil) : la touche « utiliser » de l'île.
 
 Menu : Inventaire, Technos, Fabriquer, Construire, Carte. D'autres pages s'ouvrent depuis un objet de la base ou un étal : Broyeur, Garage, Voyage, Marchand.
