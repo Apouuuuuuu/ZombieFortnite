@@ -118,8 +118,8 @@ Derrick|Remplace la pompe à pétrole et en sort trois fois plus. Nécessaire po
 Foreuse chauffante|Perce la glace de la Montagne pour ouvrir la grotte du boss. La horde attaque pendant qu'elle travaille.
 Extracteur profond|Sort tous les minerais à la fois. Une seule machine nourrit toute la base.
 Ferme automatique|Plante, arrose et récolte toute seule. L'équipe ne manque plus jamais de nourriture.
-Coffre en bois|Le sac garde 200 de chaque matériau. Chaque coffre en bois ajoute 200.
-Coffre en métal|Ajoute 500 de chaque matériau, plus de deux coffres en bois. Les stations se servent directement dedans.
+Coffre en bois|Range 500 de chaque matériau, et tout le reste. Dans la base, on fabrique avec ce qu'il contient.
+Coffre en métal|Garde 1 200 de chaque matériau. Tous les coffres de la base partagent leur contenu.
 Armurerie|Range armes et munitions. Les tourelles proches s'y rechargent toutes seules.
 Réfrigérateur|La nourriture ne pourrit plus tant qu'il a du courant.
 Coffre en acier|Quatre fois plus de place que le coffre en bois.
@@ -230,6 +230,12 @@ Mitrailleuse rotative|La plus grosse puissance de feu, mais on marche lentement 
 Lance-roquettes|Détruit un groupe entier, et même les murs. Attention à la base.
 Cocktail incendiaire|Met le feu au sol pendant quelques secondes.
 Leurre sonore|Un réveil mécanique qui sonne là où on le lance. Les zombies y vont et la voie est libre.
+Gland|Un gland bien dur. Il fait peu de dégâts, mais il ne coûte rien et on le reprend toujours.
+Noix de coco|Lourde : le zombie touché reste sonné un instant. On la reprend après le lancer.
+Bombe buisson|Un buisson de ronces jaillit et retient les zombies pendant 4 secondes.
+Bombe boogie|Les zombies se mettent à danser pendant 6 secondes. Parfait pour fuir ou les finir.
+Explosif à distance|Une charge qui souffle tout un groupe. Ne reste pas à côté.
+Grenade blizzard|Un nuage de neige qui gèle les zombies et reste 7 secondes.
 Fumigène|Les zombies perdent la trace du joueur dans la fumée.
 Grenade|Blesse tout un groupe. Attention aux murs de la base.
 Grenade électrique|Paralyse tous les zombies de la zone pendant 4 secondes.
@@ -248,12 +254,6 @@ Effet électricité|Une chance de paralyser à chaque coup.
 Effet feu|Les balles ou les coups brûlent la cible.
 Effet acide|Abîme l'armure à chaque coup.
 Effet froid|Ralentit la cible à chaque coup.
-Hache en pierre|Pour couper les arbres et les meubles.
-Pioche en pierre|Pour casser la pierre et récupérer la ferraille.
-Hache en fer|Deux fois plus de bois par coup.
-Pioche en fer|Deux fois plus de pierre et de ferraille par coup.
-Hache en acier|Trois fois plus de bois que la hache en pierre.
-Pioche en acier|Trois fois plus que la pioche en pierre, et elle casse les gros minerais.
 Marteau-piqueur|Vide un rocher en quelques secondes, cinq fois plus vite que la pioche en pierre.
 Découpeuse à plasma|Coupe arbres, rochers et épaves en un seul coup.
 Torche|De la lumière pour la première nuit. Elle s'éteint au bout de quelques minutes.

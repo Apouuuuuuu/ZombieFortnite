@@ -46,20 +46,11 @@ NOMS = {
     "Trousse de soin": "Kit de soins", "Festin": "Pizza party", "Stimulant": "Poisson épicé", "Pizza": "Part de pizza",
     "Seringue de combat": "Brume de soin", "Chocolat chaud": "Poisson thermique", "Grande potion de bouclier": "Jus Slurp",
     "Ration militaire": "Banane des dieux", "Pilule antitoxique": "Herbes", "Banquet du survivant": "Jarre à gogo",
-    # Il n'y a plus de haches : on mine avec la pioche de Fortnite, et on l'améliore. Deux lignes d'améliorations.
-    "Pioche en pierre": "Pioche de récolte I", "Pioche en fer": "Pioche de récolte II", "Pioche en acier": "Pioche de récolte III",
-    "Hache en pierre": "Pioche de combat I", "Hache en fer": "Pioche de combat II", "Hache en acier": "Pioche de combat III",
     # Munitions des armes à lancer
     "Caillou taillé": "Éclat de brique", "Fléchette": "Dard",
 }
 # Les descriptions qui parlaient de l'ancien objet (pour le site).
 DESCRIPTIONS = {
-    "Pioche en pierre": "Une amélioration de ta pioche : tu ramasses 10 bois ou 10 pierres d'un coup.",
-    "Pioche en fer": "Ta pioche ramasse deux fois plus de bois, de pierre et de ferraille.",
-    "Pioche en acier": "Ta pioche ramasse 35 bois ou pierres d'un coup, et bien plus de ferraille.",
-    "Hache en pierre": "Une amélioration de ta pioche : chaque coup fait 20 dégâts de plus aux zombies.",
-    "Hache en fer": "Chaque coup de pioche fait 45 dégâts de plus aux zombies.",
-    "Hache en acier": "Chaque coup de pioche fait 90 dégâts de plus aux zombies.",
     "Couteau en silex": "Petite et rapide. Dans le dos d'un zombie, un seul coup suffit.",
     "Lance en pierre": "Une épée taillée dans la pierre. Elle frappe d'un peu plus loin que celle en silex.",
     "Lance en os": "La meilleure lame avant le métal. Elle touche deux zombies en ligne.",
@@ -100,6 +91,8 @@ IMAGES = {
     "Balle légère": "AmmoLightBullets_BR_PreSeason_Common", "Balle grossière": "AmmoMediumBullets_BR_PreSeason_Common",
     "Balle lourde": "AmmoHeavyBullets_BR_PreSeason_Common", "Cartouche": "AmmoShells_BR_PreSeason_Common", "Mitraille": "AmmoShells_BR_PreSeason_Common",
     "Roquette": "AmmoRockets_BR_PreSeason_Common",
+    "Gland": "Acorn_Creative_V1_Common", "Noix de coco": "Coconut_BR_CH1S8_Common", "Bombe buisson": "BigBushBomb_BR_CH4S1_Rare", "Bombe boogie": "BoogieBomb_BR_CH1S2_Rare",
+    "Explosif à distance": "RemoteExplosives_BR_CH1S3_Epic", "Grenade blizzard": "BlizzardGrenade_BR_CH6S1_Rare",
     "Fronde": "Stone_BR_PreSeason_Common", "Sarbacane": "PoisonDartTrap_BR_CH1S8_Uncommon", "Hachette de lancer": "LumpOfCoal_BR_CH2S1_Common", "Javelot": "BottleRockets_BR_CH1S7_Uncommon", "Bolas": "Flashbang_Ballistic_V1_Common",
     "Cor de guerre": "BassBoost_BR_CH6S3_Epic", "Couteaux de lancer": "RustyCan_BR_CH2S1_Common", "Leurre sonore": "BoomBox_BR_CH1S7_Epic", "Cocktail incendiaire": "FireflyJar_BR_CH2S3_Rare",
     "Bombe à clous": "Dynamite_BR_CH1S6_Uncommon", "Fumigène": "SmokeGrenade_BR_CH1S1_Uncommon", "Grenade": "Grenade_BR_PreSeason_Common",

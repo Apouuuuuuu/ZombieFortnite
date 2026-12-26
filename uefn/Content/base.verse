@@ -94,7 +94,11 @@ constructeur := class:
 
     Poser(Agent:agent):void =
         if (Agent = Joueur):
+            set DebutAppui = GetSimulationElapsedTime()
             Valider(0.2)
+
+    # Quand on a commencé à appuyer : un clic un peu long ne doit pas poser deux murs.
+    var DebutAppui:float = 0.0
 
     # Un appui long pose à la suite, comme dans Fortnite.
     Valider(Ecart:float):void =
@@ -167,6 +171,7 @@ constructeur := class:
         for (Rangement : Joueur.FindDescendantComponents(fort_inventory_harvest_tool_component), Outil : Rangement.GetItems(), Fiche := Outil.GetComponent[item_component]):
             Fiche.Equip()
         set EnCours = true
+        Jeu.Base().MontrerZone(1)
         Choisir()
         race:
             Fin.Await()
@@ -183,7 +188,7 @@ constructeur := class:
                         set Boite = transform{Translation := Place.Translation, Rotation := Place.Rotation, Scale := vector3{Left := G.Profondeur + 0.08, Up := G.Hauteur + 0.04, Forward := G.Largeur + 0.04}}
                         Jeu.AiderBatir(Joueur, Self, G, Souci)
                         # Un mur, un sol, un escalier : on garde le doigt dessus et ça continue.
-                        if (Bonne?, Barre?, Jeu.BoutonPoser.IsHeld[Joueur]):
+                        if (Bonne?, Barre?, Jeu.BoutonPoser.IsHeld[Joueur], GetSimulationElapsedTime() - DebutAppui > 0.45):
                             Valider(0.22)
                     else:
                         set ADemonter = Jeu.Base().PieceVisee(Perso)
@@ -193,12 +198,16 @@ constructeur := class:
                             Jeu.Aider(Joueur, "Démonter : {P.Genre.Nom}")
                         else:
                             Jeu.Aider(Joueur, "Regarde un morceau de la base à démonter")
-                    Bon.SetGlobalTransform(if (Bonne?) then Boite else Cachette)
-                    Mauvais.SetGlobalTransform(if (Bonne?) then Cachette else Boite)
+                    # Le modèle de l'objet, en hologramme bleu, ou rouge quand on ne peut pas. Sans modèle libre, la boîte.
+                    Montre := if (G := Genre?, V := Visee?) then Hologramme(G, V, Bonne) else Hologramme(false, Bonne)
+                    Bon.SetGlobalTransform(if (Bonne?, not Montre?) then Boite else Cachette)
+                    Mauvais.SetGlobalTransform(if (Bonne? or Montre?) then Cachette else Boite)
                 else:
                     break
                 Sleep(0.04)
         set EnCours = false
+        LacherModele()
+        Jeu.Base().MontrerZone(-1)
         for (Abo : Abos):
             Abo.Cancel()
         for (Bouton : Boutons):
@@ -207,6 +216,41 @@ constructeur := class:
         Mauvais.RemoveFromParent()
         Jeu.CacherBarre(Joueur)
         Jeu.Aider(Joueur, "")
+
+    # Le modèle d'aperçu tenu en ce moment : son rang dans formes.verse, et s'il est rouge.
+    var Tenu:int = -1
+    var EnRouge:logic = false
+
+    LacherModele():void =
+        if (Tenu >= 0):
+            Jeu.Magasin().RendreApercu(Tenu)
+        set Tenu = -1
+
+    Hologramme(Rien:logic, Bonne:logic):logic =
+        LacherModele()
+        false
+
+    Hologramme(G:genre_piece, V:piece_sauvee, Bonne:logic):logic =
+        if (F := FormeDe[G.Id]):
+            if (Tenu <> F.Rang):
+                LacherModele()
+                if (Jeu.Magasin().PrendreApercu[F.Rang]):
+                    set Tenu = F.Rang
+                    set EnRouge = false
+                    if (Neuf := Jeu.Apercus[F.Rang]):
+                        Jeu.Magasin().TeindreApercu(Neuf, false)
+            if (Tenu = F.Rang, Prop := Jeu.Apercus[F.Rang]):
+                Place := Jeu.Base().Placement(V, G.Place)
+                Prop.SetGlobalTransform(Jeu.Magasin().Place(F, Place.Translation, 90.0 * V.Quart, 1.0))
+                Rouge := if (Bonne?) then false else true
+                if (not Rouge = EnRouge):
+                    set EnRouge = Rouge
+                    Jeu.Magasin().TeindreApercu(Prop, Rouge)
+                true
+            else:
+                false
+        else:
+            false
 
 SansCollision(M:mesh_component):void =
     set M.Collidable = false
@@ -235,6 +279,46 @@ base_du_joueur := class:
     var Pieces:[]piece_vivante = array{}
     # Celui dont la base est affichée et sauvegardée.
     var Hote:?player = false
+
+    # ---------- La zone où l'on peut construire ----------
+
+    # Un trait de lumière au sol en fait toujours le tour. Pendant qu'on construit, il devient une barrière bleue.
+    var Traits:[]entity = array{}
+    var Barrieres:[]entity = array{}
+    var Batisseurs:int = 0
+
+    PoserZone():void =
+        set Traits = BordsDeZone(0.05, 0.12)
+        set Barrieres = BordsDeZone(0.6, 0.06)
+        CacherZone()
+
+    BordsDeZone(Haut:float, Epais:float):[]entity =
+        for (Cote := 0..3):
+            E := entity{}
+            M := Modeles.SM_fantome{Entity := E}
+            Traverser(M)
+            E.AddComponents(array{M})
+            Jeu.AjouterAuMonde(E)
+            Traverser(M)
+            E.SetGlobalTransform(BordDeZone(Cote, Haut, Epais, 0.0))
+            E
+
+    BordDeZone(Cote:int, Haut:float, Epais:float, Dessous:float)<transacts>:transform =
+        Loin := DemiCase * LimiteBase + 20.0
+        Long := 2.0 * Loin / 100.0
+        Signe := if (Cote = 0 or Cote = 2) then 1.0 else -1.0
+        EnLeft := if (Cote < 2) then true else false
+        transform:
+            Translation := vector3{Left := if (EnLeft?) then Signe * Loin else 0.0, Up := Jeu.SolUp() + 3.0 - Dessous, Forward := if (EnLeft?) then 0.0 else Signe * Loin}
+            Scale := vector3{Left := if (EnLeft?) then Epais else Long, Up := Haut, Forward := if (EnLeft?) then Long else Epais}
+
+    MontrerZone(Plus:int):void =
+        set Batisseurs = Max(0, Batisseurs + Plus)
+        CacherZone()
+
+    CacherZone():void =
+        for (Cote -> E : Barrieres):
+            E.SetGlobalTransform(BordDeZone(Cote, 0.6, 0.06, if (Batisseurs > 0) then 0.0 else 3000.0))
 
     # Le premier joueur arrivé apporte sa base, les autres jouent chez lui.
     Accueillir(Joueur:player):void =
@@ -371,11 +455,11 @@ base_du_joueur := class:
 
     # Pourquoi on ne peut pas poser ici. Vide : c'est bon.
     Raison(Joueur:player, Perso:fort_character, G:genre_piece, V:piece_sauvee)<transacts>:string =
-        Sac := LireSauvegarde(Joueur)
+        Sac := Jeu.SacAuComplet(Joueur)
         if (Abs(V.X) > LimiteBase or Abs(V.Y) > LimiteBase):
             Ici := PositionCorps(Perso)
             Loin := Max(Abs(Ici.Left), Abs(Ici.Forward)) - 2700.0
-            if (Loin > 100.0, M := Ceil[Loin / 100.0]) then "ta base est à {M} m, suis la boussole" else "trop loin du centre de la base"
+            if (Loin > 100.0, M := Ceil[Loin / 100.0]) then "ta base est à {M} m, suis la boussole" else "hors de ta zone de construction"
         else if (V.Etage > EtageMaxi):
             "trop haut"
         else if (Pieces.Length >= PiecesMaxi):
@@ -452,7 +536,8 @@ base_du_joueur := class:
 
     PoserPiece(Joueur:player, G:genre_piece, V:piece_sauvee):void =
         if (Perso := Joueur.GetFortCharacter[], Raison(Joueur, Perso, G, V) = ""):
-            Sac := LireSauvegarde(Joueur)
+            Vrai := LireSauvegarde(Joueur)
+            Sac := Jeu.SacAuComplet(Joueur)
             # Un morceau démonté se repose sans payer.
             Reserve := Combien(Sac, G.Id)
             var Reste:[string]int = Sac.Objets
@@ -465,7 +550,7 @@ base_du_joueur := class:
                 set Paye = true
             if (Paye?):
                 var Ecrit:logic = false
-                if (EcrireSauvegarde[Joueur, Copie(Sac, ?Objets := Reste)]):
+                if (EcrireSauvegarde[Joueur, Partager(Vrai, Reste, false)]):
                     set Ecrit = true
                 if (Ecrit?):
                     Creer(V, G)
@@ -479,7 +564,7 @@ base_du_joueur := class:
                             Jeu.MontrerBarre(Joueur, C)
                         else:
                             # Une machine se pose rarement deux fois de suite ; un piège, si. Plus rien à poser : on sort.
-                            Sac2 := LireSauvegarde(Joueur)
+                            Sac2 := Jeu.SacAuComplet(Joueur)
                             Encore := if (Combien(Sac2, G.Id) > 0 or Payer[Sac2.Objets, CoutDe(G)]) then true else false
                             if (not Encore? or Nombre(G.Id) >= G.Maxi or G.Maxi <= 6):
                                 C.Fin.Signal()

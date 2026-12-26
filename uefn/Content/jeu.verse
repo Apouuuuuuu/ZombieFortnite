@@ -134,6 +134,12 @@ jeu_zombie_device := class(creative_device):
     BoutonUtiliser:input_trigger_device = input_trigger_device{}
 
     # ----- Les objets Fortnite (voir objets.verse) -----
+    # Les modèles d'aperçu : un par sorte d'objet, en matière d'hologramme et sans collision, dans l'ordre de formes.verse.
+    @editable
+    Apercus:[]creative_prop = array{}
+    # Les boutons de Fortnite, invisibles, qui se posent sur les coffres proches : ce sont eux qui font le cercle à remplir.
+    @editable
+    Fouilles:[]button_device = array{}
     # Les fiches des objets créés pendant la partie, dans l'ordre de formes.verse.
     @editable
     Fiches:[]creative_prop_asset = array{}
@@ -538,13 +544,18 @@ jeu_zombie_device := class(creative_device):
             set Mieux = Max(Mieux, NiveauDe(LireSauvegarde(Joueur).Xp))
         Mieux
 
+    # La pioche de base suit le joueur : plus forte aux niveaux 5, 12 et 40.
+    ForcePioche(Sac:sauvegarde_joueur, Forces:[]int)<transacts>:int =
+        N := NiveauDe(Sac.Xp)
+        if (F := Forces[if (N >= 40) then 3 else if (N >= 12) then 2 else if (N >= 5) then 1 else 0]) then F else 0
+
     # Combien on en ramasse d'un coup. Les outils doublent leur matériau.
     QuantiteRamassee(Sac:sauvegarde_joueur, Id:string)<transacts>:int =
         Fort := if (Combien(Sac, "extracteur_portatif") > 0) then 100 else if (Combien(Sac, "decoupeuse_a_plasma") > 0) then 70 else if (Combien(Sac, "marteau_piqueur") > 0) then 50 else 0
         case (Id):
-            "bois" => if (Fort > 0) then Fort else if (Combien(Sac, "pioche_en_acier") > 0) then 35 else if (Combien(Sac, "pioche_en_fer") > 0) then 20 else if (Combien(Sac, "pioche_en_pierre") > 0) then 10 else 5
-            "pierre" => if (Fort > 0) then Fort else if (Combien(Sac, "pioche_en_acier") > 0) then 35 else if (Combien(Sac, "pioche_en_fer") > 0) then 20 else if (Combien(Sac, "pioche_en_pierre") > 0) then 10 else 5
-            "ferraille" => if (Fort > 0) then Quotient0(Fort, 3) else if (Combien(Sac, "pioche_en_acier") > 0) then 14 else if (Combien(Sac, "pioche_en_fer") > 0) then 8 else 4
+            "bois" => if (Fort > 0) then Fort else ForcePioche(Sac, array{5, 10, 20, 35})
+            "pierre" => if (Fort > 0) then Fort else ForcePioche(Sac, array{5, 10, 20, 35})
+            "ferraille" => if (Fort > 0) then Quotient0(Fort, 3) else ForcePioche(Sac, array{4, 6, 9, 14})
             "fibre" => 5
             "charbon" => 3 + Quotient0(Fort, 8)
             "soufre" => 3 + Quotient0(Fort, 8)
@@ -645,11 +656,11 @@ jeu_zombie_device := class(creative_device):
             "forge" => "Forger"
             "table_de_soins" => "Préparer des soins"
             "lit" => "Dormir"
-            "coffre_en_bois" => "Ouvrir le sac"
+            "coffre_en_bois" => "Ouvrir le coffre"
             "canape" => "S'asseoir un moment"
             "tour_de_guet" => "Monter"
             "broyeur" => "Broyer une arme"
-            "coffre_en_metal" => "Ouvrir le sac"
+            "coffre_en_metal" => "Ouvrir le coffre"
             _ => if (T := TextesUtiliser[Id]) then T else ""
 
     UtiliserPiece(Joueur:player, Piece:piece_vivante):void =
@@ -661,12 +672,12 @@ jeu_zombie_device := class(creative_device):
         else:
           case (Piece.Donnee.Id):
             "lit" => Dormir(Joueur)
-            "coffre_en_bois" => OuvrirMenu(Joueur, page_menu.Sac)
+            "coffre_en_bois" => OuvrirMenu(Joueur, page_menu.Coffre)
             "broyeur" => OuvrirMenu(Joueur, page_menu.Broyeur)
             "tour_de_guet" =>
                 if (Perso := Joueur.GetFortCharacter[], Perso.TeleportTo[Piece.Position + vector3{Left := 0.0, Up := 530.0, Forward := 0.0}, NouvelleRotation(0)]) {}
             "canape" => SeReposer(Joueur)
-            "coffre_en_metal" => OuvrirMenu(Joueur, page_menu.Sac)
+            "coffre_en_metal" => OuvrirMenu(Joueur, page_menu.Coffre)
             _ => OuvrirMenu(Joueur, page_menu.Fabrication)
 
     Agir(Joueur:player, Piece:piece_vivante, Action:string):void =
@@ -693,7 +704,7 @@ jeu_zombie_device := class(creative_device):
                     Face := NouvelleRotation(Piece.Donnee.Quart).GetLeftAxis()
                     Perso.SetLinearVelocity(vector3{Left := Face.Left * -4200.0, Up := 3400.0, Forward := Face.Forward * -4200.0})
                     spawn { Planer(Perso) }
-            "sac" => OuvrirMenu(Joueur, page_menu.Sac)
+            "sac" => OuvrirMenu(Joueur, page_menu.Coffre)
             _ => OuvrirMenu(Joueur, page_menu.Fabrication)
 
     # Après le canon, la chute est freinée jusqu'au sol.
@@ -786,7 +797,7 @@ jeu_zombie_device := class(creative_device):
 
     # Tout de suite un mur en main, dans la meilleure matière qu'on peut payer.
     OuvrirLaBarre(Joueur:player):void =
-        Sac := LireSauvegarde(Joueur)
+        Sac := SacAuComplet(Joueur)
         if (Connait[Sac, "construction_en_bois"]):
             var Mieux:int = 0
             for (I -> M : Matieres, Connait[Sac, M.Techno], Id := M.Pieces[0], G := GenreDe[Id], Payer[Sac.Objets, CoutDe(G)]):
@@ -834,7 +845,7 @@ jeu_zombie_device := class(creative_device):
     MontrerBarre(Joueur:player, C:constructeur):void =
         CacherBarre(Joueur)
         if (Interface := GetPlayerUI[Joueur]):
-            Sac := LireSauvegarde(Joueur)
+            Sac := SacAuComplet(Joueur)
             Vert := MakeColorFromSRGBValues(110, 220, 120)
             Rouge := MakeColorFromSRGBValues(255, 120, 110)
             Gris := MakeColorFromSRGBValues(150, 158, 170)
@@ -919,21 +930,10 @@ jeu_zombie_device := class(creative_device):
     ImageDe(Id:string)<transacts><decides>:texture =
         if (T := IconeDe[Id]) then T else if (T := ImagesFortnite[Id]) then T else if (T := ImageFortnite[Id]) then T else if (T := Picto[Id]) then T else IconePiece[Id]
 
-    # Les améliorations de la pioche montrent la pioche du joueur, celle de son casier.
-    EstPioche(Id:string)<transacts><decides>:void =
-        Id = "pioche_en_pierre" or Id = "pioche_en_fer" or Id = "pioche_en_acier" or Id = "hache_en_pierre" or Id = "hache_en_fer" or Id = "hache_en_acier"
+    ImagePour(Joueur:player, Id:string)<transacts><decides>:texture = ImageDe[Id]
 
-    ImagePour(Joueur:player, Id:string)<transacts><decides>:texture =
-        if (T := ImageDe[Id]) then T else ImagePioche[Joueur, Id]
-
-    ImagePioche(Joueur:player, Id:string)<transacts><decides>:texture =
-        EstPioche[Id]
-        Vues := for (Rangement : Joueur.FindDescendantComponents(fort_inventory_harvest_tool_component), Outil : Rangement.GetItems(), Image := Outil.GetComponent[icon_component]) do Image.Icon
-        Vues[0]
-
-    # Ce que la pioche de combat ajoute à chaque coup de pioche.
-    BonusDePioche(Sac:sauvegarde_joueur)<transacts>:float =
-        if (Combien(Sac, "hache_en_acier") > 0) then 90.0 else if (Combien(Sac, "hache_en_fer") > 0) then 45.0 else if (Combien(Sac, "hache_en_pierre") > 0) then 20.0 else 0.0
+    # Ce que la pioche de base ajoute à chaque coup donné à un zombie.
+    BonusDePioche(Sac:sauvegarde_joueur)<transacts>:float = 1.0 * ForcePioche(Sac, array{0, 20, 45, 90})
 
     # Les boucliers et les tenues n'ont pas d'image à eux : le bouclier est la barre bleue de Fortnite, qui se remplit
     # toute seule, et une tenue donne de la vie en plus. Ils montrent le picto du bouclier et celui de la vie.
@@ -1041,8 +1041,9 @@ jeu_zombie_device := class(creative_device):
                 Base().Reparer(0.25)
             for (Joueur : GetPlayspace().GetPlayers()):
                 Sac := LireSauvegarde(Joueur)
-                var Objets:[string]int = Sac.Objets
-                Place := Capacite(Sac)
+                Ensemble := SacEtCoffre(Sac)
+                var Objets:[string]int = Ensemble.Objets
+                Place := Capacite(Sac) + CapaciteCoffre()
                 for (M : Machines + MachinesNouvelles, N := Base().Nombre(M.Id), N > 0, not M.Courant? or Combat().Allume?):
                     Avant := if (A := Objets[M.Donne]) then A else 0
                     set Objets = Ajouter(Objets, M.Donne, Max(0, Min(M.Nombre * N, Place - Avant)))
@@ -1063,11 +1064,11 @@ jeu_zombie_device := class(creative_device):
                             set Fait += 1
                         else:
                             break
-                if (EcrireSauvegarde[Joueur, Copie(Sac, ?Objets := Objets)]) {}
+                if (EcrireSauvegarde[Joueur, Partager(Sac, Objets, if (CapaciteCoffre() > 0) then true else false)]) {}
                 # On dit ce que la base vient de rapporter : sinon on ne voit pas qu'elle travaille.
                 var Produit:string = ""
                 var Sortes:int = 0
-                for (Id : Bruts + Composants, Sortes < 4, Apres := Objets[Id], Plus := Apres - Combien(Sac, Id), Plus > 0):
+                for (Id : Bruts + Composants, Sortes < 4, Apres := Objets[Id], Plus := Apres - Combien(Ensemble, Id), Plus > 0):
                     set Produit += "{if (Sortes > 0) then ", " else ""}+{Plus} {NomObjet(Id)}"
                     set Sortes += 1
                 if (Sortes > 0):
@@ -1134,7 +1135,9 @@ jeu_zombie_device := class(creative_device):
         Trouvees.Length > 0
 
     Fabriquer(Joueur:player, Id:string, Fois:int):void =
-        Sac := LireSauvegarde(Joueur)
+        # Près de sa base, les matériaux des coffres comptent aussi.
+        Vrai := LireSauvegarde(Joueur)
+        Sac := SacAuComplet(Joueur)
         for (T : RecettesConnues(Sac), T.Id = Id, T.Station = "" or Base().StationPrete[Joueur, T.Station], not (UnSeul[Id], Combien(Sac, Id) > 0)):
             var Objets:[string]int = Sac.Objets
             var Fait:int = 0
@@ -1151,7 +1154,7 @@ jeu_zombie_device := class(creative_device):
                 Nombre := T.Quantite * Fait + Bonus
                 Garde := if (Dans[SeGarde, Id] or Dans[Refaits, Id] or Dans[Fleches4, Id] or EstMunition[Id] or UnSeul[Id]) then Ajouter(Objets, Id, Nombre) else Objets
                 var Ecrit:logic = false
-                if (EcrireSauvegarde[Joueur, Copie(Sac, ?Objets := Garde)]):
+                if (EcrireSauvegarde[Joueur, Partager(Vrai, Garde, false)]):
                     set Ecrit = true
                 if (Ecrit?):
                     # Une arme qui a servi de matériau (l'arbalète, pour l'arbalète électrique) quitte la barre.
@@ -1361,6 +1364,8 @@ jeu_zombie_device := class(creative_device):
             Age := if (A := Ages[Apres]) then "\n{A} : une nouvelle époque commence" else ""
             Dire(Joueur, TexteLibre("NIVEAU {Apres} !{Age}\n+{Points} points de technologie, {Neuves.Length} nouveautés à débloquer\nVie et bouclier rechargés"), 6.0)
             SonNiveau.Play(Joueur)
+            for (Palier : array{5, 12, 40}, Avant < Palier, Apres >= Palier):
+                Toast(Joueur, "Ta pioche ramasse plus et frappe plus fort")
             # Le menu cache les annonces : on le redit à droite, là où rien ne le couvre.
             Toast(Joueur, "NIVEAU {Apres} ! +{Points} points de technologie")
             # Monter de niveau remet d'aplomb : ça récompense, et ça sauve parfois la mise.
@@ -1761,12 +1766,51 @@ jeu_zombie_device := class(creative_device):
         Petit := if (Combien(Sac, "petit_sac") > 0) then 200 else 0
         Roulant := if (Combien(Sac, "charrette") > 0) then 600 else 0
         Malle := if (Combien(Sac, "coffre_supplementaire") > 0) then 800 else 0
-        var Total:int = 200 + Petit + Roulant + Malle + 200 * Base().Nombre("coffre_en_bois") + 500 * Base().Nombre("coffre_en_metal")
+        var Total:int = 200 + Petit + Roulant + Malle
         for (Id -> Plus : SacsNouveaux, Combien(Sac, Id) > 0):
             set Total += Plus
+        Total
+
+    # Ce que les coffres de la base gardent de chaque matériau. Zéro : pas de coffre.
+    CapaciteCoffre()<transacts>:int =
+        var Total:int = 500 * Base().Nombre("coffre_en_bois") + 1200 * Base().Nombre("coffre_en_metal")
         for (Id -> Plus : StockNouveau):
             set Total += Plus * Base().Nombre(Id)
         Total
+
+    # Dans sa base, on se sert aussi dans ses coffres.
+    SacAuComplet(Joueur:player)<transacts>:sauvegarde_joueur =
+        Sac := LireSauvegarde(Joueur)
+        if (Base().DansLaBase[Joueur]) then SacEtCoffre(Sac) else Sac
+
+    UnMateriau(Id:string)<transacts><decides>:void = Dans[Bruts, Id] or Dans[Composants, Id]
+
+    # Du sac au coffre. Les matériaux ont une limite, le reste non.
+    Deposer(Joueur:player, Id:string):void =
+        Sac := LireSauvegarde(Joueur)
+        A := Combien(Sac, Id)
+        C := DansCoffre(Sac, Id)
+        N := if (UnMateriau[Id]) then Max(0, Min(A, CapaciteCoffre() - C)) else A
+        if (N > 0, CapaciteCoffre() > 0, not Dans[Sac.Equipement, Id]):
+            if (EcrireSauvegarde[Joueur, AvecCoffre(Sac, Ajouter(Sac.Objets, Id, -N), Ajouter(Sac.Coffre, Id, N))]) {}
+        else if (A > 0):
+            Dire(Joueur, TexteLibre("Coffre plein : {NomObjet(Id)}"), 2.0)
+        Rafraichir(Joueur)
+
+    # Du coffre au sac.
+    Retirer(Joueur:player, Id:string):void =
+        Sac := LireSauvegarde(Joueur)
+        C := DansCoffre(Sac, Id)
+        N := if (UnMateriau[Id]) then Max(0, Min(C, Capacite(Sac) - Combien(Sac, Id))) else C
+        if (N > 0):
+            if (EcrireSauvegarde[Joueur, AvecCoffre(Sac, Ajouter(Sac.Objets, Id, N), Ajouter(Sac.Coffre, Id, -N))]) {}
+        else if (C > 0):
+            Dire(Joueur, TexteLibre("Sac plein : {NomObjet(Id)}"), 2.0)
+        Rafraichir(Joueur)
+
+    ToutDeposer(Joueur:player):void =
+        for (Id : Bruts + Composants, Id <> "piece", Combien(LireSauvegarde(Joueur), Id) > 0):
+            Deposer(Joueur, Id)
 
     # Un nombre négatif retire.
     Donner(Joueur:player, Id:string, Nombre:int):void =
@@ -1777,7 +1821,7 @@ jeu_zombie_device := class(creative_device):
             Ramasser(Joueur, Id, Nombre)
         Voulu := if (Dans[Bruts, Id] or Dans[Composants, Id], Nombre > 0) then Max(Avant, Min(Avant + Nombre, Capacite(Sac))) else Max(0, Avant + Nombre)
         if (Voulu = Avant, Nombre > 0):
-            Dire(Joueur, TexteLibre("Sac plein : {NomObjet(Id)}. Il faut un coffre de plus."), 2.0)
+            Dire(Joueur, TexteLibre("Sac plein : {NomObjet(Id)}. Range dans ton coffre."), 2.0)
         if (EcrireSauvegarde[Joueur, Copie(Sac, ?Objets := Ajouter(Sac.Objets, Id, Voulu - Avant))]):
             Rafraichir(Joueur)
 

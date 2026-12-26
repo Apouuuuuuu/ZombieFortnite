@@ -201,6 +201,10 @@ monde := class:
     # Les endroits de la carte rangés par carrés de 40 m, pour trouver vite ceux du coin.
 
     Commencer():void =
+        Jeu.Base().PoserZone()
+        for (I -> B : Jeu.Fouilles):
+            B.InteractedWithEvent.Subscribe(fouille{Jeu := Jeu, Bouton := I}.Quand)
+        spawn { BoucleFouilles() }
         for (P : PlansDuMonde):
             PoserPlan(P)
         for (N : NidsDeBoss, B : LesBoss, B.Id = N.Id):
@@ -386,20 +390,46 @@ monde := class:
         C.Zone = "coffre"
         Mod[Rang, 3] = 2
 
-    PreparerCoffre(Rang:int, C:endroit):void =
-        Ferme := if (Verrouille[Rang, C]) then true else false
-        Texte := case (C.Zone):
-            "coffre" => if (Ferme?) then "Coffre fermé (il faut des crochets)" else "Ouvrir le coffre"
+    TexteDuCoffre(Rang:int, C:endroit):string =
+        case (C.Zone):
+            "coffre" => if (Verrouille[Rang, C]) then "Forcer le coffre (avec des crochets)" else "Ouvrir le coffre"
             "munitions" => "Fouiller la caisse de munitions"
             "glaciere" => "Fouiller la glacière"
             "outils" => "Fouiller la caisse à outils"
             "valise" => "Fouiller la valise"
             _ => "Fouiller la caisse"
+
+    PreparerCoffre(Rang:int, C:endroit):void =
         Dore := if (C.Zone = "coffre") then true else false
-        Prise := Jeu.Magasin().Poignee("x_{C.Zone}", PositionDe(C), 0.0, 1.0, Texte, ?Duree := if (Ferme?) then 2.5 else if (Dore?) then 1.2 else 0.7)
         Lueur := Jeu.Magasin().Lumiere(PositionDe(C) + vector3{Left := 0.0, Up := 130.0, Forward := 0.0}, if (Dore?) then 45.0 else 12.0, if (Dore?) then 700.0 else 350.0)
-        Prise(1).SucceededEvent.Subscribe(coffre_ouvert{Jeu := Jeu, Rang := Rang, Ferme := Ferme, Lieu := C}.Quand)
-        if (set Prises2[Rang] = prise_de_coffre{Poignee := Prise(0), Lueur := Lueur}) {}
+        if (set Prises2[Rang] = prise_de_coffre{Poignee := entity{}, Lueur := Lueur}) {}
+
+    # Le bouton de Fortnite posé sur chaque coffre proche d'un joueur : rang du coffre, ou -1 quand il est libre.
+    var SurCoffre:[int]int = map{}
+
+    BoucleFouilles()<suspends>:void =
+        for (I -> B : Jeu.Fouilles):
+            if (set SurCoffre[I] = -1) {}
+        loop:
+            # Ceux qu'on a quittés ou vidés redeviennent libres.
+            for (I -> B : Jeu.Fouilles, Rang := SurCoffre[I], Rang >= 0, C := CoffresDuMonde[Rang]):
+                if (CoffresOuverts[Rang]? or LoinDeTous(PositionDe(C)) > 1500.0):
+                    Liberer(I)
+            for (Rang -> C : CoffresDuMonde, not CoffresOuverts[Rang]?, LoinDeTous(PositionDe(C)) < 1100.0):
+                Deja := for (I -> Ici : SurCoffre, Ici = Rang) do I
+                Libres := for (I -> Ici : SurCoffre, Ici = -1) do I
+                if (Deja.Length = 0, I := Libres[0], B := Jeu.Fouilles[I]):
+                    if (set SurCoffre[I] = Rang) {}
+                    B.SetInteractionText(TexteLibre(TexteDuCoffre(Rang, C)))
+                    B.SetInteractionTime(if (C.Zone <> "coffre") then 1.0 else if (Verrouille[Rang, C]) then 3.0 else 1.5)
+                    Ou := PositionDe(C)
+                    DeplacerAppareil(B, Ou.Forward, Ou.Left, Ou.Up + 60.0, 0.0)
+            Sleep(0.4)
+
+    Liberer(I:int):void =
+        if (set SurCoffre[I] = -1) {}
+        if (B := Jeu.Fouilles[I]):
+            DeplacerAppareil(B, -20000.0 + 300.0 * I, 12000.0, -3000.0, 0.0)
 
     # Le coffre se vide : il disparaît jusqu'au lendemain.
     Vider(Rang:int):void =
@@ -940,6 +970,16 @@ commerce := class:
 prise_de_coffre := struct:
     Poignee:entity
     Lueur:entity
+
+# On est resté appuyé jusqu'au bout sur un bouton de fouille.
+fouille := class:
+    Jeu:jeu_zombie_device
+    Bouton:int
+
+    Quand(Agent:agent):void =
+        Univers := Jeu.Univers()
+        if (Rang := Univers.SurCoffre[Bouton], Rang >= 0, C := CoffresDuMonde[Rang]):
+            coffre_ouvert{Jeu := Jeu, Rang := Rang, Ferme := if (Univers.Verrouille[Rang, C]) then true else false, Lieu := C}.Quand(Agent)
 
 coffre_ouvert := class:
     Jeu:jeu_zombie_device

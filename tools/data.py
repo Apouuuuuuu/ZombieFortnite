@@ -310,6 +310,12 @@ Lourde|72|5|Canon tesla|Établi de pointe|60 lingots militaires, 15 batteries ha
 Lourde|77|7|Lance-drones|Établi de pointe|60 lingots irradiés, 3 moteurs électriques, 5 puces IA|Envoie quatre petits drones
 Lourde|79|7|Canon à plasma|Établi de pointe|1 canon lourd, 70 lingots irradiés, 5 noyaux thermiques, 5 puces IA|Boule qui explose
 Lourde|80|8|Canon à gravité|Établi de pointe|100 lingots irradiés, 10 noyaux thermiques, 10 puces IA|L'arme ultime
+À lancer|1|1|Gland|À la main|5 bois, 5 pierres|À lancer dès le premier jour
+À lancer|5|1|Noix de coco|À la main|10 bois, 5 pierres|Assomme un zombie
+À lancer|11|2|Bombe buisson|Établi|10 fibres, 3 charbons|Des ronces qui retiennent les zombies
+À lancer|12|2|Bombe boogie|Établi|3 cuirs, 3 charbons, 2 acides|Les zombies dansent au lieu de mordre
+À lancer|39|2|Explosif à distance|Atelier d'armes|3 lingots d'acier, 3 poudres|Souffle un groupe entier
+À lancer|40|2|Grenade blizzard|Atelier d'armes|4 poudres, 2 lingots d'acier, 5 eaux|Ralentit et gèle une large zone
 À lancer|5|1|Hachette de lancer|Établi|6 pierres, 3 bois|Se récupère après le lancer
 À lancer|6|1|Javelot|Établi|6 bois, 3 fibres, 2 os|Gros dégâts de loin
 À lancer|7|1|Bolas|Établi|4 pierres, 2 fibres, 1 corde|Aveugle et immobilise un zombie
@@ -393,12 +399,6 @@ OUTFIT = """
 """
 
 TOOLS = """
-Récolte|5|1|Hache en pierre|À la main|5 bois, 5 pierres|La pioche frappe plus fort
-Récolte|1|1|Pioche en pierre|À la main|5 bois, 5 pierres|Plus de bois, de pierre et de ferraille
-Récolte|11|2|Pioche en fer|Établi renforcé|20 bois, 15 lingots de fer|Récolte 2 fois plus
-Récolte|12|2|Hache en fer|Établi renforcé|20 bois, 15 lingots de fer|La pioche frappe 2 fois plus fort
-Récolte|39|2|Hache en acier|Chaîne d'assemblage|20 lingots d'acier, 3 planches|La pioche frappe 4 fois plus fort
-Récolte|40|2|Pioche en acier|Chaîne d'assemblage|20 lingots d'acier, 3 planches|Récolte 3 fois plus
 Récolte|52|2|Marteau-piqueur|Chaîne d'assemblage II|30 lingots magnétiques, 1 moteur électrique|Récolte 5 fois plus
 Récolte|62|4|Découpeuse à plasma|Chaîne d'assemblage II|50 lingots magnétiques, 50 aciers composites, 20 batteries haute capacité, 4 ordinateurs|Coupe tout, bois et pierre
 Récolte|74|5|Extracteur portatif|Établi de pointe|40 lingots irradiés, 2 puces IA|Récolte dix fois plus

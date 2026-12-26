@@ -37,3 +37,42 @@ def monde(refaire=True):
     for x, y, z in d["repaires"]: pose("x_nid", x, y, z, random.uniform(0, 360), .6).set_actor_label("Repaire")
     for x, y, z in d["radios"]: pose("x_usb", x, y, z, random.uniform(0, 360)).set_actor_label("Radio")
     return noms
+JEU = "/ce527335-62c8-4ca4-bee7-dc6a3851d4dc/ZombieFortnite.ZombieFortnite:PersistentLevel.VerseDevice_C_UAID_00E04C239987722103_1195710754"
+async def relier(ct, **listes):
+    # relier(call_tool, apercus=[chemins], fouilles=[chemins]) : remplit les listes de l'appareil du jeu.
+    script = json.loads(await ct('EditorToolset.ObjectToolset.GetProperties', instance={'refPath': JEU}, properties=['Script']))['Script']['refPath']
+    return await ct('EditorToolset.ObjectToolset.SetProperties', instance={'refPath': script}, values=json.dumps({k: [{'refPath': p} for p in v] for k, v in listes.items()}))
+# Un modèle d'aperçu par pièce, en matière d'hologramme et sans collision, rangé sous la carte. L'ordre est celui de formes.verse.
+def apercus():
+    sub = unreal.get_editor_subsystem(unreal.EditorActorSubsystem); d = json.load(open(S + "formes_pose.json", encoding="utf-8"))
+    sub.destroy_actors([a for a in sub.get_all_level_actors() if str(a.get_folder_path()) == "Apercus"])
+    mat = unreal.load_asset(JEU.split("/ZombieFortnite.")[0] + "/Materiaux/M_Fantome"); noms = []; rates = []
+    for k, f in d["formes"].items():
+        if k[:2] in ("x_", "p_"): noms.append(noms[0]); continue
+        try: cl = unreal.load_asset((lambda p: p + "." + p.split("/")[-1])(d["fiches"][f["rang"]])).get_prop_actor_class()
+        except Exception as e: rates.append((k, str(e)[:80])); noms.append(noms[0]); continue
+        a = sub.spawn_actor_from_class(cl, unreal.Vector(-20000 + 40 * f["rang"], -13000, -3000), unreal.Rotator(0, 0, 0))
+        a.set_folder_path("Apercus"); a.set_actor_label("G_" + k)
+        try: a.set_editor_property("is_spatially_loaded", False)
+        except Exception as e: rates.append((k, "spatial"))
+        a.set_actor_enable_collision(False)
+        for c in a.get_components_by_class(unreal.PrimitiveComponent):
+            c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+            if isinstance(c, unreal.MeshComponent):
+                for i in range(c.get_num_materials()): c.set_material(i, mat)
+        noms.append(a.get_path_name())
+    return noms, rates
+# Les boutons de Fortnite, invisibles, que le jeu pose sur les coffres proches (cercle à remplir en restant appuyé).
+async def fouilles(ct, n=24):
+    sub = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+    sub.destroy_actors([a for a in sub.get_all_level_actors() if a.get_actor_label().startswith("F_") and "Button" in a.get_class().get_name()])
+    for i in range(n):
+        await ct('EditorToolset.LevelToolset.AddToSceneFromAsset', assetPath='/CreativeCoreDevices/SetupAssets/PID_Device_Button.PID_Device_Button', name='F_%d' % i, xform={'translation': {'x': -20000 + 300 * i, 'y': -12000, 'z': -3000}})
+    L = {a.get_actor_label(): a for a in sub.get_all_level_actors() if a.get_actor_label().startswith("F_") and "Button" in a.get_class().get_name()}
+    for a in L.values():
+        a.set_folder_path("Fouilles")
+        try: a.set_editor_property("is_spatially_loaded", False)
+        except Exception: pass
+        for o, v in (("InteractTime", "1.0"), ("VisibleDuringGame", "False"), ("InteractionRadius", "1.2"), ("TriggerSound", "False"), ("Interaction Text", "Ouvrir")):
+            await ct('CreativeDeviceTools.CreativeDeviceSubsystem.SetClassicDeviceOption', devicePath=a.get_path_name(), optionName=o, value=v)
+    return [L["F_%d" % i].get_path_name() for i in range(n)]

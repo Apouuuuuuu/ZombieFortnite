@@ -33,6 +33,25 @@ magasin := class:
         T := F.Taille * Fois
         transform{Translation := Ici + Decale, Rotation := Tourne, Scale := vector3{Left := T, Up := T, Forward := T}}
 
+    # ---------- Aperçus ----------
+
+    var ApercusPris:[int]logic = map{}
+
+    PrendreApercu(Rang:int)<transacts><decides>:void =
+        Jeu.Apercus[Rang]
+        not ApercusPris[Rang]?
+        set ApercusPris[Rang] = true
+
+    RendreApercu(Rang:int):void =
+        if (set ApercusPris[Rang] = false) {}
+        if (Prop := Jeu.Apercus[Rang]):
+            TeindreApercu(Prop, false)
+            Prop.SetGlobalTransform(transform{Translation := vector3{Left := 13000.0, Up := -3000.0, Forward := -20000.0 + 40.0 * Rang}})
+
+    TeindreApercu(Prop:creative_prop, Rouge:logic):void =
+        for (I := 0..5):
+            Prop.SetMaterial(if (Rouge?) then Materiaux.M_FantomeRouge{} else Materiaux.M_Fantome{}, ?Index := I)
+
     # Combien il en reste à poser : ceux de la réserve sont comptés, les autres partagent la limite de Fortnite.
     Restants(Id:string)<transacts>:int =
         if (F := FormeDe[Id]):

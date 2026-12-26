@@ -26,7 +26,7 @@ LesMissions:[]mission = array:
     mission{Genre := "piece", Cible := "mur_bois", Nombre := 4, Texte := "Appuie sur B pour construire et pose 4 murs en bois", Xp := 40, Pieces := 15}
     mission{Genre := "piece", Cible := "feu_de_camp", Nombre := 1, Texte := "Construis un Feu de camp : il éclaire la nuit et sert à cuisiner", Xp := 40, Pieces := 15}
     mission{Genre := "nuits", Cible := "", Nombre := 1, Texte := "Survis à ta première nuit", Xp := 60, Pieces := 25}
-    mission{Genre := "piece", Cible := "coffre_en_bois", Nombre := 1, Texte := "Construis un Coffre en bois : ton sac passe de 200 à 400", Xp := 45, Pieces := 15}
+    mission{Genre := "piece", Cible := "coffre_en_bois", Nombre := 1, Texte := "Construis un Coffre en bois et ranges-y tes matériaux", Xp := 45, Pieces := 15}
     mission{Genre := "piece", Cible := "lit", Nombre := 1, Texte := "Construis un Lit : tu réapparaîtras dans ta base", Xp := 45, Pieces := 15}
     mission{Genre := "avoir", Cible := "arc", Nombre := 1, Texte := "Fabrique un Arc de fortune pour tuer de loin", Xp := 50, Pieces := 20}
     mission{Genre := "commerce", Cible := "", Nombre := 1, Texte := "Un marchand s'installe chaque jour devant la base : achète ou vends-lui quelque chose", Xp := 50, Pieces := 30}

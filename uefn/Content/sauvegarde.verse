@@ -49,6 +49,8 @@ sauvegarde_joueur := class<final><persistable>:
     DefiPayes:[]int = array{}
     DefiSerie:int = 0
     DefiDernier:int = 0
+    # Ce qui est rangé dans les coffres de sa base, à part du sac.
+    Coffre:[string]int = map{}
 
 var Sauvegardes:weak_map(player, sauvegarde_joueur) = map{}
 
@@ -93,6 +95,7 @@ Reprendre<constructor>(S:sauvegarde_joueur)<transacts> := sauvegarde_joueur:
     DefiPayes := S.DefiPayes
     DefiSerie := S.DefiSerie
     DefiDernier := S.DefiDernier
+    Coffre := S.Coffre
 
 Copie(S:sauvegarde_joueur, ?Objets:[string]int)<transacts>:sauvegarde_joueur =
     sauvegarde_joueur{Objets := Objets, Reprendre<constructor>(S)}
@@ -179,6 +182,40 @@ Payer(Objets:[string]int, Cout:[]ingredient)<transacts><decides>:[string]int =
     for (Besoin : Cout, Avant := Reste[Besoin.Id]):
         set Reste[Besoin.Id] = Avant - Besoin.Nombre
     Reste
+
+DansCoffre(S:sauvegarde_joueur, Id:string)<transacts>:int =
+    if (N := S.Coffre[Id]) then N else 0
+
+# Le sac et les coffres ensemble : ce dont on dispose dans sa base.
+SacEtCoffre(S:sauvegarde_joueur)<transacts>:sauvegarde_joueur =
+    var Tout:[string]int = S.Objets
+    for (Id -> N : S.Coffre, N > 0):
+        set Tout = Ajouter(Tout, Id, N)
+    Copie(S, ?Objets := Tout)
+
+# Remet à sa place ce qui reste après une dépense faite sur les deux ensemble : on puise d'abord dans le sac.
+# Les gains vont dans le sac, ou dans les coffres quand c'est une machine qui produit.
+Partager(S:sauvegarde_joueur, Reste:[string]int, AuCoffre:logic)<transacts>:sauvegarde_joueur =
+    var Objets:[string]int = S.Objets
+    var Coffre:[string]int = S.Coffre
+    for (Id -> N : Reste):
+        A := Combien(S, Id)
+        C := DansCoffre(S, Id)
+        Ecart := N - A - C
+        if (Ecart > 0):
+            if (AuCoffre?):
+                if (set Coffre[Id] = C + Ecart) {}
+            else:
+                if (set Objets[Id] = A + Ecart) {}
+        else if (Ecart < 0):
+            DuSac := Min(A, -Ecart)
+            if (set Objets[Id] = A - DuSac) {}
+            if (C > 0):
+                if (set Coffre[Id] = C + Ecart + DuSac) {}
+    AvecCoffre(S, Objets, Coffre)
+
+AvecCoffre(S:sauvegarde_joueur, Objets:[string]int, Coffre:[string]int)<transacts>:sauvegarde_joueur =
+    sauvegarde_joueur{Objets := Objets, Coffre := Coffre, Reprendre<constructor>(S)}
 
 # ---------- Niveaux et points ----------
 

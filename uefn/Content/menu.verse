@@ -48,7 +48,7 @@ Couper(Contenu:string, Largeur:int, Lignes:int)<transacts>:string =
         set Resultat += "{if (Faites > 0) then "\n" else ""}{Ligne}"
     Resultat
 
-page_menu := enum{Technologies, Fabrication, Construction, Sac, Broyeur, Garage, Voyage, Marchand, Carte}
+page_menu := enum{Technologies, Fabrication, Construction, Sac, Broyeur, Garage, Voyage, Marchand, Carte, Coffre}
 
 menu_joueur := class:
     Jeu:jeu_zombie_device
@@ -108,6 +108,7 @@ menu_joueur := class:
                 page_menu.Voyage => PageVoyage()
                 page_menu.Marchand => PageMarchand()
                 page_menu.Carte => PageCarte()
+                page_menu.Coffre => PageCoffre()
             set Affiche = option{Nouveau}
             Interface.AddWidget(Nouveau, player_ui_slot{ZOrder := 10, InputMode := ui_input_mode.All})
             # L'ancienne page ne part qu'une fois la nouvelle à l'écran, sinon le menu clignote à chaque clic.
@@ -317,7 +318,7 @@ menu_joueur := class:
     # Des cartes, quatre par rangée : l'image de l'objet, ce qu'il coûte en petites images (ce qu'on a sur ce qu'il faut,
     # en vert ou en rouge), et les boutons. Ce qu'on peut fabriquer tout de suite vient en premier.
     PageFabrication():canvas =
-        Sac := LireSauvegarde(Joueur)
+        Sac := Jeu.SacAuComplet(Joueur)
         Toutes := Jeu.RecettesConnues(Sac)
         Pretes := for (T : Toutes, Faisable[Sac, T]) do T
         Autres := for (T : Toutes, not Faisable[Sac, T]) do T
@@ -409,7 +410,7 @@ menu_joueur := class:
     # Des cartes, cinq par rangée : la photo du modèle, ce qu'il coûte en petites images, combien on en a posé.
     # La première carte sert à démonter.
     PageConstruction():canvas =
-        Sac := LireSauvegarde(Joueur)
+        Sac := Jeu.SacAuComplet(Joueur)
         Liste := Jeu.PiecesConnues(Sac)
         ParPage := 10
         Pages := if (P := Ceil[(Liste.Length + 1) * 1.0 / 10.0]) then Max(1, P) else 1
@@ -537,8 +538,7 @@ menu_joueur := class:
     # du sac à la barre, ou de la barre au sac.
     var Choisi:string = ""
 
-    PageSac():canvas =
-        Sac := LireSauvegarde(Joueur)
+    ListeDe(Sac:sauvegarde_joueur):[]string =
         Sorte := for (Id : ArmesPortees + (for (A : ArmesNouvelles) do A.Id), Combien(Sac, Id) > 0, not Jeu.Dans[Sac.Equipement, Id]) do Id
         Autres := for:
             Id : (for (A : ArmesDeJet + JetsNouveaux) do A.Id) + (for (P : Prises) do P.Id) + array{"antidote", "gourde"} + Fleches4 + array{"effet_feu", "effet_electricite", "effet_acide", "effet_froid"} + array{"jumelles", "drone_eclaireur", "detecteur_de_metaux", "scanner", "cape_optique"} + (for (M : Munitions) do M.Recette.Id) + Bruts + Composants
@@ -546,17 +546,19 @@ menu_joueur := class:
             Combien(Sac, Id) > 0
             not Jeu.Dans[Sac.Equipement, Id]
         do Id
-        Liste := SansDouble(Sorte + Autres)
-        ParPage := 30
-        Pages := if (P := Ceil[Liste.Length * 1.0 / 30.0]) then Max(1, P) else 1
-        if (Numero > Pages) then set Numero = Pages
-        if (Numero < 1) then set Numero = 1
+        SansDouble(Sorte + Autres)
+
+    PageSac():canvas =
+        Sac := LireSauvegarde(Joueur)
+        # Une seule page : neuf cases sur sept.
+        Liste := ListeDe(Sac)
+        ParPage := 63
         Contenance := Jeu.Capacite(Sac)
         Places := Emplacements(Sac)
         # Il y a toujours quelque chose de choisi, pour que la fiche de droite serve d'exemple.
         if (Choisi = "" or Combien(Sac, Choisi) <= 0):
             set Choisi = if (Id := Sac.Equipement[0]) then Id else if (Id := Liste[0]) then Id else ""
-        var Cases:[]canvas_slot = Entete("Inventaire", "{Contenance} de chaque matériau au maximum. Clique un objet pour voir ce qu'il fait, reclique pour le changer de côté.{if (Pages > 1) then " Page {Numero} sur {Pages}." else ""}", NamedColors.Gold) + array:
+        var Cases:[]canvas_slot = Entete("Inventaire", "{Contenance} de chaque matériau au maximum. Clique un objet pour voir ce qu'il fait, reclique pour le changer de côté.", NamedColors.Gold) + array:
             Poser(Image(if (T := IconeDe["piece"]) then T else Icones.T_pastille, if (IconeDe["piece"]) then NamedColors.White else NamedColors.Gold), 380.0, -424.0, 48.0, 48.0, 2)
             Poser(TexteDe("{Combien(Sac, "piece")}", 32.0, NamedColors.Gold), 436.0, -422.0, 170.0, 44.0, 2)
             Poser(TexteDe("BARRE", 18.0, NamedColors.Gold), -598.0, -322.0, 150.0, 26.0, 2)
@@ -570,15 +572,15 @@ menu_joueur := class:
                 set Cases += array:
                     Poser(Image(Icones.T_case, MakeColorFromSRGBValues(24, 29, 36)), -598.0, Y, 114.0, 116.0, 1)
                     Poser(TexteAligne(if (Ferme?) then "Étui\nen plus" else "Libre", if (Ferme?) then 14.0 else 16.0, MakeColorFromSRGBValues(100, 108, 120), text_justification.Center), -594.0, Y + 40.0, 106.0, 44.0, 2)
-        for (I := 0..ParPage - 1, Colonne := Mod[I, 6], Rang := Quotient[I, 6]):
-            X := -468.0 + 124.0 * Colonne
-            Y := -294.0 + 122.0 * Rang
-            if (Id := Liste[(Numero - 1) * ParPage + I]):
-                set Cases += CaseCliquable(Sac, Id, Contenance, X, Y, 118.0, 116.0, "")
+        for (I := 0..ParPage - 1, Colonne := Mod[I, 9], Rang := Quotient[I, 9]):
+            X := -468.0 + 82.6 * Colonne
+            Y := -294.0 + 87.0 * Rang
+            if (Id := Liste[I]):
+                set Cases += CaseCliquable(Sac, Id, Contenance, X, Y, 78.0, 83.0, "")
             else:
-                set Cases += array{Poser(Image(Icones.T_case, MakeColorFromSRGBValues(24, 29, 36)), X, Y, 118.0, 116.0, 1)}
+                set Cases += array{Poser(Image(Icones.T_case, MakeColorFromSRGBValues(24, 29, 36)), X, Y, 78.0, 83.0, 1)}
         set Cases += Fiche(Sac, Places)
-        set Cases += Pied(if (Numero > 1) then true else false, if (Numero < Pages) then true else false, "Page précédente", "Page suivante")
+        set Cases += array{Poser(BoutonFermer(), 250.0, 335.0, 340.0, 66.0, 3)}
         canvas{Slots := Cases}
 
     SansDouble(Liste:[]string):[]string =
@@ -586,27 +588,69 @@ menu_joueur := class:
         for (Id : Liste, not Vus[Id]?, set Vus[Id] = true) do Id
 
     # Toute la case est un bouton : l'image, le nom et le nombre.
-    CaseCliquable(Sac:sauvegarde_joueur, Id:string, Contenance:int, X:float, Y:float, Largeur:float, Hauteur:float, Touche:string):[]canvas_slot =
+    CaseCliquable(Sac:sauvegarde_joueur, Id:string, Contenance:int, X:float, Y:float, Largeur:float, Hauteur:float, Touche:string, ?Action:action_menu = action_menu.Choisir):[]canvas_slot =
         Nombre := Combien(Sac, Id)
         Matiere := if (Jeu.Dans[Bruts, Id] or Jeu.Dans[Composants, Id]) then true else false
         Teinte := CouleurRarete(if (Matiere?) then RareteDe(Id) else 0)
         Plein := if (Matiere?, Nombre >= Contenance) then true else false
-        LeChoisi := if (Choisi = Id) then true else false
+        # Une petite case ne montre que l'image et le nombre : le nom est dans la fiche.
+        Petite := if (Largeur < 100.0) then true else false
+        Cote := if (Petite?) then Largeur - 24.0 else 72.0
+        LeChoisi := if (Choisi = Id, Action = action_menu.Choisir) then true else false
         var Dedans:[]canvas_slot = array:
             Coin(Image(Icones.T_case, if (LeChoisi?) then MakeColorFromSRGBValues(66, 80, 98) else MakeColorFromSRGBValues(34, 40, 49)), 0.0, 0.0, Largeur, Hauteur, 1)
             Coin(Image(Icones.T_bord, if (LeChoisi?) then NamedColors.White else if (Touche <> "") then NamedColors.Gold else Teinte), 0.0, 0.0, Largeur, Hauteur, 2)
-            Coin(TexteAligne(Couper(NomForge(Sac, Id, NomObjet(Id)), 18, 2), 11.0, MakeColorFromSRGBValues(214, 220, 228), text_justification.Center), 3.0, Hauteur - 34.0, Largeur - 6.0, 30.0, 4)
+            Coin(TexteAligne(if (Petite?) then "" else Couper(NomForge(Sac, Id, NomObjet(Id)), 18, 2), 11.0, MakeColorFromSRGBValues(214, 220, 228), text_justification.Center), 3.0, Hauteur - 34.0, Largeur - 6.0, 30.0, 4)
         if (T := Jeu.ImagePour[Joueur, Id]):
-            set Dedans += array{Coin(Image(T, NamedColors.White), (Largeur - 72.0) * 0.5, 8.0, 72.0, 72.0, 3)}
+            set Dedans += array{Coin(Image(T, NamedColors.White), (Largeur - Cote) * 0.5, if (Petite?) then 5.0 else 8.0, Cote, Cote, 3)}
         else:
-            set Dedans += array{Coin(TexteAligne(if (L := NomObjet(Id).Slice[0, 1]) then L else "?", 40.0, Teinte, text_justification.Center), 10.0, 22.0, Largeur - 20.0, 56.0, 3)}
+            set Dedans += array{Coin(TexteAligne(if (L := NomObjet(Id).Slice[0, 1]) then L else "?", if (Petite?) then 28.0 else 40.0, Teinte, text_justification.Center), 4.0, if (Petite?) then 14.0 else 22.0, Largeur - 8.0, 56.0, 3)}
         if (Nombre > 1 or Matiere?):
-            set Dedans += array{Coin(TexteAligne("{Nombre}", 19.0, if (Plein?) then NamedColors.Gold else NamedColors.White, text_justification.Right), 6.0, Hauteur - 60.0, Largeur - 14.0, 26.0, 5)}
+            set Dedans += array{Coin(TexteAligne("{Nombre}", if (Petite?) then 15.0 else 19.0, if (Plein?) then NamedColors.Gold else NamedColors.White, text_justification.Right), 6.0, Hauteur - (if (Petite?) then 25.0 else 60.0), Largeur - 14.0, 26.0, 5)}
         if (Touche <> ""):
             set Dedans += array{Coin(TexteAligne(Touche, 16.0, NamedColors.Gold, text_justification.Left), 9.0, 5.0, 24.0, 22.0, 5)}
         B := button{Slot := button_slot{Widget := canvas{Slots := Dedans}, HorizontalAlignment := horizontal_alignment.Fill, VerticalAlignment := vertical_alignment.Fill}}
-        B.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.Choisir, Id := Id}.Quand)
+        B.OnClick().Subscribe(clic{Menu := Self, Action := Action, Id := Id}.Quand)
         array{Poser(B, X, Y, Largeur, Hauteur, 3)}
+
+    BoutonFermer():button_loud =
+        F := button_loud{DefaultText := TexteLibre("Fermer")}
+        set F.TriggeringInputAction = option{Back}
+        F.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.Fermer, Id := ""}.Quand)
+        F
+
+    # ---------- Coffre ----------
+
+    # À gauche ce qu'il y a dans les coffres de la base, à droite le sac. Un clic fait passer de l'un à l'autre.
+    # Tous les coffres d'une base partagent leur contenu : on ouvre n'importe lequel.
+    PageCoffre():canvas =
+        Sac := LireSauvegarde(Joueur)
+        Dedans := Copie(Sac, ?Objets := Sac.Coffre)
+        Place := Jeu.CapaciteCoffre()
+        ListeCoffre := ListeDe(Dedans)
+        ListeSac := ListeDe(Sac)
+        Gris := MakeColorFromSRGBValues(24, 29, 36)
+        var Cases:[]canvas_slot = Entete("Coffre", "{Place} de chaque matériau. Clique un objet pour le changer de côté : il part en entier.", MakeColorFromSRGBValues(110, 220, 120)) + array:
+            Poser(TexteDe("COFFRE", 18.0, MakeColorFromSRGBValues(110, 220, 120)), -606.0, -322.0, 300.0, 26.0, 2)
+            Poser(TexteDe("SAC", 18.0, NamedColors.Gold), 20.0, -322.0, 300.0, 26.0, 2)
+        for (I := 0..63, Colonne := Mod[I, 8], Rang := Quotient[I, 8]):
+            Y := -294.0 + 77.0 * Rang
+            XC := -606.0 + 73.5 * Colonne
+            XS := 20.0 + 73.5 * Colonne
+            if (Id := ListeCoffre[I]):
+                set Cases += CaseCliquable(Dedans, Id, Place, XC, Y, 70.0, 73.0, "", ?Action := action_menu.Retirer)
+            else:
+                set Cases += array{Poser(Image(Icones.T_case, Gris), XC, Y, 70.0, 73.0, 1)}
+            if (Id := ListeSac[I]):
+                set Cases += CaseCliquable(Sac, Id, Jeu.Capacite(Sac), XS, Y, 70.0, 73.0, "", ?Action := action_menu.Deposer)
+            else:
+                set Cases += array{Poser(Image(Icones.T_case, Gris), XS, Y, 70.0, 73.0, 1)}
+        Tout := button_quiet{DefaultText := TexteLibre("Déposer les matériaux")}
+        Tout.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.ToutDeposer, Id := ""}.Quand)
+        set Cases += array:
+            Poser(Tout, -250.0, 340.0, 470.0, 62.0, 3)
+            Poser(BoutonFermer(), 250.0, 340.0, 340.0, 62.0, 3)
+        canvas{Slots := Cases}
 
     # Un premier clic choisit, le second change l'objet de côté.
     Cliquer(Id:string):void =
@@ -755,6 +799,13 @@ menu_joueur := class:
             Poser(F, 250.0, 335.0, 340.0, 66.0, 3)
         Maison := SurLaCarte(vector3{Left := 0.0, Up := 0.0, Forward := 0.0})
         set Cases += array{Poser(Image(Icones.T_maison, MakeColorFromSRGBValues(120, 230, 120)), Maison(0) - 14.0, Maison(1) - 40.0, 28.0, 28.0, 4)}
+        # Le carré vert : la zone où l'on peut construire.
+        Demi := DemiCase * LimiteBase
+        Haut1 := SurLaCarte(vector3{Left := Demi, Up := 0.0, Forward := Demi})
+        Bas1 := SurLaCarte(vector3{Left := -Demi, Up := 0.0, Forward := -Demi})
+        Vert := MakeColorFromSRGBValues(120, 230, 120)
+        for (T : array{(Haut1(0), Haut1(1), Bas1(0) - Haut1(0), 2.0), (Haut1(0), Bas1(1), Bas1(0) - Haut1(0) + 2.0, 2.0), (Haut1(0), Haut1(1), 2.0, Bas1(1) - Haut1(1)), (Bas1(0), Haut1(1), 2.0, Bas1(1) - Haut1(1))}):
+            set Cases += array{Poser(color_block{DefaultColor := Vert, DefaultOpacity := 1.0}, T(0), T(1), T(2), T(3), 3)}
         # L'objectif en cours, le même que celui de la boussole.
         if (Corps := Joueur.GetFortCharacter[], But := Jeu.Carnet().Cible(Joueur, PositionCorps(Corps))?):
             La := SurLaCarte(But)
@@ -993,7 +1044,7 @@ menu_joueur := class:
             ZOrder := Couche,
             Widget := Quoi}
 
-action_menu := enum{Acheter, Vendre, Debloquer, Fabriquer, FabriquerMax, Boucle, Sortir, Voyager, VersSac, Construire, Porter, Choisir, Servir, Broyer, Precedent, Suivant, Fermer, VersTechnologies, VersFabrication, VersConstruction, VersCarte, Ameliorer}
+action_menu := enum{Deposer, Retirer, ToutDeposer, Acheter, Vendre, Debloquer, Fabriquer, FabriquerMax, Boucle, Sortir, Voyager, VersSac, Construire, Porter, Choisir, Servir, Broyer, Precedent, Suivant, Fermer, VersTechnologies, VersFabrication, VersConstruction, VersCarte, Ameliorer}
 
 # Un bouton de défilement : un pas, ou un niveau où sauter.
 saut := class:
@@ -1033,6 +1084,9 @@ clic := class:
             action_menu.Voyager =>
                 Menu.Fermer()
                 Menu.Jeu.Univers().Voyager(Menu.Joueur, Id)
+            action_menu.Deposer => Menu.Jeu.Deposer(Menu.Joueur, Id)
+            action_menu.Retirer => Menu.Jeu.Retirer(Menu.Joueur, Id)
+            action_menu.ToutDeposer => Menu.Jeu.ToutDeposer(Menu.Joueur)
             action_menu.Acheter => Menu.Jeu.Commerce().Acheter(Menu.Joueur, Id)
             action_menu.Vendre => Menu.Jeu.Commerce().Vendre(Menu.Joueur, Id)
             action_menu.VersSac => Menu.Ouvrir(page_menu.Sac)

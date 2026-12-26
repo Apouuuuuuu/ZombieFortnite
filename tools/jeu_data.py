@@ -103,6 +103,12 @@ Lampe d'arme|Flashlight_Creative_V1_Rare|-||0|0|0||0
 NE_PORTE_PAS = ["Crochets"]
 # À lancer : nom | dégâts | vitesse | chute | délai | consommé | blocage | rayon en m | effet | durée de la zone en s | forme
 JETS = """
+Gland|16|3200|900|0.8|0|0.3|0||0|p_grenade
+Noix de coco|32|2800|1000|1.6|0|1.5|0||0|p_grenade
+Bombe buisson|20|2300|1100|1.5|1|4|5||0|p_grenade
+Bombe boogie|0|2300|1100|2|1|6|6||0|p_grenade
+Explosif à distance|330|2200|1100|1.5|1|1|6||0|p_grenade
+Grenade blizzard|50|2400|1100|1.5|1|3|7|froid|7|p_grenade
 Leurre sonore|0|2200|1100|3|1|0|0|leurre|12|p_grenade
 Cocktail incendiaire|25|2300|1100|1.2|1|0|3.5|feu|7|p_bouteille
 Bombe à clous|75|2300|1100|1.5|1|0.8|5|saigne|0|p_grenade
