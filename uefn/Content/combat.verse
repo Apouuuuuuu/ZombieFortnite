@@ -203,6 +203,7 @@ combat := class:
                 set P.DernierTir = Maintenant
                 if (T.Munition <> ""):
                     set P.Balles -= 1
+                TournerVers(P, Cible(1))
                 Trait(Bouche, Cible(1), T.Tir)
                 Hote := Jeu.Base().Hote
                 if (T.Rayon > 0.0):
@@ -218,6 +219,12 @@ combat := class:
             else if (Maintenant - AppelVide > 25.0):
                 set AppelVide = Maintenant
                 Jeu.Dire(TexteLibre("{P.Genre.Nom} : plus de munitions ({NomObjet(T.Munition)})"), 3.0)
+
+    # La tourelle pivote vers ce qu'elle vise : sa gueule est la façade de l'objet Fortnite (voir tools/formes.py).
+    TournerVers(P:piece_vivante, But:vector3):void =
+        if (O := P.Corps?):
+            Degres := ArcTan(But.Forward - P.Position.Forward, P.Position.Left - But.Left) * 180.0 / PiFloat
+            Jeu.Magasin().Deplacer(O, P.Position, Degres - 90.0 * O.Forme.Quart, 1.0)
 
     # Prend les munitions chez l'hôte, ou chez celui qui recharge à la main.
     Recharger(P:piece_vivante, T:tourelle):void =

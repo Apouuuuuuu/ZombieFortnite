@@ -862,6 +862,23 @@ jeu_zombie_device := class(creative_device):
                 # La matière, et ce qu'on a en stock.
                 if (Id := M.Pieces[0], G := GenreDe[Id], B := CoutDe(G)[0]):
                     set Cases += array{PlacerBas(AuCentre("{M.Nom} : tu as {Combien(Sac, B.Id)} {NomObjet(B.Id)}", 19.0, NamedColors.Gold), -300.0, -292.0, 600.0, 26.0, 4)}
+            else if (G := C.Genre?):
+                # Une machine : sa photo, son nom et ce qu'elle coûte.
+                set Cases += array:
+                    PlacerBas(texture_block{DefaultImage := Icones.T_case, DefaultTint := MakeColorFromSRGBValues(24, 29, 36)}, -230.0, -256.0, 460.0, 120.0, 1)
+                    PlacerBas(texture_block{DefaultImage := Icones.T_bord, DefaultTint := NamedColors.Gold}, -230.0, -256.0, 460.0, 120.0, 2)
+                    PlacerBas(AuCentre(G.Nom, 20.0, NamedColors.White), -108.0, -246.0, 326.0, 28.0, 4)
+                if (T := ImageDe[G.Id]):
+                    set Cases += array{PlacerBas(texture_block{DefaultImage := T}, -220.0, -248.0, 104.0, 104.0, 3)}
+                Reste := Combien(Sac, G.Id)
+                if (Reste > 0):
+                    set Cases += array{PlacerBas(AuCentre("Tu en as {Reste} dans le sac", 17.0, Vert), -108.0, -202.0, 326.0, 26.0, 4)}
+                else:
+                    for (I -> B : CoutDe(G), I < 4):
+                        Ix := -104.0 + 82.0 * I
+                        if (T := ImageDe[B.Id]):
+                            set Cases += array{PlacerBas(texture_block{DefaultImage := T}, Ix, -208.0, 34.0, 34.0, 4)}
+                        set Cases += array{PlacerBas(AuCentre("{B.Nombre}", 17.0, if (Combien(Sac, B.Id) >= B.Nombre) then Vert else Rouge), Ix + 32.0, -202.0, 44.0, 24.0, 4)}
             Aides := if (C.Barre?) then "Tirer : poser, reste appuyé pour enchaîner     Molette : changer de morceau\nRecharger : changer de matière     S'accroupir : tourner     Viser : sortir" else "Tirer : poser     S'accroupir : tourner\nViser : sortir     Molette : passer aux murs"
             set Cases += array{PlacerBas(AuCentre(Aides, 15.0, MakeColorFromSRGBValues(214, 220, 228)), -400.0, -126.0, 800.0, 46.0, 4)}
             Ecran := canvas{Slots := Cases}

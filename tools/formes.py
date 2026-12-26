@@ -24,7 +24,9 @@ MURS = {k for k in M if re.match(r"(mur_|fenetre_|encadrement_|porte_)", k)} | {
 ESC = {k for k in M if k.startswith("escalier_")}
 # Taille forcée, quand celle de Fortnite ne va pas (trop petit pour être vu, ou plus grand qu'une case).
 TAILLE = dict(x_nid=.24, mine=.26, fosse=.9, broyeur=2.4, armurerie=2.6, cloche_d_alarme=2.2, radio=1.8, chaudron_d_huile=1.6, torche_murale=.55, carriere_de_pierre=.42, camp_de_bucherons=.45, eolienne=1.0, tourelle_automatique_niv_3=.5, tourelle_automatique_niv_1=.62, tourelle_automatique_niv_2=.68, tourelle_a_pompe=.7, canon_a_joueurs=.36, x_coffre=1.0, x_glaciere=1.5, x_outils=1.4, x_valise=1.35, x_munitions=1.0, x_caisse=1.0, x_plan=.9, x_usb=1.6, robot_de_reparation=1.6, mine_a_acide=.6, mine_electrique=.45, mine_a_plasma=.45, mine_gelante=.5, x_panneau=.75, p_caillou=.09, p_bouteille=.7, p_boule=.3, projecteur=.7, sirene_leurre=1.0, enseigne_lumineuse=1.6)
-QUART = {}
+# Les objets Fortnite ont leur façade vers +Y : elle regarde le joueur. Une tourelle, elle, regarde dehors ; les objets déjà posés sur la carte (x_) gardent leur sens.
+TOURELLES = re.findall(r'tourelle\{Id := "(\w+)"', open(os.path.join(C, "donnees.verse"), encoding="utf-8").read() + open(os.path.join(C, "base.verse"), encoding="utf-8").read())
+def quart(k): return 2 if k in TOURELLES or k.startswith("x_") else 0
 def taille(k):
     if k in TAILLE: return TAILLE[k]
     if k in SOLS | MURS | ESC: return 1.0
@@ -40,7 +42,7 @@ for k in M:
     haut = (6 - v["max"][2]) if k in SOLS else (0 if k in MURS | ESC else -z * s)
     if k in ESC: cx, cy = 0, 256
     if k == "x_coffre": cx, cy, haut = 0, 15, 0
-    F[k] = dict(rang=len(F), avant=round(-cx * s, 1), gauche=round(cy * s, 1), haut=round(haut, 1), taille=s, quart=0 if k in MURS | SOLS | ESC else 2, n=RESERVE.get(k, 0))
+    F[k] = dict(rang=len(F), avant=round(-cx * s, 1), gauche=round(cy * s, 1), haut=round(haut, 1), taille=s, quart=quart(k), n=RESERVE.get(k, 0))
 debut = 0
 for k in F:
     F[k]["debut"] = debut if F[k]["n"] else -1; debut += F[k]["n"]

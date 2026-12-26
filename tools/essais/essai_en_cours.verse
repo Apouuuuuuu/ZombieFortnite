@@ -73,6 +73,38 @@ essai := class:
         Sleep(1.0)
         Jeu.Construire(J, "etabli")
         Print("ESSAI apercu etabli {if (Jeu.EnChantier[J]) then "oui" else "non"}")
+        Sleep(25.0)
+        if (C := Jeu.Chantiers[J]) then C.Fin.Signal()
+        Sleep(1.0)
+        Audit(J)
+
+    # Toutes les pièces puis toutes les armes, une par une : ce qui ne sort pas est écrit.
+    Audit(J:player)<suspends>:void =
+        var Bonnes:int = 0
+        for (G : ToutesPieces + PiecesNouvelles):
+            Jeu.Base().Creer(piece_sauvee{Id := G.Id, X := -9, Y := 9, Etage := 0, Quart := 0}, G)
+            Sleep(0.12)
+            L := Jeu.Base().Pieces
+            if (P := L[L.Length - 1], P.Donnee.Id = G.Id):
+                if (P.Corps?):
+                    set Bonnes += 1
+                else:
+                    Print("ESSAI AUDIT sans corps {G.Id}")
+                Jeu.Base().Effacer(P)
+                set Jeu.Base().Pieces = for (A : L, A <> P) do A
+            Sleep(0.05)
+        Print("ESSAI AUDIT pieces bonnes {Bonnes}")
+        var Armes:int = 0
+        for (Id : ArmesPortees + (for (A : ArmesNouvelles) do A.Id)):
+            Jeu.Arsenal().Reprendre(J, "")
+            Jeu.Arsenal().Porter(J, Id)
+            Sleep(0.15)
+            if (L := Jeu.Arsenal().Portes[J], O := L[0], O.Item.GetParent[]):
+                set Armes += 1
+            else:
+                Print("ESSAI AUDIT arme absente {Id}")
+        Jeu.Arsenal().Reprendre(J, "")
+        Print("ESSAI AUDIT armes bonnes {Armes}")
 
     # Combien de zombies avancent, combien restent plantés.
     Suivre(J:player, P:fort_character)<suspends>:void =

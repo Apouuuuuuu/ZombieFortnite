@@ -48,105 +48,105 @@ FormeDe:[string]forme = map:
     "porte_a_energie" => forme{Rang := 31, Avant := 0.0, Gauche := 0.0, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := 610, Nombre := 4}
     "mur_peint_bleu" => forme{Rang := 32, Avant := 0.0, Gauche := 0.0, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := 614, Nombre := 12}
     "mur_peint_rouge" => forme{Rang := 33, Avant := 0.0, Gauche := 0.0, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := 626, Nombre := 12}
-    "etabli" => forme{Rang := 34, Avant := -0.0, Gauche := 35.0, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "etabli_de_reparation" => forme{Rang := 35, Avant := -0.0, Gauche := 0.0, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "feu_de_camp" => forme{Rang := 36, Avant := -0.0, Gauche := 0.0, Haut := 2.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "coffre_en_bois" => forme{Rang := 37, Avant := -0.0, Gauche := -0.5, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "lit" => forme{Rang := 38, Avant := -4.5, Gauche := 3.0, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "potager" => forme{Rang := 39, Avant := 6.0, Gauche := 0.5, Haut := 6.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "torche_murale" => forme{Rang := 40, Avant := 1.1, Gauche := 24.8, Haut := 46.8, Taille := 0.55, Quart := 2, Debut := -1, Nombre := 0}
-    "camp_de_bucherons" => forme{Rang := 41, Avant := 4.3, Gauche := 0.2, Haut := 4.0, Taille := 0.45, Quart := 2, Debut := -1, Nombre := 0}
-    "carriere_de_pierre" => forme{Rang := 42, Avant := 5.0, Gauche := -11.8, Haut := 115.5, Taille := 0.42, Quart := 2, Debut := -1, Nombre := 0}
-    "collecteur_d_eau" => forme{Rang := 43, Avant := 21.5, Gauche := 9.5, Haut := 1.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "pics_en_bois" => forme{Rang := 44, Avant := 3.3, Gauche := 25.4, Haut := 3.8, Taille := 0.939, Quart := 2, Debut := 638, Nombre := 10}
-    "sacs_de_sable" => forme{Rang := 45, Avant := -126.0, Gauche := 0.5, Haut := 3.0, Taille := 1.0, Quart := 2, Debut := 648, Nombre := 10}
-    "barricade_en_bois" => forme{Rang := 46, Avant := -67.0, Gauche := 14.0, Haut := 8.0, Taille := 1.0, Quart := 2, Debut := 658, Nombre := 10}
-    "cloche_d_alarme" => forme{Rang := 47, Avant := -0.0, Gauche := 0.0, Haut := 281.6, Taille := 2.2, Quart := 2, Debut := -1, Nombre := 0}
-    "douve_de_pieux" => forme{Rang := 48, Avant := -234.0, Gauche := 0.0, Haut := 0.0, Taille := 0.878, Quart := 2, Debut := 668, Nombre := 10}
-    "forge" => forme{Rang := 49, Avant := -0.5, Gauche := -2.5, Haut := 1.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "canape" => forme{Rang := 50, Avant := 1.0, Gauche := 43.0, Haut := 1.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "etabli_renforce" => forme{Rang := 51, Avant := -0.0, Gauche := 35.0, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "table_de_soins" => forme{Rang := 52, Avant := -6.5, Gauche := 0.0, Haut := 1.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "barbeles" => forme{Rang := 53, Avant := -226.8, Gauche := -4.4, Haut := 2.6, Taille := 0.879, Quart := 2, Debut := 678, Nombre := 10}
-    "broyeur" => forme{Rang := 54, Avant := -1.2, Gauche := 0.0, Haut := 0.0, Taille := 2.4, Quart := 2, Debut := -1, Nombre := 0}
-    "tour_de_guet" => forme{Rang := 55, Avant := -0.0, Gauche := 0.0, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "coffre_en_metal" => forme{Rang := 56, Avant := 4.6, Gauche := -0.7, Haut := 0.0, Taille := 1.313, Quart := 2, Debut := -1, Nombre := 0}
-    "piege_a_ours" => forme{Rang := 57, Avant := 0.5, Gauche := 1.5, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := 688, Nombre := 10}
-    "chausse_trappes" => forme{Rang := 58, Avant := 24.5, Gauche := 9.5, Haut := 1.0, Taille := 1.0, Quart := 2, Debut := 698, Nombre := 10}
-    "filet_tombant" => forme{Rang := 59, Avant := -0.0, Gauche := 0.0, Haut := 166.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "socle_a_trophee" => forme{Rang := 60, Avant := -0.0, Gauche := 0.0, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "marmite" => forme{Rang := 61, Avant := 14.5, Gauche := 0.0, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "atelier_d_armes" => forme{Rang := 62, Avant := -2.0, Gauche := -2.0, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "garage" => forme{Rang := 63, Avant := -0.0, Gauche := 246.6, Haut := -40.0, Taille := 0.952, Quart := 2, Debut := -1, Nombre := 0}
-    "laboratoire" => forme{Rang := 64, Avant := -0.0, Gauche := 0.0, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "chaine_d_assemblage" => forme{Rang := 65, Avant := 10.0, Gauche := -4.0, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "forge_a_acier" => forme{Rang := 66, Avant := -6.6, Gauche := -9.9, Haut := 5.7, Taille := 0.945, Quart := 2, Debut := -1, Nombre := 0}
-    "chaine_d_armement" => forme{Rang := 67, Avant := -5.5, Gauche := 7.0, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "chaine_d_assemblage_ii" => forme{Rang := 68, Avant := 14.5, Gauche := 34.0, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "four_electrique" => forme{Rang := 69, Avant := -0.0, Gauche := 55.5, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "table_de_soins_electrique" => forme{Rang := 70, Avant := -11.0, Gauche := -1.0, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "cuisiniere_electrique" => forme{Rang := 71, Avant := 0.6, Gauche := 46.4, Haut := -1.2, Taille := 1.204, Quart := 2, Debut := -1, Nombre := 0}
-    "raffinerie" => forme{Rang := 72, Avant := -0.0, Gauche := 0.0, Haut := -1.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "chaine_d_armement_ii" => forme{Rang := 73, Avant := -0.0, Gauche := 0.0, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "raffinerie_avancee" => forme{Rang := 74, Avant := -223.0, Gauche := 0.0, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "four_geant" => forme{Rang := 75, Avant := -0.0, Gauche := 15.5, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "etabli_de_pointe" => forme{Rang := 76, Avant := -0.0, Gauche := -3.5, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "generateur_a_manivelle" => forme{Rang := 77, Avant := 2.5, Gauche := 13.5, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "generateur_a_essence" => forme{Rang := 78, Avant := 1.0, Gauche := 16.5, Haut := 1.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "generateur_a_charbon" => forme{Rang := 79, Avant := 12.5, Gauche := -2.5, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "batterie_de_stockage" => forme{Rang := 80, Avant := -0.0, Gauche := 0.0, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "panneau_solaire" => forme{Rang := 81, Avant := -0.5, Gauche := -13.3, Haut := 2.8, Taille := 0.95, Quart := 2, Debut := -1, Nombre := 0}
-    "eolienne" => forme{Rang := 82, Avant := -7.5, Gauche := 96.0, Haut := 94.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "grand_generateur" => forme{Rang := 83, Avant := 17.5, Gauche := 9.0, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "generateur_a_noyau" => forme{Rang := 84, Avant := -57.5, Gauche := 0.0, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "mine_de_ferraille" => forme{Rang := 85, Avant := 0.5, Gauche := 84.5, Haut := -22.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "pompe_a_eau" => forme{Rang := 86, Avant := -7.0, Gauche := 0.0, Haut := 2.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "serre" => forme{Rang := 87, Avant := 7.8, Gauche := 0.0, Haut := 0.0, Taille := 0.866, Quart := 2, Debut := -1, Nombre := 0}
-    "tapis_roulant" => forme{Rang := 88, Avant := -0.0, Gauche := -240.1, Haut := 0.0, Taille := 0.938, Quart := 2, Debut := -1, Nombre := 0}
-    "mine_de_charbon" => forme{Rang := 89, Avant := -0.0, Gauche := 84.0, Haut := -24.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "pompe_a_petrole" => forme{Rang := 90, Avant := 0.5, Gauche := 3.0, Haut := 6.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "foreuse" => forme{Rang := 91, Avant := -0.0, Gauche := 94.7, Haut := 1.6, Taille := 0.799, Quart := 2, Debut := -1, Nombre := 0}
-    "mine_de_soufre" => forme{Rang := 92, Avant := -0.0, Gauche := -59.0, Haut := 8.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "derrick" => forme{Rang := 93, Avant := -2.5, Gauche := 0.0, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "extracteur_profond" => forme{Rang := 94, Avant := -0.0, Gauche := -7.0, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "duplicateur" => forme{Rang := 95, Avant := -0.0, Gauche := -8.5, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "ferme_automatique" => forme{Rang := 96, Avant := -1.0, Gauche := 13.5, Haut := 1.0, Taille := 0.998, Quart := 2, Debut := -1, Nombre := 0}
-    "armurerie" => forme{Rang := 97, Avant := -2.6, Gauche := 1.3, Haut := 0.0, Taille := 2.6, Quart := 2, Debut := -1, Nombre := 0}
-    "refrigerateur" => forme{Rang := 98, Avant := -0.0, Gauche := 60.0, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "citerne" => forme{Rang := 99, Avant := -0.0, Gauche := -4.5, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "coffre_en_acier" => forme{Rang := 100, Avant := 5.0, Gauche := 3.5, Haut := 4.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "coffre_blinde" => forme{Rang := 101, Avant := -0.0, Gauche := 54.0, Haut := 0.0, Taille := 1.368, Quart := 2, Debut := -1, Nombre := 0}
-    "coffre_quantique" => forme{Rang := 102, Avant := 2.0, Gauche := 0.0, Haut := -1.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "table_de_cartes" => forme{Rang := 103, Avant := -0.0, Gauche := 0.0, Haut := 3.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "infirmerie" => forme{Rang := 104, Avant := -0.0, Gauche := 0.0, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "bon_lit" => forme{Rang := 105, Avant := -107.0, Gauche := 139.0, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "radio" => forme{Rang := 106, Avant := -43.2, Gauche := -66.6, Haut := 0.0, Taille := 1.8, Quart := 2, Debut := -1, Nombre := 0}
-    "lits_superposes" => forme{Rang := 107, Avant := -0.0, Gauche := 5.0, Haut := -1.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "salle_d_entrainement" => forme{Rang := 108, Avant := -0.0, Gauche := -3.0, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "chauffage_electrique" => forme{Rang := 109, Avant := -0.0, Gauche := 0.0, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "centre_de_commande" => forme{Rang := 110, Avant := 108.5, Gauche := -96.0, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "infirmerie_de_pointe" => forme{Rang := 111, Avant := -0.0, Gauche := 0.0, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "lampe" => forme{Rang := 112, Avant := -69.8, Gauche := -0.5, Haut := -1.0, Taille := 0.97, Quart := 2, Debut := -1, Nombre := 0}
-    "enseigne_lumineuse" => forme{Rang := 113, Avant := -4.0, Gauche := 30.4, Haut := 115.2, Taille := 1.6, Quart := 2, Debut := -1, Nombre := 0}
-    "ecran_geant" => forme{Rang := 114, Avant := -0.0, Gauche := 9.0, Haut := 107.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "piscine" => forme{Rang := 115, Avant := -0.0, Gauche := 0.5, Haut := 1.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "monument" => forme{Rang := 116, Avant := -0.0, Gauche := 9.0, Haut := 11.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "barricade_en_pierre" => forme{Rang := 117, Avant := -0.0, Gauche := 0.0, Haut := 0.9, Taille := 0.892, Quart := 2, Debut := 708, Nombre := 10}
-    "chaudron_d_huile" => forme{Rang := 118, Avant := -2.4, Gauche := 0.8, Haut := 3.2, Taille := 1.6, Quart := 2, Debut := -1, Nombre := 0}
-    "barricade_en_metal" => forme{Rang := 119, Avant := -130.5, Gauche := 0.0, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := 718, Nombre := 10}
-    "barbeles_electriques" => forme{Rang := 120, Avant := 0.9, Gauche := 0.4, Haut := 8.9, Taille := 0.889, Quart := 2, Debut := -1, Nombre := 0}
-    "lames_tournantes" => forme{Rang := 121, Avant := -2.8, Gauche := -240.1, Haut := 0.0, Taille := 0.938, Quart := 2, Debut := -1, Nombre := 0}
+    "etabli" => forme{Rang := 34, Avant := -0.0, Gauche := 35.0, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "etabli_de_reparation" => forme{Rang := 35, Avant := -0.0, Gauche := 0.0, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "feu_de_camp" => forme{Rang := 36, Avant := -0.0, Gauche := 0.0, Haut := 2.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "coffre_en_bois" => forme{Rang := 37, Avant := -0.0, Gauche := -0.5, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "lit" => forme{Rang := 38, Avant := -4.5, Gauche := 3.0, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "potager" => forme{Rang := 39, Avant := 6.0, Gauche := 0.5, Haut := 6.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "torche_murale" => forme{Rang := 40, Avant := 1.1, Gauche := 24.8, Haut := 46.8, Taille := 0.55, Quart := 0, Debut := -1, Nombre := 0}
+    "camp_de_bucherons" => forme{Rang := 41, Avant := 4.3, Gauche := 0.2, Haut := 4.0, Taille := 0.45, Quart := 0, Debut := -1, Nombre := 0}
+    "carriere_de_pierre" => forme{Rang := 42, Avant := 5.0, Gauche := -11.8, Haut := 115.5, Taille := 0.42, Quart := 0, Debut := -1, Nombre := 0}
+    "collecteur_d_eau" => forme{Rang := 43, Avant := 21.5, Gauche := 9.5, Haut := 1.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "pics_en_bois" => forme{Rang := 44, Avant := 3.3, Gauche := 25.4, Haut := 3.8, Taille := 0.939, Quart := 0, Debut := 638, Nombre := 10}
+    "sacs_de_sable" => forme{Rang := 45, Avant := -126.0, Gauche := 0.5, Haut := 3.0, Taille := 1.0, Quart := 0, Debut := 648, Nombre := 10}
+    "barricade_en_bois" => forme{Rang := 46, Avant := -67.0, Gauche := 14.0, Haut := 8.0, Taille := 1.0, Quart := 0, Debut := 658, Nombre := 10}
+    "cloche_d_alarme" => forme{Rang := 47, Avant := -0.0, Gauche := 0.0, Haut := 281.6, Taille := 2.2, Quart := 0, Debut := -1, Nombre := 0}
+    "douve_de_pieux" => forme{Rang := 48, Avant := -234.0, Gauche := 0.0, Haut := 0.0, Taille := 0.878, Quart := 0, Debut := 668, Nombre := 10}
+    "forge" => forme{Rang := 49, Avant := -0.5, Gauche := -2.5, Haut := 1.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "canape" => forme{Rang := 50, Avant := 1.0, Gauche := 43.0, Haut := 1.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "etabli_renforce" => forme{Rang := 51, Avant := -0.0, Gauche := 35.0, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "table_de_soins" => forme{Rang := 52, Avant := -6.5, Gauche := 0.0, Haut := 1.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "barbeles" => forme{Rang := 53, Avant := -226.8, Gauche := -4.4, Haut := 2.6, Taille := 0.879, Quart := 0, Debut := 678, Nombre := 10}
+    "broyeur" => forme{Rang := 54, Avant := -1.2, Gauche := 0.0, Haut := 0.0, Taille := 2.4, Quart := 0, Debut := -1, Nombre := 0}
+    "tour_de_guet" => forme{Rang := 55, Avant := -0.0, Gauche := 0.0, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "coffre_en_metal" => forme{Rang := 56, Avant := 4.6, Gauche := -0.7, Haut := 0.0, Taille := 1.313, Quart := 0, Debut := -1, Nombre := 0}
+    "piege_a_ours" => forme{Rang := 57, Avant := 0.5, Gauche := 1.5, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := 688, Nombre := 10}
+    "chausse_trappes" => forme{Rang := 58, Avant := 24.5, Gauche := 9.5, Haut := 1.0, Taille := 1.0, Quart := 0, Debut := 698, Nombre := 10}
+    "filet_tombant" => forme{Rang := 59, Avant := -0.0, Gauche := 0.0, Haut := 166.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "socle_a_trophee" => forme{Rang := 60, Avant := -0.0, Gauche := 0.0, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "marmite" => forme{Rang := 61, Avant := 14.5, Gauche := 0.0, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "atelier_d_armes" => forme{Rang := 62, Avant := -2.0, Gauche := -2.0, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "garage" => forme{Rang := 63, Avant := -0.0, Gauche := 246.6, Haut := -40.0, Taille := 0.952, Quart := 0, Debut := -1, Nombre := 0}
+    "laboratoire" => forme{Rang := 64, Avant := -0.0, Gauche := 0.0, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "chaine_d_assemblage" => forme{Rang := 65, Avant := 10.0, Gauche := -4.0, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "forge_a_acier" => forme{Rang := 66, Avant := -6.6, Gauche := -9.9, Haut := 5.7, Taille := 0.945, Quart := 0, Debut := -1, Nombre := 0}
+    "chaine_d_armement" => forme{Rang := 67, Avant := -5.5, Gauche := 7.0, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "chaine_d_assemblage_ii" => forme{Rang := 68, Avant := 14.5, Gauche := 34.0, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "four_electrique" => forme{Rang := 69, Avant := -0.0, Gauche := 55.5, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "table_de_soins_electrique" => forme{Rang := 70, Avant := -11.0, Gauche := -1.0, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "cuisiniere_electrique" => forme{Rang := 71, Avant := 0.6, Gauche := 46.4, Haut := -1.2, Taille := 1.204, Quart := 0, Debut := -1, Nombre := 0}
+    "raffinerie" => forme{Rang := 72, Avant := -0.0, Gauche := 0.0, Haut := -1.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "chaine_d_armement_ii" => forme{Rang := 73, Avant := -0.0, Gauche := 0.0, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "raffinerie_avancee" => forme{Rang := 74, Avant := -223.0, Gauche := 0.0, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "four_geant" => forme{Rang := 75, Avant := -0.0, Gauche := 15.5, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "etabli_de_pointe" => forme{Rang := 76, Avant := -0.0, Gauche := -3.5, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "generateur_a_manivelle" => forme{Rang := 77, Avant := 2.5, Gauche := 13.5, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "generateur_a_essence" => forme{Rang := 78, Avant := 1.0, Gauche := 16.5, Haut := 1.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "generateur_a_charbon" => forme{Rang := 79, Avant := 12.5, Gauche := -2.5, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "batterie_de_stockage" => forme{Rang := 80, Avant := -0.0, Gauche := 0.0, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "panneau_solaire" => forme{Rang := 81, Avant := -0.5, Gauche := -13.3, Haut := 2.8, Taille := 0.95, Quart := 0, Debut := -1, Nombre := 0}
+    "eolienne" => forme{Rang := 82, Avant := -7.5, Gauche := 96.0, Haut := 94.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "grand_generateur" => forme{Rang := 83, Avant := 17.5, Gauche := 9.0, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "generateur_a_noyau" => forme{Rang := 84, Avant := -57.5, Gauche := 0.0, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "mine_de_ferraille" => forme{Rang := 85, Avant := 0.5, Gauche := 84.5, Haut := -22.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "pompe_a_eau" => forme{Rang := 86, Avant := -7.0, Gauche := 0.0, Haut := 2.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "serre" => forme{Rang := 87, Avant := 7.8, Gauche := 0.0, Haut := 0.0, Taille := 0.866, Quart := 0, Debut := -1, Nombre := 0}
+    "tapis_roulant" => forme{Rang := 88, Avant := -0.0, Gauche := -240.1, Haut := 0.0, Taille := 0.938, Quart := 0, Debut := -1, Nombre := 0}
+    "mine_de_charbon" => forme{Rang := 89, Avant := -0.0, Gauche := 84.0, Haut := -24.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "pompe_a_petrole" => forme{Rang := 90, Avant := 0.5, Gauche := 3.0, Haut := 6.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "foreuse" => forme{Rang := 91, Avant := -0.0, Gauche := 94.7, Haut := 1.6, Taille := 0.799, Quart := 0, Debut := -1, Nombre := 0}
+    "mine_de_soufre" => forme{Rang := 92, Avant := -0.0, Gauche := -59.0, Haut := 8.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "derrick" => forme{Rang := 93, Avant := -2.5, Gauche := 0.0, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "extracteur_profond" => forme{Rang := 94, Avant := -0.0, Gauche := -7.0, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "duplicateur" => forme{Rang := 95, Avant := -0.0, Gauche := -8.5, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "ferme_automatique" => forme{Rang := 96, Avant := -1.0, Gauche := 13.5, Haut := 1.0, Taille := 0.998, Quart := 0, Debut := -1, Nombre := 0}
+    "armurerie" => forme{Rang := 97, Avant := -2.6, Gauche := 1.3, Haut := 0.0, Taille := 2.6, Quart := 0, Debut := -1, Nombre := 0}
+    "refrigerateur" => forme{Rang := 98, Avant := -0.0, Gauche := 60.0, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "citerne" => forme{Rang := 99, Avant := -0.0, Gauche := -4.5, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "coffre_en_acier" => forme{Rang := 100, Avant := 5.0, Gauche := 3.5, Haut := 4.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "coffre_blinde" => forme{Rang := 101, Avant := -0.0, Gauche := 54.0, Haut := 0.0, Taille := 1.368, Quart := 0, Debut := -1, Nombre := 0}
+    "coffre_quantique" => forme{Rang := 102, Avant := 2.0, Gauche := 0.0, Haut := -1.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "table_de_cartes" => forme{Rang := 103, Avant := -0.0, Gauche := 0.0, Haut := 3.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "infirmerie" => forme{Rang := 104, Avant := -0.0, Gauche := 0.0, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "bon_lit" => forme{Rang := 105, Avant := -107.0, Gauche := 139.0, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "radio" => forme{Rang := 106, Avant := -43.2, Gauche := -66.6, Haut := 0.0, Taille := 1.8, Quart := 0, Debut := -1, Nombre := 0}
+    "lits_superposes" => forme{Rang := 107, Avant := -0.0, Gauche := 5.0, Haut := -1.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "salle_d_entrainement" => forme{Rang := 108, Avant := -0.0, Gauche := -3.0, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "chauffage_electrique" => forme{Rang := 109, Avant := -0.0, Gauche := 0.0, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "centre_de_commande" => forme{Rang := 110, Avant := 108.5, Gauche := -96.0, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "infirmerie_de_pointe" => forme{Rang := 111, Avant := -0.0, Gauche := 0.0, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "lampe" => forme{Rang := 112, Avant := -69.8, Gauche := -0.5, Haut := -1.0, Taille := 0.97, Quart := 0, Debut := -1, Nombre := 0}
+    "enseigne_lumineuse" => forme{Rang := 113, Avant := -4.0, Gauche := 30.4, Haut := 115.2, Taille := 1.6, Quart := 0, Debut := -1, Nombre := 0}
+    "ecran_geant" => forme{Rang := 114, Avant := -0.0, Gauche := 9.0, Haut := 107.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "piscine" => forme{Rang := 115, Avant := -0.0, Gauche := 0.5, Haut := 1.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "monument" => forme{Rang := 116, Avant := -0.0, Gauche := 9.0, Haut := 11.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "barricade_en_pierre" => forme{Rang := 117, Avant := -0.0, Gauche := 0.0, Haut := 0.9, Taille := 0.892, Quart := 0, Debut := 708, Nombre := 10}
+    "chaudron_d_huile" => forme{Rang := 118, Avant := -2.4, Gauche := 0.8, Haut := 3.2, Taille := 1.6, Quart := 0, Debut := -1, Nombre := 0}
+    "barricade_en_metal" => forme{Rang := 119, Avant := -130.5, Gauche := 0.0, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := 718, Nombre := 10}
+    "barbeles_electriques" => forme{Rang := 120, Avant := 0.9, Gauche := 0.4, Haut := 8.9, Taille := 0.889, Quart := 0, Debut := -1, Nombre := 0}
+    "lames_tournantes" => forme{Rang := 121, Avant := -2.8, Gauche := -240.1, Haut := 0.0, Taille := 0.938, Quart := 0, Debut := -1, Nombre := 0}
     "mur_electrifie" => forme{Rang := 122, Avant := 0.0, Gauche := 0.0, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
     "mur_aimante" => forme{Rang := 123, Avant := 0.0, Gauche := 0.0, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
-    "barricade_blindee" => forme{Rang := 124, Avant := 1.4, Gauche := 31.9, Haut := 9.2, Taille := 0.925, Quart := 2, Debut := 728, Nombre := 10}
+    "barricade_blindee" => forme{Rang := 124, Avant := 1.4, Gauche := 31.9, Haut := 9.2, Taille := 0.925, Quart := 0, Debut := 728, Nombre := 10}
     "mur_laser" => forme{Rang := 125, Avant := 0.0, Gauche := 0.0, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
-    "barricade_irradiee" => forme{Rang := 126, Avant := -0.0, Gauche := 4.5, Haut := 10.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "fosse" => forme{Rang := 127, Avant := -0.0, Gauche := 230.4, Haut := 27.9, Taille := 0.9, Quart := 2, Debut := 738, Nombre := 10}
-    "mine" => forme{Rang := 128, Avant := 0.1, Gauche := 66.4, Haut := 8.1, Taille := 0.26, Quart := 2, Debut := 748, Nombre := 10}
-    "mine_electrique" => forme{Rang := 129, Avant := -0.0, Gauche := 0.0, Haut := 0.0, Taille := 0.45, Quart := 2, Debut := -1, Nombre := 0}
-    "mine_a_acide" => forme{Rang := 130, Avant := -0.0, Gauche := 0.0, Haut := 0.0, Taille := 0.6, Quart := 2, Debut := -1, Nombre := 0}
-    "plaque_electrique" => forme{Rang := 131, Avant := -0.0, Gauche := 0.0, Haut := 4.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "mine_a_fragmentation" => forme{Rang := 132, Avant := -0.0, Gauche := 0.0, Haut := 0.0, Taille := 1.354, Quart := 2, Debut := -1, Nombre := 0}
+    "barricade_irradiee" => forme{Rang := 126, Avant := -0.0, Gauche := 4.5, Haut := 10.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "fosse" => forme{Rang := 127, Avant := -0.0, Gauche := 230.4, Haut := 27.9, Taille := 0.9, Quart := 0, Debut := 738, Nombre := 10}
+    "mine" => forme{Rang := 128, Avant := 0.1, Gauche := 66.4, Haut := 8.1, Taille := 0.26, Quart := 0, Debut := 748, Nombre := 10}
+    "mine_electrique" => forme{Rang := 129, Avant := -0.0, Gauche := 0.0, Haut := 0.0, Taille := 0.45, Quart := 0, Debut := -1, Nombre := 0}
+    "mine_a_acide" => forme{Rang := 130, Avant := -0.0, Gauche := 0.0, Haut := 0.0, Taille := 0.6, Quart := 0, Debut := -1, Nombre := 0}
+    "plaque_electrique" => forme{Rang := 131, Avant := -0.0, Gauche := 0.0, Haut := 4.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "mine_a_fragmentation" => forme{Rang := 132, Avant := -0.0, Gauche := 0.0, Haut := 0.0, Taille := 1.354, Quart := 0, Debut := -1, Nombre := 0}
     "catapulte" => forme{Rang := 133, Avant := -0.0, Gauche := 85.6, Haut := 1.7, Taille := 0.848, Quart := 2, Debut := -1, Nombre := 0}
     "arbalete_fixe" => forme{Rang := 134, Avant := -2.0, Gauche := -2.0, Haut := 1.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
     "canon_de_rempart" => forme{Rang := 135, Avant := -0.0, Gauche := 2.5, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
@@ -164,30 +164,30 @@ FormeDe:[string]forme = map:
     "tourelle_tesla" => forme{Rang := 147, Avant := -0.0, Gauche := 33.5, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
     "tourelle_laser" => forme{Rang := 148, Avant := -0.0, Gauche := 30.0, Haut := 6.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
     "tourelle_a_plasma" => forme{Rang := 149, Avant := -0.0, Gauche := 0.0, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "projecteur" => forme{Rang := 150, Avant := -163.4, Gauche := 0.0, Haut := 0.0, Taille := 0.7, Quart := 2, Debut := -1, Nombre := 0}
-    "sirene_leurre" => forme{Rang := 151, Avant := -0.0, Gauche := 7.5, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "ventilateur" => forme{Rang := 152, Avant := -0.0, Gauche := 2.5, Haut := 1.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "robot_de_reparation" => forme{Rang := 153, Avant := -1.6, Gauche := 10.4, Haut := 0.0, Taille := 1.6, Quart := 2, Debut := -1, Nombre := 0}
-    "drone_de_surveillance" => forme{Rang := 154, Avant := -0.0, Gauche := 0.0, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "champ_de_force" => forme{Rang := 155, Avant := -0.0, Gauche := 8.5, Haut := 2.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "canon_a_joueurs" => forme{Rang := 156, Avant := -0.0, Gauche := 0.7, Haut := 207.4, Taille := 0.36, Quart := 2, Debut := -1, Nombre := 0}
-    "teleporteur" => forme{Rang := 157, Avant := 7.0, Gauche := 6.0, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
+    "projecteur" => forme{Rang := 150, Avant := -163.4, Gauche := 0.0, Haut := 0.0, Taille := 0.7, Quart := 0, Debut := -1, Nombre := 0}
+    "sirene_leurre" => forme{Rang := 151, Avant := -0.0, Gauche := 7.5, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "ventilateur" => forme{Rang := 152, Avant := -0.0, Gauche := 2.5, Haut := 1.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "robot_de_reparation" => forme{Rang := 153, Avant := -1.6, Gauche := 10.4, Haut := 0.0, Taille := 1.6, Quart := 0, Debut := -1, Nombre := 0}
+    "drone_de_surveillance" => forme{Rang := 154, Avant := -0.0, Gauche := 0.0, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "champ_de_force" => forme{Rang := 155, Avant := -0.0, Gauche := 8.5, Haut := 2.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
+    "canon_a_joueurs" => forme{Rang := 156, Avant := -0.0, Gauche := 0.7, Haut := 207.4, Taille := 0.36, Quart := 0, Debut := -1, Nombre := 0}
+    "teleporteur" => forme{Rang := 157, Avant := 7.0, Gauche := 6.0, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
     "baliste_geante" => forme{Rang := 158, Avant := 16.0, Gauche := -11.5, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
     "aimant_geant" => forme{Rang := 159, Avant := -2.5, Gauche := 34.5, Haut := 2.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "foreuse_chauffante" => forme{Rang := 160, Avant := -0.0, Gauche := 3.5, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
+    "foreuse_chauffante" => forme{Rang := 160, Avant := -0.0, Gauche := 3.5, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
     "canon_a_impulsion" => forme{Rang := 161, Avant := -0.0, Gauche := 0.0, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
-    "purificateur_d_air" => forme{Rang := 162, Avant := 7.5, Gauche := 17.0, Haut := 1.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
+    "purificateur_d_air" => forme{Rang := 162, Avant := 7.5, Gauche := 17.0, Haut := 1.0, Taille := 1.0, Quart := 0, Debut := -1, Nombre := 0}
     "x_coffre" => forme{Rang := 163, Avant := 0.0, Gauche := 15.0, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
     "x_etal" => forme{Rang := 164, Avant := -6.0, Gauche := 18.5, Haut := 0.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}
     "x_panneau" => forme{Rang := 165, Avant := 4.1, Gauche := 0.0, Haut := 0.0, Taille := 0.75, Quart := 2, Debut := -1, Nombre := 0}
     "x_nid" => forme{Rang := 166, Avant := -1.0, Gauche := -3.4, Haut := 276.7, Taille := 0.24, Quart := 2, Debut := -1, Nombre := 0}
     "x_plan" => forme{Rang := 167, Avant := -0.0, Gauche := 8.1, Haut := 36.9, Taille := 0.9, Quart := 2, Debut := -1, Nombre := 0}
-    "mine_gelante" => forme{Rang := 168, Avant := 1.8, Gauche := 0.0, Haut := 0.0, Taille := 0.5, Quart := 2, Debut := -1, Nombre := 0}
-    "mine_a_plasma" => forme{Rang := 169, Avant := -0.0, Gauche := 0.0, Haut := -0.5, Taille := 0.45, Quart := 2, Debut := -1, Nombre := 0}
+    "mine_gelante" => forme{Rang := 168, Avant := 1.8, Gauche := 0.0, Haut := 0.0, Taille := 0.5, Quart := 0, Debut := -1, Nombre := 0}
+    "mine_a_plasma" => forme{Rang := 169, Avant := -0.0, Gauche := 0.0, Haut := -0.5, Taille := 0.45, Quart := 0, Debut := -1, Nombre := 0}
     "x_usb" => forme{Rang := 170, Avant := -35.2, Gauche := 39.2, Haut := 0.0, Taille := 1.6, Quart := 2, Debut := -1, Nombre := 0}
-    "p_caillou" => forme{Rang := 171, Avant := -0.4, Gauche := -0.4, Haut := 7.1, Taille := 0.09, Quart := 2, Debut := -1, Nombre := 0}
-    "p_bouteille" => forme{Rang := 172, Avant := -0.0, Gauche := 0.0, Haut := 0.0, Taille := 0.7, Quart := 2, Debut := -1, Nombre := 0}
-    "p_boule" => forme{Rang := 173, Avant := 0.6, Gauche := -0.8, Haut := 31.8, Taille := 0.3, Quart := 2, Debut := -1, Nombre := 0}
+    "p_caillou" => forme{Rang := 171, Avant := -0.4, Gauche := -0.4, Haut := 7.1, Taille := 0.09, Quart := 0, Debut := -1, Nombre := 0}
+    "p_bouteille" => forme{Rang := 172, Avant := -0.0, Gauche := 0.0, Haut := 0.0, Taille := 0.7, Quart := 0, Debut := -1, Nombre := 0}
+    "p_boule" => forme{Rang := 173, Avant := 0.6, Gauche := -0.8, Haut := 31.8, Taille := 0.3, Quart := 0, Debut := -1, Nombre := 0}
     "mur_peint_blanc" => forme{Rang := 174, Avant := 0.0, Gauche := 0.0, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := 758, Nombre := 12}
     "mur_peint_jaune" => forme{Rang := 175, Avant := 0.0, Gauche := 0.0, Haut := 0.0, Taille := 1.0, Quart := 0, Debut := 770, Nombre := 12}
     "x_munitions" => forme{Rang := 176, Avant := -0.0, Gauche := 0.5, Haut := 1.0, Taille := 1.0, Quart := 2, Debut := -1, Nombre := 0}

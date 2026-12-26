@@ -186,9 +186,10 @@ menu_joueur := class:
         if (Vue := ImageTechno[T.Id]):
             set Cases += array{Poser(Image(Vue, if (Connue? or Ouverte?) then NamedColors.White else MakeColorFromSRGBValues(110, 116, 126)), X + 6.0, Y + 4.0, 64.0, 64.0, 3)}
         # Ce qu'il faudra pour le fabriquer, en petites images.
-        for (I -> C : T.Cout, I < 4, Colonne := Mod[I, 2], Rang := Quotient[I, 2]):
-            Ix := X + 74.0 + 52.0 * Colonne
-            Iy := Y + 38.0 - (if (T.Cout.Length > 2) then 4.0 else -6.0) + 25.0 * Rang - (if (T.Cout.Length > 2) then 0.0 else 4.0)
+        # L'un sous l'autre, entre l'image et le prix ; un quatrième passe à droite, sous le prix.
+        for (I -> C : T.Cout, I < 4):
+            Ix := X + 74.0 + (if (I = 3) then 52.0 else 0.0)
+            Iy := Y + (if (T.Cout.Length < 3) then 14.0 else 3.0) + 22.0 * (if (I = 3) then 2 else I)
             if (Vue := Jeu.ImagePour[Joueur, C.Id]):
                 set Cases += array{Poser(Image(Vue, if (Connue? or Ouverte?) then NamedColors.White else MakeColorFromSRGBValues(110, 116, 126)), Ix, Iy, 22.0, 22.0, 3)}
             set Cases += array{Poser(TexteAligne("{C.Nombre}", 13.0, Encre, text_justification.Left), Ix + 23.0, Iy + 2.0, 30.0, 18.0, 4)}
@@ -239,9 +240,16 @@ menu_joueur := class:
             Poser(color_block{DefaultColor := MakeColorFromSRGBValues(24, 32, 42), DefaultOpacity := 1.0}, -620.0, -430.0, 1240.0, 96.0, 1)
             Poser(color_block{DefaultColor := MakeColorFromSRGBValues(110, 220, 120), DefaultOpacity := 1.0}, -620.0, -334.0, 1240.0, 4.0, 1)
             Poser(Texte("Fabriquer", 40.0), -590.0, -420.0, 500.0, 56.0, 2)
-            Poser(TexteDe(if (Liste.Length = 0) then "Débloque d'abord une technologie." else "{Pretes.Length} à fabriquer tout de suite, sur {Liste.Length} recettes. Page {Numero} sur {Pages}.", 20.0, MakeColorFromSRGBValues(190, 198, 208)), -590.0, -368.0, 1000.0, 30.0, 2)
+            Poser(TexteDe(if (Liste.Length = 0) then "Débloque d'abord une technologie avec tes points." else "{Pretes.Length} à fabriquer tout de suite, sur {Liste.Length} recettes. Page {Numero} sur {Pages}.", 20.0, MakeColorFromSRGBValues(190, 198, 208)), -590.0, -368.0, 1000.0, 30.0, 2)
         for (I := 0..ParPage - 1, T := Liste[(Numero - 1) * ParPage + I], Colonne := Mod[I, 4], Rang := Quotient[I, 4]):
             set Cases += CarteRecette(Sac, T, -590.0 + 297.0 * Colonne, -318.0 + 318.0 * Rang)
+        if (Liste.Length = 0):
+            Vers := button_loud{DefaultText := TexteLibre("Voir les technos")}
+            Vers.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.VersTechnologies, Id := ""}.Quand)
+            set Cases += array:
+                Poser(TexteAligne("Rien à fabriquer pour l'instant", 32.0, NamedColors.White, text_justification.Center), -500.0, -110.0, 1000.0, 46.0, 2)
+                Poser(TexteAligne("Chaque niveau donne des points. Dépense-les dans les technologies :\nce que tu débloques arrive ici, avec ce qu'il coûte.", 20.0, MakeColorFromSRGBValues(190, 198, 208), text_justification.Center), -500.0, -56.0, 1000.0, 60.0, 2)
+                Poser(Vers, -190.0, 34.0, 380.0, 66.0, 3)
         set Cases += Pied(if (Numero > 1) then true else false, if (Numero < Pages) then true else false, "Page précédente", "Page suivante")
         canvas{Slots := Cases}
 
@@ -619,16 +627,18 @@ menu_joueur := class:
             Poser(color_block{DefaultColor := MakeColorFromSRGBValues(15, 19, 25), DefaultOpacity := 0.96}, -620.0, -430.0, 1240.0, 860.0, 0)
             Poser(Image(Icones.T_carte_monde, NamedColors.White), CarteX, CarteY, CarteLarge, CarteHaute, 1)
             Poser(Texte("Carte", 40.0), 170.0, -420.0, 440.0, 56.0, 2)
-            Poser(TexteDe("Tu es niveau {Niveau}. Les couleurs disent si une région est à ta portée.", 18.0, Gris), 170.0, -364.0, 440.0, 30.0, 2)
+            Poser(TexteDe("Tu es niveau {Niveau}. Vert : à ta portée,\norange : difficile, rouge : trop fort pour toi.", 16.0, Gris), 170.0, -366.0, 440.0, 46.0, 2)
         for (I -> R : Regions):
             Teinte := CouleurDanger(R.Danger, Niveau)
             Force := if (R.Danger = 0) then "Départ" else "Niveau {R.Danger}"
             Ou := SurLaCarte(vector3{Left := -100.0 * R.Y, Up := 0.0, Forward := 100.0 * R.X})
-            Haut := -318.0 + 50.0 * I
+            Haut := -314.0 + 50.0 * I
+            # Le nom du quartier de départ passe au-dessus, pour laisser voir la base et les joueurs.
+            Bas := Ou(1) - (if (R.Danger = 0) then 70.0 else 0.0)
             set Cases += array:
-                Poser(color_block{DefaultColor := NamedColors.Black, DefaultOpacity := 0.55}, Ou(0) - 92.0, Ou(1) - 27.0, 184.0, 54.0, 2)
-                Poser(TexteAligne(R.Nom, 18.0, NamedColors.White, text_justification.Center), Ou(0) - 92.0, Ou(1) - 25.0, 184.0, 26.0, 3)
-                Poser(TexteAligne(Force, 15.0, Teinte, text_justification.Center), Ou(0) - 92.0, Ou(1) + 1.0, 184.0, 22.0, 3)
+                Poser(color_block{DefaultColor := NamedColors.Black, DefaultOpacity := 0.55}, Ou(0) - 92.0, Bas - 27.0, 184.0, 54.0, 2)
+                Poser(TexteAligne(R.Nom, 18.0, NamedColors.White, text_justification.Center), Ou(0) - 92.0, Bas - 25.0, 184.0, 26.0, 3)
+                Poser(TexteAligne(Force, 15.0, Teinte, text_justification.Center), Ou(0) - 92.0, Bas + 1.0, 184.0, 22.0, 3)
                 Poser(color_block{DefaultColor := MakeColorFromSRGBValues(30, 37, 46), DefaultOpacity := 1.0}, 170.0, Haut, 440.0, 44.0, 1)
                 Poser(color_block{DefaultColor := Teinte, DefaultOpacity := 1.0}, 170.0, Haut, 6.0, 44.0, 2)
                 Poser(TexteDe(R.Nom, 20.0, NamedColors.White), 190.0, Haut + 9.0, 260.0, 30.0, 2)
@@ -646,10 +656,18 @@ menu_joueur := class:
             Poser(TexteDe("Ta base", 18.0, Gris), 428.0, 144.0, 180.0, 28.0, 2)
             Poser(Image(Icones.T_crane, NamedColors.White), 394.0, 179.0, 24.0, 24.0, 2)
             Poser(TexteDe("Repaire vidé", 18.0, Gris), 428.0, 178.0, 180.0, 28.0, 2)
-            Poser(TexteDe("À trouver sur place : {Regions.Length} régions, {RepairesDuMonde.Length} repaires de zombies,\ndes coffres remplis chaque matin et des radios.", 16.0, Gris), 170.0, 226.0, 440.0, 60.0, 2)
+            Poser(Image(Icones.T_pastille, MakeColorFromSRGBValues(255, 80, 200)), 176.0, 214.0, 22.0, 22.0, 2)
+            Poser(TexteDe("Ton objectif", 18.0, Gris), 208.0, 212.0, 180.0, 28.0, 2)
+            Poser(TexteDe("{RepairesDuMonde.Length} repaires de zombies à vider, des coffres remplis\nchaque matin et des radios à trouver sur place.", 16.0, Gris), 170.0, 256.0, 440.0, 60.0, 2)
             Poser(F, 250.0, 335.0, 340.0, 66.0, 3)
         Maison := SurLaCarte(vector3{Left := 0.0, Up := 0.0, Forward := 0.0})
-        set Cases += array{Poser(Image(Icones.T_maison, MakeColorFromSRGBValues(120, 230, 120)), Maison(0) - 14.0, Maison(1) - 58.0, 28.0, 28.0, 4)}
+        set Cases += array{Poser(Image(Icones.T_maison, MakeColorFromSRGBValues(120, 230, 120)), Maison(0) - 14.0, Maison(1) - 40.0, 28.0, 28.0, 4)}
+        # L'objectif en cours, le même que celui de la boussole.
+        if (Corps := Joueur.GetFortCharacter[], But := Jeu.Carnet().Cible(Joueur, PositionCorps(Corps))?):
+            La := SurLaCarte(But)
+            set Cases += array:
+                Poser(Image(Icones.T_pastille, NamedColors.Black), La(0) - 15.0, La(1) - 15.0, 30.0, 30.0, 4)
+                Poser(Image(Icones.T_pastille, MakeColorFromSRGBValues(255, 80, 200)), La(0) - 12.0, La(1) - 12.0, 24.0, 24.0, 5)
         for (I -> E : RepairesDuMonde, Connait[Sac, "repaire_{I}"]):
             La := SurLaCarte(PositionDe(E))
             set Cases += array{Poser(Image(Icones.T_crane, NamedColors.White), La(0) - 9.0, La(1) - 9.0, 18.0, 18.0, 4)}
@@ -801,10 +819,15 @@ menu_joueur := class:
         set Cache.TriggeringInputAction = option{Inspect}
         Cache.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.Fermer, Id := ""}.Quand)
         array{Poser(Cache, 0.0, 0.0, 2.0, 2.0, 0)} + for (I -> O : array{(page_menu.Sac, "Inventaire", action_menu.VersSac), (page_menu.Technologies, "Technos", action_menu.VersTechnologies), (page_menu.Fabrication, "Fabriquer", action_menu.VersFabrication), (page_menu.Construction, "Construire", action_menu.VersConstruction), (page_menu.Carte, "Carte", action_menu.VersCarte)}):
-            B := button_regular{DefaultText := TexteLibre(O(1))}
-            B.SetEnabled(if (O(0) = Page) then false else true)
+            Ici := if (O(0) = Page) then true else false
+            # Nos propres onglets : le texte des boutons de Fortnite est trop gros, « Inventaire » y est coupé.
+            Dedans := array:
+                Coin(Image(Icones.T_case, if (Ici?) then MakeColorFromSRGBValues(66, 80, 98) else MakeColorFromSRGBValues(24, 32, 42)), 0.0, 0.0, 244.0, 60.0, 1)
+                Coin(TexteAligne(O(1), 24.0, if (Ici?) then NamedColors.White else MakeColorFromSRGBValues(176, 186, 198), text_justification.Center), 4.0, 13.0, 236.0, 34.0, 3)
+                Coin(color_block{DefaultColor := NamedColors.Gold, DefaultOpacity := if (Ici?) then 1.0 else 0.0}, 22.0, 52.0, 200.0, 5.0, 4)
+            B := button{Slot := button_slot{Widget := canvas{Slots := Dedans}, HorizontalAlignment := horizontal_alignment.Fill, VerticalAlignment := vertical_alignment.Fill}}
             B.OnClick().Subscribe(clic{Menu := Self, Action := O(2), Id := ""}.Quand)
-            Poser(B, -620.0 + 249.0 * I, -500.0, 244.0, 62.0, 3)
+            Poser(B, -620.0 + 249.0 * I, -496.0, 244.0, 60.0, 3)
 
     Ligne(Rang:int, Titre:string, Detail:string, Bouton:string, Actif:logic, Clic:clic):[]canvas_slot =
         Haut := -300.0 + 96.0 * Rang
