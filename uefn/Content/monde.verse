@@ -396,7 +396,7 @@ monde := class:
             "valise" => "Fouiller la valise"
             _ => "Fouiller la caisse"
         Dore := if (C.Zone = "coffre") then true else false
-        Prise := Jeu.Magasin().Poignee("x_{C.Zone}", PositionDe(C), 0.0, 1.0, Texte)
+        Prise := Jeu.Magasin().Poignee("x_{C.Zone}", PositionDe(C), 0.0, 1.0, Texte, ?Duree := if (Ferme?) then 2.5 else if (Dore?) then 1.2 else 0.7)
         Lueur := Jeu.Magasin().Lumiere(PositionDe(C) + vector3{Left := 0.0, Up := 130.0, Forward := 0.0}, if (Dore?) then 45.0 else 12.0, if (Dore?) then 700.0 else 350.0)
         Prise(1).SucceededEvent.Subscribe(coffre_ouvert{Jeu := Jeu, Rang := Rang, Ferme := Ferme, Lieu := C}.Quand)
         if (set Prises2[Rang] = prise_de_coffre{Poignee := Prise(0), Lueur := Lueur}) {}
@@ -466,18 +466,14 @@ monde := class:
                 Jeu.Donner(Joueur, A.Id, 1)
                 if (A.Munition <> ""):
                     Jeu.Donner(Joueur, A.Munition, if (R := Jeu.RecetteDe[A.Munition]) then Max(10, R.Quantite * 3) else 20)
-                Jeu.Dire(Joueur, TexteLibre("Une arme dans le coffre : {NomObjet(A.Id)} !"), 5.0)
                 Jeu.SonRare.Play(Joueur)
 
     DonnerButin(Joueur:player, Region:string, Tirages:int):void =
         for (B : ButinsDesCoffres, B.Region = Region):
-            var Liste:string = ""
             for (T := 1..Tirages, O := B.Objets[GetRandomInt(0, B.Objets.Length - 1)]):
                 Jeu.Donner(Joueur, O.Id, O.Nombre)
-                set Liste += "{if (T > 1) then ", " else ""}{O.Nombre} {NomObjet(O.Id)}"
             for (R : Regions, R.Id = Region):
                 Jeu.Donner(Joueur, "piece", 4 * Tirages + R.Danger)
-            Jeu.Dire(Joueur, TexteLibre("Coffre : {Liste}, et des pièces"), 4.0)
             Jeu.SonPieces.Play(Joueur)
 
     # ---------- Plans ----------

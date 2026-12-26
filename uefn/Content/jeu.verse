@@ -1392,6 +1392,58 @@ jeu_zombie_device := class(creative_device):
                 set Ligne += "{if (Ligne = "") then "" else "\n"}{G(0)}"
             Texte.SetText(TexteLibre(Ligne))
 
+    # Les objets ramassés : leur image et leur nombre, en colonne à droite. Le même objet s'additionne.
+    var Ramasses:[player][]tuple(string, int, float) = map{}
+    var RamassesEcran:[player]canvas = map{}
+
+    Ramasser(Joueur:player, Id:string, Nombre:int):void =
+        if (ImagePour[Joueur, Id]):
+            Maintenant := GetSimulationElapsedTime()
+            Avant := for (R : (Ramasses[Joueur] or array{}), R(2) > Maintenant) do R
+            var Deja:int = 0
+            for (R : Avant, R(0) = Id):
+                set Deja = R(1)
+            Suite := (if (Deja > 0) then (for (R : Avant) do (if (R(0) = Id) then (Id, Deja + Nombre, Maintenant + 3.0) else R)) else Avant + array{(Id, Nombre, Maintenant + 3.0)})
+            Coupee := if (Suite.Length > 6, Fin := Suite.Slice[Suite.Length - 6]) then Fin else Suite
+            if (set Ramasses[Joueur] = Coupee) {}
+            DessinerRamasses(Joueur)
+            spawn { EffacerRamasses(Joueur) }
+        else:
+            Toast(Joueur, "+{Nombre} {NomObjet(Id)}")
+
+    EffacerRamasses(Joueur:player)<suspends>:void =
+        Sleep(3.1)
+        DessinerRamasses(Joueur)
+
+    DessinerRamasses(Joueur:player):void =
+        if (Interface := GetPlayerUI[Joueur]):
+            Ancien := RamassesEcran[Joueur] or canvas{Slots := array{}}
+            Maintenant := GetSimulationElapsedTime()
+            var Cases:[]canvas_slot = array{}
+            var Rang:int = 0
+            for (R : (Ramasses[Joueur] or array{}), R(2) > Maintenant, T := ImagePour[Joueur, R(0)]):
+                Y := 60.0 * Rang
+                set Rang += 1
+                set Cases += array:
+                    PlacerDroite(texture_block{DefaultImage := Icones.T_case, DefaultTint := MakeColorFromSRGBValues(20, 25, 32)}, -156.0, Y, 132.0, 56.0, 1)
+                    PlacerDroite(texture_block{DefaultImage := T}, -150.0, Y + 4.0, 48.0, 48.0, 2)
+                    PlacerDroite(AuCentre("+{R(1)}", 24.0, NamedColors.White), -100.0, Y + 11.0, 72.0, 34.0, 3)
+            Nouveau := canvas{Slots := Cases}
+            if (set RamassesEcran[Joueur] = Nouveau) {}
+            Interface.AddWidget(Nouveau)
+            Interface.RemoveWidget(Ancien)
+
+    # Compté depuis le bord droit de l'écran, sous la minicarte.
+    PlacerDroite(Quoi:widget, X:float, Y:float, Largeur:float, Hauteur:float, Couche:type{_N:int where 0 <= _N, _N <= 100}):canvas_slot =
+        Bord := (/UnrealEngine.com/Temporary/UI:)vector2{X := 1.0, Y := 0.38}
+        canvas_slot{
+            Anchors := anchors{Minimum := Bord, Maximum := Bord},
+            Offsets := margin{Left := X, Top := Y, Right := Largeur, Bottom := Hauteur},
+            Alignment := (/UnrealEngine.com/Temporary/UI:)vector2{X := 0.0, Y := 0.0},
+            SizeToContent := false,
+            ZOrder := Couche,
+            Widget := Quoi}
+
     # Ce qui se consomme va dans l'inventaire de Fortnite. Les armes portées sont dans armes.verse.
     DonnerObjetFortnite(Joueur:player, Id:string):void =
         case (Id):
@@ -1523,6 +1575,15 @@ jeu_zombie_device := class(creative_device):
             Sac := LireSauvegarde(Joueur)
             if (not Dans[Sac.Equipement, Id], Sac.Equipement.Length < Emplacements(Sac)):
                 Arsenal().Basculer(Joueur, Id)
+        # De quoi bâtir tout de suite : une relance de l'éditeur remet la partie à zéro.
+        for (Id : array{"etabli", "construction_en_bois"}):
+            Sac := LireSauvegarde(Joueur)
+            if (not Connait[Sac, Id]):
+                if (EcrireSauvegarde[Joueur, AvecTechno(Sac, Id)]) {}
+        for (Id : array{"bois", "pierre", "ferraille"}):
+            Manque := 150 - Combien(LireSauvegarde(Joueur), Id)
+            if (Manque > 0):
+                Donner(Joueur, Id, Manque)
         Rafraichir(Joueur)
         Dire(Joueur, TexteLibre("Armes de test dans ton sac, avec 300 munitions chacune"), 5.0)
         Print("KIT DE TEST donne")
@@ -1608,7 +1669,7 @@ jeu_zombie_device := class(creative_device):
                 PlacerBloc(Pave(NamedColors.Black, 0.7, 446.0, 5.0), 44.0, 334.0 + D),
                 PlacerBloc(Avance, 44.0, 334.0 + D),
                 PlacerEcrit(Sac, 32.0, 428.0 + D),
-                PlacerTexte(Gagne, 0.985, 0.38, 0.0),
+                PlacerTexte(Gagne, 0.9, 0.38, 0.0),
                 PlacerTexte(Boussole, 0.5, 0.0, 56.0),
                 PlacerTexte(Annonce, 0.5, 0.0, 118.0),
                 PlacerTexte(Aide, 0.5, 1.0, -330.0)}}
@@ -1713,7 +1774,7 @@ jeu_zombie_device := class(creative_device):
         Avant := Combien(Sac, Id)
         if (Nombre > 0):
             Retenir(Joueur, Id)
-            Toast(Joueur, "+{Nombre} {NomObjet(Id)}")
+            Ramasser(Joueur, Id, Nombre)
         Voulu := if (Dans[Bruts, Id] or Dans[Composants, Id], Nombre > 0) then Max(Avant, Min(Avant + Nombre, Capacite(Sac))) else Max(0, Avant + Nombre)
         if (Voulu = Avant, Nombre > 0):
             Dire(Joueur, TexteLibre("Sac plein : {NomObjet(Id)}. Il faut un coffre de plus."), 2.0)

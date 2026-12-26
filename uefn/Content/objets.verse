@@ -79,15 +79,16 @@ magasin := class:
             O.Prop.Dispose()
             set Crees = Max(0, Crees - 1)
 
+    # Duree : combien de secondes il faut rester appuyé (0 : tout de suite).
     # Une boîte invisible autour de l'objet, qui porte le « E : ouvrir ». On passe à travers.
-    Poignee(Id:string, Ici:vector3, Degres:float, Fois:float, Texte:string):tuple(entity, basic_interactable_component) =
+    Poignee(Id:string, Ici:vector3, Degres:float, Fois:float, Texte:string, ?Duree:float = 0.0):tuple(entity, basic_interactable_component) =
         E := entity{}
         D := if (T := TailleDe[Id]) then T else (1.0, 1.0, 1.0)
         Boite := cube{Entity := E}
         Traverser(Boite)
         set Boite.Visible = false
         set Boite.Queryable = true
-        Action := basic_interactable_component{Entity := E}
+        Action := if (Duree > 0.0) then basic_interactable_component{Entity := E, InteractableDuration := option{interactable_duration{InteractDuration := Duree}}} else basic_interactable_component{Entity := E}
         set Action.CanInteractMessage = TexteLibre(Texte)
         E.AddComponents(array{Boite})
         E.AddComponents(array{Action})
