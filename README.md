@@ -44,7 +44,7 @@ La différence avec Palworld : il n'y a pas de créatures. Les machines travaill
 
 - **I** : ouvrir et fermer le menu (la touche d'inventaire de l'île, « Personnalisée 14 » dans les options de Fortnite). **S'accroupir deux fois** l'ouvre aussi (manette). **Échap** ferme. Tab reste l'inventaire de Fortnite : une île n'a pas le droit de prendre cette touche.
 - **Viser** : lancer l'arme de jet choisie, sauf avec un arc, une arbalète ou une arme à feu en main.
-- **Construire** : la touche de construction de l'île ouvre une barre de pièces en bas de l'écran. Molette ou « objet suivant » : changer de pièce ; recharger : changer de matière ; tirer (maintenu) : poser ; s'accroupir : tourner ; viser : arrêter.
+- **Construire** : **B** (« Personnalisée 16 » dans les options de Fortnite) ouvre une barre de pièces en bas de l'écran. Molette ou « objet suivant » : changer de pièce ; recharger : changer de matière ; tirer (maintenu) : poser ; s'accroupir : tourner ; viser : arrêter.
 - **Utiliser** ce qu'on a en main (repas, soin, appareil) : la touche « utiliser » de l'île.
 
 Menu : Inventaire, Technos, Fabriquer, Construire, Carte. D'autres pages s'ouvrent depuis un objet de la base ou un étal : Broyeur, Garage, Voyage, Marchand.
@@ -225,56 +225,48 @@ Les personnages sont dans `Personnages/NPC_*`. Pour changer la définition d'un 
 
 ### Vu en jeu
 
-- Niveaux 1 à 17 : ramassage, fabrication, construction, sauvegarde de la base (sur l'ancienne petite carte).
-- La nouvelle carte se charge. Mémoire : 255 Mo sur 300 (315 millions d'octets), avec l'ambiance et le décor ajoutés le 25 décembre.
-- On peut aller dans les 9 zones. Les zombies y apparaissent, disparaissent quand on s'éloigne, et sont plus forts selon la zone.
-- La version complète démarre, avec les repaires, les disques durs et la horde qui apprend.
-- Test automatique au niveau 80 : 121 machines et défenses posées, toutes utilisées une fois sans erreur ; 308 recettes fabriquées ; 94 armes sur 95 arrivent dans l'inventaire.
-- Gaspard et Mona viennent, l'étal s'installe, l'achat et la vente fonctionnent, le marchand repart.
+**Nuit du 25 au 26 décembre, version actuelle (décor et modèles de Fortnite) :**
 
-- **Nuit du 25 décembre, joué au clavier et à la souris :** objectifs qui s'enchaînent, butin ramassé en marchant, menu, déblocage, fabrication de la Batte (elle arrive dans la barre d'armes), pose de l'Établi, zombie tué à la pioche, mort et retour au départ, première nuit, lever du jour.
-- **Un repaire** (trois vagues, récompense, point spécial), **le premier boss** (annonce, soin sans la Baliste, renforts, victoire, récompense, noyau) et **un siège perdu** (la 3e nuit, zombies sur la base, pillage d'un tiers des matériaux) : vus avec un essai qui tue les zombies à la place du joueur.
-- Images par seconde sur le PC de Théo, éditeur ouvert à côté : 73 en moyenne, processeur graphique à 5 à 7 ms par image.
-- Les 249 modèles 3D ont été regardés un par un sur des planches ; l'atelier d'armes et le chauffage électrique ont été refaits.
-- **Coffres du jour** (25 décembre) : un coffre ouvert à la main, le bonus du premier coffre, le coffre de nouveau plein après le remplissage (déclenché par l'essai, pas par un vrai lever du jour).
-- **Forge** : une batte passée de +1 à +5 par l'essai, les prix payés, une qualité Rare tirée au 4e passage, la page Équiper avec ses boutons « +1 » et « Forge ». Les dégâts en plus n'ont pas été mesurés sur un zombie.
-- **Défis du jour** : le bon jour réel, trois défis différents, les compteurs, les récompenses, le point de technologie des trois défis, la série à 1, la page Défis. Le changement de jour à minuit n'a pas été attendu.
-- **Gestes de coup des zombies** : vus sur trois zombies collés au joueur (bras tendu vers lui, buste penché). Regardés sur des images fixes seulement : à juger en mouvement.
-- **À deux, avec un joueur de test de l'île** (réglage « Joueurs de test au démarrage », remis sur Aucun après l'essai ; `tools/essai_equipe.verse`) : l'écran qui descend sous la liste d'équipe, et la mise à terre (le joueur vaincu est à terre, pas éliminé, tant qu'un équipier est debout). **Pas essayé** : être relevé, et la part des alliés sur les coffres et l'expérience, qui demandent un vrai second joueur (un joueur de test n'est pas un `player` pour Verse).
-- **Test automatique relancé le 25 décembre** après le passage aux noms Fortnite : 310 recettes fabriquées sur 317, 94 armes sur 95 en main ; les 7 manquées sont les 6 objets donnés directement dans la barre Fortnite et l'arbalète à acide (déjà connue).
-- **Armes en main** (25 décembre, `tools/essai_armes.verse` et un robot qui tire depuis l'éditeur) : 18 armes mises une par une dans la barre Fortnite ont toutes blessé un zombie tenu sous le viseur : arc de fortune, arbalète, fusil de chasse rouillé, fusil à pompe rouillé, pistolet, mitraillette bricolée, revolver, fusil de précision, mitraillette, fusil à pompe, fusil d'assaut, tronçonneuse, katana, fusil Souffle du dragon, fusil à impulsions, lance-roquettes, canon à plasma, fusil à plasma. Le lance-roquettes tue aussi le joueur s'il tire à 4 mètres (comportement de Fortnite). Les dégâts n'ont pas été comparés aux chiffres prévus, et les 77 autres armes n'ont pas été tirées.
-- **Une arme qui sert de matériau quitte la barre** : l'arbalète consommée par l'arbalète électrique sort de la barre et de l'équipement, la nouvelle prend sa place (`tools/essai_fin_de_lot.verse`). C'est aussi l'explication de l'arbalète à acide du test automatique : les deux recettes consomment la même arbalète, il faut en refaire une.
-- **Pioches** : la récolte I, II, III donne 10, 20, 35 bois ou pierre par ramassage (5 sans pioche) et 4, 8, 14 ferraille ; le combat I, II, III ajoute 20, 45, 90 à chaque coup de pioche. Ce sont les valeurs lues dans le jeu, pas mesurées coup par coup (sauf le combat I : 40 par coup).
-- **Broyeur en cartes, en-tête sombre des Défis, garage avec les images de la planche 10** : vus sur captures.
-- **Les 6 boss après le Livreur** (`tools/essai_vehicules_boss.verse`) : chacun apparaît à son nid avec la bonne vie (7 000 à 75 000), son nom et sa vie s'affichent en haut, et une fois mort il donne son plan, un noyau, et libère la place pour le suivant. L'essai les achève lui-même, avec leur invention dans le sac : le combat, les soins sans l'invention et les ondes de choc ne sont vus que pour le Livreur.
-- **Les 19 véhicules sortent** à côté du garage (`tools/essai_vehicules_place.verse`, `tools/essai_garage.verse`). Les gros mettent jusqu'à 4 secondes à apparaître : le jeu regardait au bout d'une seconde, donc 12 véhicules sur 19 gardaient la vie de Fortnite au lieu de la nôtre, sans leurs armes embarquées. `Garer` (dans `monde.verse`) attend maintenant 5 secondes, essaie les trois autres côtés du garage si rien ne vient, et sinon rend l'essence avec un message. Aucun véhicule n'a été conduit.
+- **Démarrage** : la carte charge au fur et à mesure (chargement dynamique). Le jeu ne se bloque plus au lancement ; il attend encore environ 7 à 9 secondes sur le verrou de Fortnite. Mémoire : 239 millions d'octets sur 315.
+- **Trois heures de suite sans arrêt** : dix jours de jeu, zombies toujours actifs, aucune erreur Verse.
+- **Les 167 pièces de la base** sortent toutes avec leur objet Fortnite, et **les 113 armes** arrivent toutes dans la barre (`tools/essais/essai_en_cours.verse`, fonction `Audit`).
+- **Menus, avec de vrais clics** : les cinq onglets, « Payer » (technologie débloquée), « Ranger », les cases du sac, Échap et I pour fermer. Les autres boutons (Créer, Max, Auto, +1, Broyer, Sortir) n'ont pas été cliqués.
+- **Carte** : régions, couleurs selon le niveau, position du joueur, base, légende.
+- **Établi** : l'aperçu se traverse, le clic le pose, viser quitte.
+- **Récolte et fouille** : un arbre tombe et donne son bois, l'objectif avance ; la caisse à outils propose « Fouiller ». Mort, puis retour au départ avec ses armes.
+- **Visite des régions** à hauteur de joueur (`tools/essais/essai_visite.verse`, `tools/editeur/visite.py`) : banlieue, centre, marais, port et campagne photographiés, remplis comme prévu. Les photos de la montagne sont ratées (le joueur était posé sous le relief, corrigé depuis) et celles des trois dernières régions n'ont pas été prises.
+- **Zombies** : sur 114 relevés, 110 en mouvement.
+
+**Avant, sur d'anciennes versions (à revoir si le doute existe) :**
+
+- Un repaire (trois vagues, récompense), le premier boss, un siège perdu : vus avec un essai qui tue les zombies à la place du joueur.
+- Gaspard et Mona viennent, l'étal s'installe, l'achat et la vente fonctionnent.
+- 310 recettes fabriquées sur 317 par le test automatique ; les 7 autres sont des cas connus (objets donnés directement dans la barre Fortnite, arbalète consommée deux fois).
+- 18 armes tirées par un robot ont toutes blessé un zombie. Les dégâts n'ont pas été comparés aux chiffres prévus.
+- Forge : une batte de +1 à +5, prix payés, qualité Rare tirée.
+- Les 6 boss après le Livreur apparaissent, meurent et donnent leur récompense (achevés par l'essai). Les 19 véhicules sortent du garage ; aucun n'a été conduit.
+- À deux, avec un joueur de test : l'écran descend sous la liste d'équipe, la mise à terre marche.
+- 73 images par seconde en moyenne sur le PC de Théo, avant l'ajout du nouveau décor : à remesurer.
 
 ### Écrit, mais jamais vu en jeu
 
-**À contrôler en premier :**
-
-1. **Les niveaux 18 à 80, manette ou souris en main :** 18 armes sur 95 ont été tirées par le robot (elles blessent) ; restent les autres armes, les bons dégâts, les munitions qui se rechargent, et chaque machine qui fait ce que dit sa description. Les murs et sols en métal, acier et blindé n'ont pas été posés.
-2. **Un boss combattu pour de vrai** après le Livreur (ils apparaissent et donnent leur récompense, mais c'est l'essai qui les a achevés), et un boss battu **sans** son invention.
-3. **Un siège gagné**, et ce que la horde retient (le siège perdu est vu).
-4. **Conduire les véhicules :** ils sortent tous, aucun n'a été conduit. La planche de surf et le caddie sont à regarder de près.
-5. **Cliquer dans les menus :** les pages ont été vues sur captures, mais le robot ne peut pas cliquer : les boutons des cartes (Créer, Max, Auto, Payer, +1, Forge, Broyer, Sortir, « + » et « X » du sac) et la touche d'inventaire sont à essayer à la main.
-6. **Le courant et les tourelles** quand il en manque.
-
-**Ensuite :**
-
-7. L'agressivité : un employé en banlieue doit être mou, un irradié en zone contaminée doit foncer.
-8. Épouvantail et alligator immobiles, Porteur qui fuit et brille.
-9. Disques durs, nuits rouges, migrations (un repaire est vu).
-10. Rescapés : lits, installation dans la base, gardes qui tirent.
-11. Téléporteur, canon à joueurs, réacteur dorsal, bottes à ressort, parachute, cape optique.
-12. Froid, air toxique, repas, antidote, broyeur.
-13. **Le jeu à 2, 3 et 4 joueurs**, jamais essayé.
-14. **La fluidité sur console et mobile** (sur PC : 73 images par seconde).
-15. L'équilibre : la courbe d'expérience a été recalculée pour 60 à 70 heures, **à confirmer en jouant** ; prix des marchands et difficulté par zone à regarder.
-16. Les animaux de l'ambiance (loups qui attaquent, sangliers, poules) et les lucioles à ramasser : posés, pas encore croisés en jeu.
+1. **Les niveaux 18 à 80 joués pour de vrai** : les autres armes, les dégâts, les munitions qui se rechargent, chaque machine qui fait ce que dit sa description.
+2. **Les tourelles qui pivotent** vers leur cible (ajouté le 26 décembre) et **les machines tournées vers le joueur** à la pose.
+3. **Un boss combattu à la main** après le Livreur, avec et sans son invention. **Un siège gagné.**
+4. **Conduire les véhicules** ; la planche de surf et le caddie sont à regarder de près.
+5. **Le courant** quand il en manque.
+6. L'agressivité par zone, l'épouvantail et l'alligator immobiles, le Porteur qui fuit.
+7. Disques durs, nuits rouges, migrations ; rescapés et gardes.
+8. Téléporteur, canon à joueurs, réacteur dorsal, bottes à ressort, parachute, cape optique.
+9. Froid, air toxique, repas en main, antidote, broyeur.
+10. **Le jeu à 2, 3 et 4 joueurs**, jamais essayé avec de vrais joueurs.
+11. **La fluidité sur console et mobile.**
+12. L'équilibre : 60 à 70 heures d'après le calcul, **à confirmer en jouant**.
 
 ### Défauts déjà repérés
 
+- Pas d'images de loin (HLOD) : au-delà d'environ 200 m, on voit le relief sans le décor.
+- Se téléporter loin affiche « Déplacement » quelques secondes, le temps de charger la région.
 - 14 morceaux de sol dépassent 30 000 points : UEFN affiche un avertissement. À alléger avant de publier.
 - Deux sortes de pièces ont le même rôle dans le code selon leur âge : `ToutesPieces` (niveaux 1 à 17, écrites à la main dans `base.verse`) et `PiecesNouvelles` (générées).
 - Un marchand peut se coincer en route. Au bout de 40 secondes, il est placé à son étal.
@@ -282,7 +274,6 @@ Les personnages sont dans `Personnages/NPC_*`. Pour changer la définition d'un 
 - L'effet de neige de Fortnite tombe sur toute la carte : il a été retiré. Le brouillard vert de la zone contaminée n'a pas pris la couleur (brume blanche).
 - Les couleurs de deux eaux se touchent entre le marais et le lac, et des rectangles clairs se voient dans les collines depuis la zone militaire.
 - La planche de surf et le caddie sont des véhicules Fortnite : leur comportement est à regarder.
-- Une arme qu'on tient garde l'apparence de l'arme Fortnite utilisée, pas la nôtre.
 
 ### Lancer le test automatique
 

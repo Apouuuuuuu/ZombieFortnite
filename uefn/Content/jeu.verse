@@ -1793,7 +1793,7 @@ jeu_zombie_device := class(creative_device):
                 Texte.SetText(TexteLibre("Points spéciaux   {Speciaux}"))
                 Texte.SetTextColor(MakeColorFromSRGBValues(200, 150, 255))
             else:
-                Texte.SetText(TexteLibre("Inventaire et menus : touche I"))
+                Texte.SetText(TexteLibre("Menus : I     Construire : B"))
                 Texte.SetTextColor(MakeColorFromSRGBValues(170, 176, 184))
         Carnet().Verifier(Joueur)
         if (Texte := MissionTexte[Joueur]):

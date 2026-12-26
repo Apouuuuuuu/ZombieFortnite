@@ -54,15 +54,24 @@ menu_joueur := class:
     Jeu:jeu_zombie_device
     Joueur:player
     var Page:page_menu = page_menu.Technologies
-    # Niveau affiché dans l'arbre, ou numéro de page dans la fabrication.
+    # Premier niveau affiché dans les technologies, ou numéro de page ailleurs.
     var Numero:int = 1
     var Affiche:?widget = false
+    # Les technologies défilent niveau par niveau : la toile, ses lignes, le texte et la barre à glisser.
+    var ToileTechnos:?canvas = false
+    var LignesTechnos:[]canvas = array{}
+    var TexteTechnos:?text_block = false
+    var Glissiere:?slider_regular = false
+    var Cible:int = 1
+    var EnDefil:logic = false
+    var DernierCran:float = -10.0
+    var Molette:[]cancelable = array{}
 
     Ouvrir(Laquelle:page_menu):void =
         Sac := LireSauvegarde(Joueur)
         set Page = Laquelle
-        # Les technologies se lisent par écrans de quatre niveaux : on ouvre sur celui du joueur.
-        set Numero = if (Laquelle = page_menu.Technologies, P := Quotient[Min(NiveauDe(Sac.Xp), NiveauMax) - 1, NiveauxParEcran]) then P + 1 else 1
+        # Les technologies s'ouvrent sur le niveau du joueur, avec celui d'avant au-dessus.
+        set Numero = if (Laquelle = page_menu.Technologies) then PremierPossible(NiveauDe(Sac.Xp) - 1) else 1
         Dessiner()
 
     # Les touches de menu de Fortnite (Échap, I) ne sont branchées que pendant qu'un menu est ouvert.
@@ -72,9 +81,24 @@ menu_joueur := class:
             if (Oui?, not Branche?):
                 Entree.AddInputMapping(MenuNavigationMapping)
                 Entree.AddInputMapping(InventoryMenuMapping)
+                Entree.AddInputMapping(TouchMapping)
+                set Molette = array:
+                    Entree.GetInputEvents(PointerZoom).TriggerActivationEvent.Subscribe(QuandZoom)
+                    Jeu.BoutonSuivant.PressedEvent.Subscribe(CranBas)
+                    Jeu.BoutonPrecedent.PressedEvent.Subscribe(CranHaut)
+                Jeu.BoutonSuivant.Register(Joueur)
+                Jeu.BoutonPrecedent.Register(Joueur)
             else if (not Oui?, Branche?):
                 Entree.RemoveInputMapping(MenuNavigationMapping)
                 Entree.RemoveInputMapping(InventoryMenuMapping)
+                Entree.RemoveInputMapping(TouchMapping)
+                for (M : Molette):
+                    M.Cancel()
+                set Molette = array{}
+                # Pendant la construction, la molette sert à la barre : on la lui laisse.
+                if (not Jeu.EnChantier[Joueur]):
+                    Jeu.BoutonSuivant.Unregister(Joueur)
+                    Jeu.BoutonPrecedent.Unregister(Joueur)
         set Branche = Oui
 
     Fermer():void =
@@ -123,35 +147,22 @@ menu_joueur := class:
         Niveau := NiveauDe(Sac.Xp)
         Points := PointsRestants(Sac)
         Speciaux := SpeciauxRestants(Sac)
-        Ecrans := if (E := Ceil[NiveauMax * 1.0 / (NiveauxParEcran * 1.0)]) then E else 1
-        if (Numero > Ecrans) then set Numero = Ecrans
-        if (Numero < 1) then set Numero = 1
-        Premier := (Numero - 1) * NiveauxParEcran + 1
+        set Numero = PremierPossible(Numero)
+        set Cible = Numero
+        Titre := TexteDe(TexteDesNiveaux(Niveau), 20.0, MakeColorFromSRGBValues(190, 198, 208))
         Sombre := MakeColorFromSRGBValues(15, 19, 25)
         var Cases:[]canvas_slot = Onglets() + array:
             Poser(color_block{DefaultColor := Sombre, DefaultOpacity := 0.96}, -620.0, -430.0, 1240.0, 860.0, 0)
             Poser(color_block{DefaultColor := MakeColorFromSRGBValues(24, 32, 42), DefaultOpacity := 1.0}, -620.0, -430.0, 1240.0, 96.0, 1)
             Poser(color_block{DefaultColor := CouleurTechno(), DefaultOpacity := 1.0}, -620.0, -334.0, 1240.0, 4.0, 1)
             Poser(Texte("Technologies", 40.0), -590.0, -420.0, 600.0, 56.0, 2)
-            Poser(TexteDe("Niveaux {Premier} à {Min(NiveauMax, Premier + NiveauxParEcran - 1)}. Tu es niveau {Niveau}.", 22.0, MakeColorFromSRGBValues(190, 198, 208)), -590.0, -368.0, 800.0, 32.0, 2)
+            Poser(Titre, -590.0, -368.0, 980.0, 32.0, 2)
             Poser(TexteDe("Technologie spéciale", 18.0, CouleurSpeciale()), 424.0, -366.0, 190.0, 28.0, 2)
-        for (R := 0..NiveauxParEcran - 1, L := Premier + R, L <= NiveauMax):
-            Haut := -322.0 + 162.0 * R
-            Ouvert := if (L <= Niveau) then true else false
-            # Le niveau, à gauche.
-            set Cases += array:
-                Poser(color_block{DefaultColor := if (Ouvert?) then CouleurTechno() else MakeColorFromSRGBValues(44, 48, 56), DefaultOpacity := if (Ouvert?) then 0.9 else 1.0}, -612.0, Haut, 84.0, 152.0, 1)
-                Poser(TexteDe("Niv.", 16.0, if (Ouvert?) then NamedColors.Black else MakeColorFromSRGBValues(150, 156, 166)), -600.0, Haut + 28.0, 70.0, 24.0, 2)
-                Poser(TexteDe("{L}", 44.0, if (Ouvert?) then NamedColors.Black else MakeColorFromSRGBValues(150, 156, 166)), -602.0, Haut + 50.0, 80.0, 60.0, 2)
-            # La colonne violette de la technologie spéciale.
-            set Cases += array{Poser(color_block{DefaultColor := CouleurSpeciale(), DefaultOpacity := 0.35}, 414.0, Haut, 198.0, 152.0, 1)}
-            var Rang:int = 0
-            for (T : ToutesTechnos, T.Niveau = L):
-                if (T.Special?):
-                    set Cases += Carte(T, Sac, Niveau, Speciaux, 418.0, Haut + 4.0, 190.0, 144.0)
-                else if (Rang < 5):
-                    set Cases += Carte(T, Sac, Niveau, Points, -518.0 + 186.0 * Rang, Haut, 178.0, 152.0)
-                    set Rang += 1
+        set LignesTechnos = array{}
+        for (R := 0..NiveauxParEcran - 1):
+            Rangee := LigneTechno(Numero + R, Sac, Niveau, Points, Speciaux)
+            set LignesTechnos += array{Rangee}
+            set Cases += array{Poser(Rangee, -620.0, -322.0 + 162.0 * R, 1240.0, 152.0, 2)}
         # En bas à gauche : ce qu'il reste à dépenser.
         set Cases += array:
             Poser(color_block{DefaultColor := CouleurTechno(), DefaultOpacity := 1.0}, -606.0, 338.0, 22.0, 22.0, 2)
@@ -160,21 +171,123 @@ menu_joueur := class:
             Poser(color_block{DefaultColor := CouleurSpeciale(), DefaultOpacity := 1.0}, -606.0, 374.0, 22.0, 22.0, 2)
             Poser(Texte("Points spéciaux", 20.0), -574.0, 370.0, 250.0, 30.0, 2)
             Poser(TexteDe("{Speciaux}", 28.0, MakeColorFromSRGBValues(200, 150, 255)), -318.0, 364.0, 90.0, 38.0, 2)
-        A := button_quiet{DefaultText := TexteLibre("Niveaux avant")}
-        A.SetEnabled(if (Numero > 1) then true else false)
-        A.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.Precedent, Id := ""}.Quand)
-        S := button_quiet{DefaultText := TexteLibre("Niveaux après")}
-        S.SetEnabled(if (Numero < Ecrans) then true else false)
-        S.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.Suivant, Id := ""}.Quand)
+        # La barre à glisser, d'un bout à l'autre des quatre-vingts niveaux.
+        Barre := slider_regular{DefaultValue := Numero * 1.0, DefaultMinValue := 1.0, DefaultMaxValue := PremierPossible(NiveauMax) * 1.0, DefaultStepSize := 1.0}
+        Barre.OnValueChanged().Subscribe(QuandGlisse)
         F := button_loud{DefaultText := TexteLibre("Fermer")}
         # Échap ferme le menu.
         set F.TriggeringInputAction = option{Back}
         F.OnClick().Subscribe(clic{Menu := Self, Action := action_menu.Fermer, Id := ""}.Quand)
         set Cases += array:
-            Poser(A, -210.0, 335.0, 270.0, 66.0, 3)
-            Poser(S, 70.0, 335.0, 270.0, 66.0, 3)
+            Poser(Barre, -210.0, 342.0, 540.0, 54.0, 3)
             Poser(F, 350.0, 335.0, 250.0, 66.0, 3)
+        Toile := canvas{Slots := Cases}
+        set ToileTechnos = option{Toile}
+        set TexteTechnos = option{Titre}
+        set Glissiere = option{Barre}
+        Toile
+
+    # Le plus haut niveau qu'on peut mettre en haut de l'écran sans laisser de vide en bas.
+    PremierPossible(Niveau:int)<transacts>:int = Max(1, Min(Niveau, NiveauMax - NiveauxParEcran + 1))
+
+    TexteDesNiveaux(Niveau:int):string =
+        "Niveaux {Numero} à {Numero + NiveauxParEcran - 1}. Tu es niveau {Niveau}. Molette ou barre du bas : faire défiler."
+
+    # Une rangée : le niveau, ses cinq technologies, et la spéciale dans la colonne violette.
+    LigneTechno(L:int, Sac:sauvegarde_joueur, Niveau:int, Points:int, Speciaux:int):canvas =
+        # Tout se compte depuis le milieu de la rangée.
+        Haut := -76.0
+        Ouvert := if (L <= Niveau) then true else false
+        Encre := if (Ouvert?) then NamedColors.Black else MakeColorFromSRGBValues(150, 156, 166)
+        var Cases:[]canvas_slot = array:
+            Poser(color_block{DefaultColor := if (Ouvert?) then CouleurTechno() else MakeColorFromSRGBValues(44, 48, 56), DefaultOpacity := if (Ouvert?) then 0.9 else 1.0}, -612.0, Haut, 84.0, 152.0, 1)
+            Poser(TexteDe("Niv.", 16.0, Encre), -600.0, Haut + 28.0, 70.0, 24.0, 2)
+            Poser(TexteDe("{L}", 44.0, Encre), -602.0, Haut + 50.0, 80.0, 60.0, 2)
+            Poser(color_block{DefaultColor := CouleurSpeciale(), DefaultOpacity := 0.35}, 414.0, Haut, 198.0, 152.0, 1)
+        var Rang:int = 0
+        for (T : ToutesTechnos, T.Niveau = L):
+            if (T.Special?):
+                set Cases += Carte(T, Sac, Niveau, Speciaux, 418.0, Haut + 4.0, 190.0, 144.0)
+            else if (Rang < 5):
+                set Cases += Carte(T, Sac, Niveau, Points, -518.0 + 186.0 * Rang, Haut, 178.0, 152.0)
+                set Rang += 1
         canvas{Slots := Cases}
+
+    # ---------- Défiler ----------
+
+    CranBas(Agent:agent):void =
+        if (Agent = Joueur):
+            Cran(1)
+
+    CranHaut(Agent:agent):void =
+        if (Agent = Joueur):
+            Cran(-1)
+
+    QuandZoom(R:tuple(player, vector3)):void =
+        V := R(1)
+        Sens := V.Left + V.Up + V.Forward
+        if (R(0) = Joueur):
+            if (Sens > 0.0):
+                Cran(-1)
+            else if (Sens < 0.0):
+                Cran(1)
+
+    # Un cran de molette : un niveau de plus dans les technologies, la page d'à côté ailleurs.
+    Cran(Pas:int):void =
+        Maintenant := GetSimulationElapsedTime()
+        if (Affiche?, not Jeu.EnChantier[Joueur]):
+            if (Page = page_menu.Technologies):
+                if (Maintenant - DernierCran > 0.03):
+                    set DernierCran = Maintenant
+                    Defiler(Cible + Pas)
+            else if (Page <> page_menu.Carte, Maintenant - DernierCran > 0.35):
+                set DernierCran = Maintenant
+                set Numero = Max(1, Numero + Pas)
+                Dessiner()
+
+    QuandGlisse(Message:widget_message):void =
+        if (B := Glissiere?):
+            Valeur := B.GetValue()
+            if (N := Round[Valeur]):
+                Defiler(N)
+
+    # La main va plus vite que l'écran : on retient où elle veut aller, et la liste la rejoint.
+    Defiler(Vers:int):void =
+        set Cible = PremierPossible(Vers)
+        if (not EnDefil?):
+            set EnDefil = true
+            spawn { Rejoindre() }
+
+    Rejoindre()<suspends>:void =
+        loop:
+            if (Numero = Cible or not Affiche? or Page <> page_menu.Technologies):
+                break
+            MontrerNiveaux(Cible)
+            Sleep(0.06)
+        set EnDefil = false
+
+    MontrerNiveaux(Premier:int):void =
+        if (Toile := ToileTechnos?):
+            Sac := LireSauvegarde(Joueur)
+            Niveau := NiveauDe(Sac.Xp)
+            Points := PointsRestants(Sac)
+            Speciaux := SpeciauxRestants(Sac)
+            Ecart := Premier - Numero
+            set Numero = Premier
+            for (Ancienne : LignesTechnos):
+                Toile.RemoveWidget(Ancienne)
+            # Une rangée déjà dessinée change juste de place ; seules les nouvelles sont fabriquées.
+            Suivantes := for (R := 0..NiveauxParEcran - 1):
+                if (Deja := LignesTechnos[R + Ecart]) then Deja else LigneTechno(Premier + R, Sac, Niveau, Points, Speciaux)
+            for (R -> Rangee : Suivantes):
+                Toile.AddWidget(Poser(Rangee, -620.0, -322.0 + 162.0 * R, 1240.0, 152.0, 2))
+            set LignesTechnos = Suivantes
+            if (T := TexteTechnos?):
+                T.SetText(TexteLibre(TexteDesNiveaux(Niveau)))
+            if (B := Glissiere?):
+                Valeur := B.GetValue()
+                if (Abs(Valeur - Premier * 1.0) > 0.5):
+                    B.SetValue(Premier * 1.0)
 
     # Une carte : le nom, le prix en points dans le coin, ce qu'il faudra pour la fabriquer, et le bouton ou l'état.
     Carte(T:techno, Sac:sauvegarde_joueur, Niveau:int, Bourse:int, X:float, Y:float, Largeur:float, Hauteur:float):[]canvas_slot =

@@ -23,7 +23,7 @@ LesMissions:[]mission = array:
     mission{Genre := "avoir", Cible := "batte", Nombre := 1, Texte := "Débloque le Marteau en bois et fabrique-le : menu, page Fabriquer", Xp := 30, Pieces := 10}
     mission{Genre := "tuer", Cible := "", Nombre := 3, Texte := "Élimine 3 zombies", Xp := 40, Pieces := 15}
     mission{Genre := "techno", Cible := "construction_en_bois", Nombre := 1, Texte := "Débloque la Construction en bois : murs, portes, sols, escaliers", Xp := 30, Pieces := 10}
-    mission{Genre := "piece", Cible := "mur_bois", Nombre := 4, Texte := "Appuie sur ta touche « construire » et pose 4 murs en bois", Xp := 40, Pieces := 15}
+    mission{Genre := "piece", Cible := "mur_bois", Nombre := 4, Texte := "Appuie sur B pour construire et pose 4 murs en bois", Xp := 40, Pieces := 15}
     mission{Genre := "piece", Cible := "feu_de_camp", Nombre := 1, Texte := "Construis un Feu de camp : il éclaire la nuit et sert à cuisiner", Xp := 40, Pieces := 15}
     mission{Genre := "nuits", Cible := "", Nombre := 1, Texte := "Survis à ta première nuit", Xp := 60, Pieces := 25}
     mission{Genre := "piece", Cible := "coffre_en_bois", Nombre := 1, Texte := "Construis un Coffre en bois : ton sac passe de 200 à 400", Xp := 45, Pieces := 15}
